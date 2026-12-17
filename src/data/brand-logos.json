@@ -1,0 +1,128 @@
+{
+ "aqua-x": {
+  "w": 265,
+  "h": 155,
+  "ratio": 1.71
+ },
+ "babolat": {
+  "w": 358,
+  "h": 65,
+  "ratio": 5.508
+ },
+ "be-bogey": null,
+ "blue-tees-golf": {
+  "w": 330,
+  "h": 125,
+  "ratio": 2.64
+ },
+ "butterfly": {
+  "w": 248,
+  "h": 160,
+  "ratio": 1.55
+ },
+ "daphne-s-headcovers": {
+  "w": 173,
+  "h": 160,
+  "ratio": 1.081
+ },
+ "dunlop": {
+  "w": 364,
+  "h": 65,
+  "ratio": 5.6
+ },
+ "footjoy": {
+  "w": 400,
+  "h": 106,
+  "ratio": 3.774
+ },
+ "franklin": {
+  "w": 364,
+  "h": 116,
+  "ratio": 3.138
+ },
+ "g-fore": {
+  "w": 119,
+  "h": 160,
+  "ratio": 0.744
+ },
+ "honma": {
+  "w": 396,
+  "h": 128,
+  "ratio": 3.094
+ },
+ "koviss": {
+  "w": 352,
+  "h": 58,
+  "ratio": 6.069
+ },
+ "loudmouth": {
+  "w": 307,
+  "h": 58,
+  "ratio": 5.293
+ },
+ "lp": {
+  "w": 228,
+  "h": 160,
+  "ratio": 1.425
+ },
+ "mcdavid": {
+  "w": 177,
+  "h": 74,
+  "ratio": 2.392
+ },
+ "peter-millar": {
+  "w": 344,
+  "h": 33,
+  "ratio": 10.424
+ },
+ "pgm": {
+  "w": 324,
+  "h": 87,
+  "ratio": 3.724
+ },
+ "rocket": {
+  "w": 356,
+  "h": 63,
+  "ratio": 5.651
+ },
+ "rocktape": {
+  "w": 400,
+  "h": 96,
+  "ratio": 4.167
+ },
+ "slazenger": {
+  "w": 247,
+  "h": 112,
+  "ratio": 2.205
+ },
+ "sof-sole": {
+  "w": 400,
+  "h": 60,
+  "ratio": 6.667
+ },
+ "spenco": {
+  "w": 299,
+  "h": 160,
+  "ratio": 1.869
+ },
+ "titleist": {
+  "w": 394,
+  "h": 120,
+  "ratio": 3.283
+ },
+ "voice-caddie": {
+  "w": 308,
+  "h": 134,
+  "ratio": 2.299
+ },
+ "yonex": {
+  "w": 350,
+  "h": 100,
+  "ratio": 3.5
+ },
+ "zoggs": {
+  "w": 305,
+  "h": 94,
+  "ratio": 3.245
+ }
+}

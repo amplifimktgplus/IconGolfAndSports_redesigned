@@ -2,7 +2,7 @@
 // bar, footer, splash, cursor), shared components (buttons, cards, crumbs, court art) and URL handling.
 // Every link is written relative to the page that carries it, so the build serves from any sub-path.
 import { SITE, CONTACT, MARKETS, STORES } from './content.mjs';
-import { IMAGES, SPORT_LIST, typesIn, BRANDS, SALE_ID, C, CAPTURED } from './data.mjs';
+import { IMAGES, SPORT_LIST, typesIn, BRANDS, SALE_ID, C, CAPTURED, LOGOS } from './data.mjs';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const peso = (n) => '\u20B1' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -46,6 +46,15 @@ export const hasImg2 = (p) => p.local2 || (p.images || []).length + (p.gallery |
 
 // ---------------------------------------------------------------- small parts
 export const btn = (label, href, cls = '', icon = 'arrow') => `<a class="btn ${cls}" href="${u(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}><span>${label}</span>${icon ? ico(/^https?:/.test(href) ? 'ext' : icon, 'ico--' + (/^https?:/.test(href) ? 'ext' : icon)) : ''}</a>`;
+// brand logos: Icon's own store images, cut from their backgrounds (tools/brand_logos.py). One file per brand; CSS
+// makes it white (logo--white) or ink (logo--ink). --s evens out wide and tall marks so they read at the same weight.
+export const brandSlug = (name) => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export function logo(b, cls = '', named = true) {
+  const name = b && b.name ? b.name : String(b), L = LOGOS[brandSlug(name)];
+  if (!L) return `<span class="logo-text">${esc(name)}</span>`;
+  const s = Math.max(0.4, Math.min(1, Math.pow(L.ratio, -0.45))).toFixed(3);
+  return `<img class="logo${cls ? ' ' + cls : ''}" src="${u('/assets/brands/' + brandSlug(name) + '.png')}" alt="${named ? esc(name) : ''}" width="${L.w}" height="${L.h}" style="--s:${s}" decoding="async">`;
+}
 export const kicker = (t, cls = '') => `<p class="kicker${cls ? ' ' + cls : ''}">${t}</p>`;
 export function crumbs(list) {
   return `<nav class="crumbs" aria-label="Breadcrumb"><ol>${list.map((c, i) => (i === list.length - 1 ? `<li><span aria-current="page">${esc(c[0])}</span></li>` : `<li><a href="${u(c[1])}">${esc(c[0])}</a></li>`)).join('')}</ol></nav>`;
@@ -86,7 +95,7 @@ export function court(kind, cls = '') {
   return `<svg class="${cls}" viewBox="${c.vb}" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" aria-hidden="true" focusable="false"><g vector-effect="non-scaling-stroke">${c.d.replace(/\/>/g, ' vector-effect="non-scaling-stroke"/>')}</g></svg>`;
 }
 export function divider(kind = 'fairway', from = 'var(--ink)', to = 'var(--bone)') {
-  if (kind === 'fairway') return `<div class="divider" aria-hidden="true" style="background:${to}"><svg viewBox="0 0 1440 110" preserveAspectRatio="none"><path d="M0 0h1440v38c-220 54-420 62-720 30S180 58 0 96z" fill="${from}"/><path class="draw" d="M0 96c180-38 420-58 720-28s500 24 720-30" fill="none" stroke="#DFFF4F" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`;
+  if (kind === 'fairway') return `<div class="divider" aria-hidden="true" style="background:${to}"><svg viewBox="0 0 1440 110" preserveAspectRatio="none"><path d="M0 0h1440v38c-220 54-420 62-720 30S180 58 0 96z" fill="${from}"/><path class="draw" d="M0 96c180-38 420-58 720-28s500 24 720-30" fill="none" stroke="#3E87C6" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`;
   return `<div class="divider" aria-hidden="true" style="background:${to}"><svg viewBox="0 0 1440 110" preserveAspectRatio="none"><rect width="1440" height="40" fill="${from}"/><line class="draw" x1="0" y1="62" x2="1440" y2="62" stroke="currentColor" stroke-opacity=".35" stroke-width="2" vector-effect="non-scaling-stroke"/><line class="draw" x1="0" y1="74" x2="1440" y2="74" stroke="currentColor" stroke-opacity=".2" stroke-width="2" vector-effect="non-scaling-stroke"/><line class="draw" x1="720" y1="40" x2="720" y2="110" stroke="currentColor" stroke-opacity=".35" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`;
 }
 
@@ -200,9 +209,9 @@ export function page(o) {
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:type" content="${o.ogType || 'website'}"><meta property="og:site_name" content="${SITE.name}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(o.ogImage || u('/assets/img/og.jpg'))}">
-<meta name="theme-color" content="#0E1A14">
+<meta name="theme-color" content="#152130">
 <link rel="icon" href="${u('/assets/img/favicon.png')}" type="image/png">
-<link rel="preload" href="${u('/assets/fonts/inter-tight.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${u('/assets/fonts/archivo-latin.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${u('/assets/css/site.css')}">
 <script>(function(d){var h=d.documentElement;h.classList.add('js');try{if(${o.splash ? 'true' : 'false'}&&!sessionStorage.getItem('icon.splash')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('splash-on')}catch(e){}})(document)</script>
 ${ld}

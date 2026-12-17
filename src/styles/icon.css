@@ -1,0 +1,120 @@
+/* ================================================================ v4: Icon's own type, colour and brand logos
+   Type (pairing B, "Pro shop"): Archivo, one variable font. Headlines, prices and scoreboard numbers in expanded
+   caps (font-stretch 125%); text and labels at normal width; the accent word is the same face in a light weight.
+   Colour: Icon's navy and blue, sampled from its own header, with black type on white. Small blue text uses the
+   deeper blue-ink on white and on light grey, and the light sky on navy, so each passes 4.5:1.
+   Brand logos: Icon's own store images, cut from their backgrounds; white on navy, ink on white. */
+@font-face { font-family: "Archivo"; src: url(../fonts/archivo-latin.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Archivo"; src: url(../fonts/archivo-latin-ext.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Archivo Fallback"; src: local("Arial"), local("Helvetica"); size-adjust: 104%; }
+:root {
+  --f-sans: "Archivo", "Archivo Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display: var(--f-sans);
+  --f-serif: var(--f-sans);
+  --night: #152130;          /* Icon navy: dark bands, promo bar, footer */
+  --night-2: #1C2B3F;
+  --blue: #3E87C6;           /* Icon blue: large accents, lines, dots */
+  --blue-ink: #306FA6;       /* small blue text on white or light grey, button fills with white text */
+  --sky: #6DA4D4;            /* small blue text and accents on navy */
+  --fairway: var(--blue-ink);
+  --green: var(--blue-ink);
+  --optic: var(--sky);
+  --on-night: #FFFFFF;
+  --on-night-2: rgba(255, 255, 255, .74);
+  --paper-2: #F2F4F7;
+  --line: #E3E7EC;
+  --ink-2: #3A4250;
+  --ink-3: #5B6472;
+}
+
+/* headlines: expanded caps; the accent word drops to a light weight of the same face */
+.h1, .h2, .display, .slide__h, .lhead h1, .phero h1, .cine__h, .room__h, .close3__h, .offer__score, .splash__word, .ftr__word,
+.store__name, .storerow__name, .sport__label span, .room__list a { font-family: var(--f-display); font-stretch: 125%; text-transform: uppercase; }
+.h1, .h2, .lhead h1, .phero h1 { font-weight: 800; letter-spacing: -.015em; line-height: 1; }
+.h1 { font-size: clamp(2.2rem, 4.4vw, 4rem); }
+.h2 { font-size: clamp(1.7rem, 3vw, 2.75rem); }
+.lhead h1 { font-size: clamp(2rem, 4vw, 3.4rem); }
+.phero h1 { font-size: clamp(2rem, 4.2vw, 3.6rem); }
+.article__head h1 { font: 800 clamp(1.8rem, 3.4vw, 3rem)/1.05 var(--f-display); font-stretch: 112%; letter-spacing: -.015em; text-transform: none; }
+.it, .h1 .it, .h2 .it, .phero h1 .it, .room__h .it { font-family: inherit; font-style: normal; font-weight: 300; font-size: 1em; text-transform: inherit; letter-spacing: inherit; color: var(--blue); }
+.on-dark .it, .on-dark .h1 .it, .on-dark .h2 .it, .offer .it, .room--golf .room__h .it, .close3 .it { color: var(--sky); }
+.serif { font-family: var(--f-sans); font-weight: 400; }
+.offer .h1 { font-size: clamp(1.7rem, 2.6vw, 2.4rem); line-height: 1.04; }
+.pdp__name { font: 700 clamp(1.5rem, 2.3vw, 2.15rem)/1.1 var(--f-sans); font-stretch: 112%; text-transform: none; letter-spacing: -.01em; }
+.card__price b { font: 700 16.5px/1 var(--f-sans); font-stretch: 112%; letter-spacing: 0; }
+.pdp__price b { font: 700 clamp(1.5rem, 2.2vw, 1.9rem)/1 var(--f-sans); font-stretch: 112%; }
+.store__name, .storerow__name { font-weight: 800; font-size: 1.08rem; letter-spacing: .01em; line-height: 1.15; }
+.sport__label span { font-weight: 800; font-size: .98rem; letter-spacing: .01em; }
+.post__t { font: 700 1.08rem/1.25 var(--f-sans); font-stretch: 112%; text-transform: none; }
+.voice q { font: 400 clamp(1.1rem, 1.45vw, 1.32rem)/1.45 var(--f-sans); letter-spacing: -.005em; }
+.close__q { font: 300 clamp(1.3rem, 2.2vw, 1.9rem)/1.35 var(--f-sans); }
+.prose blockquote { font: 300 1.35rem/1.4 var(--f-sans); }
+
+/* hero: two lines of expanded caps, the full stop in Icon blue */
+.cine__h { font-weight: 800; font-size: clamp(2.9rem, 6vw, 5.8rem); line-height: .9; letter-spacing: -.02em; }
+.cine__h i { color: var(--blue); }
+.cine__in { width: min(100%, 31rem); }
+@media (max-width: 56.25em) { .cine__h { font-size: clamp(2.6rem, 12vw, 4.2rem); } }
+
+/* buttons, badges */
+.btn--optic { --bg: var(--blue-ink); --fg: #FFFFFF; --bd: var(--blue-ink); }
+.btn--optic:hover { --bg: #285D8C; --bd: #285D8C; }
+.badge--new { background: var(--night); color: #FFFFFF; }
+
+/* the rooms: golf on navy, racket on Icon blue */
+.room__h { font-weight: 800; font-size: clamp(1.9rem, 3.4vw, 3.2rem); line-height: .98; letter-spacing: -.015em; }
+.room__h .it { display: block; margin-top: .12em; }
+.room__list a { font-weight: 700; font-size: clamp(1rem, 1.45vw, 1.3rem); line-height: 1; }
+.room__list a small { font-stretch: 100%; }
+.room--racket { background: var(--blue-ink); color: #FFFFFF; }
+.room--racket .kicker, .room--racket .room__h .it { color: #FFFFFF; }
+.room--racket .room__list, .room--racket .room__list a { border-color: rgba(255, 255, 255, .32); }
+.room--racket .courtlines { --c: rgba(255, 255, 255, .14); }
+.room--racket .room__list a:hover { color: var(--night); }
+
+/* offer, close, footer wordmark, splash */
+.offer__score { font-weight: 800; font-size: clamp(3.2rem, 6.4vw, 5.8rem); line-height: .9; }
+.offer__score i { color: var(--sky); }
+.close3__q { font: 300 clamp(1.25rem, 2vw, 1.75rem)/1.38 var(--f-sans); }
+.close3__h { font-weight: 800; font-size: clamp(2.6rem, 5vw, 4.6rem); line-height: .92; letter-spacing: -.02em; }
+.close3__h i { color: var(--blue); }
+.ftr__word { font-weight: 800; font-size: clamp(3rem, 15vw, 15rem); line-height: .8; letter-spacing: -.03em; background-image: linear-gradient(100deg, #23364D 0 40%, var(--blue) 50%, #23364D 60% 100%); }
+.splash__word { font-weight: 800; font-size: clamp(2.4rem, 7vw, 5rem); line-height: .9; letter-spacing: -.02em; }
+
+/* brand logos */
+.logo { display: block; width: auto; height: auto; max-width: 100%; }
+.logo--ink { filter: brightness(0); }
+.logo--white { filter: brightness(0) invert(1); }
+.logo-text { font: 700 13px/1.2 var(--f-sans); letter-spacing: .1em; text-transform: uppercase; }
+
+/* the brand band under the hero: golf and racket rows moving in opposite directions, with product counts */
+.lband { position: relative; display: grid; gap: 14px; padding: 22px 0; background: var(--night); color: var(--on-night); overflow: hidden; }
+.lband::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; z-index: 1; width: 7%; background: linear-gradient(270deg, var(--night), rgba(21, 33, 48, 0)); pointer-events: none; }
+.lband__row { position: relative; display: flex; align-items: center; min-height: 44px; }
+.lband__label { position: relative; z-index: 2; flex: none; box-sizing: border-box; width: clamp(150px, 14vw, 200px); padding: 10px 0 10px clamp(20px, 3.4vw, 64px); background: linear-gradient(90deg, var(--night) 76%, rgba(21, 33, 48, 0)); font: 600 11px/1 var(--f-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--sky); }
+.lband__track { flex: 1; min-width: 0; overflow: hidden; }
+.lband__run { display: flex; align-items: center; width: max-content; animation: lband 90s linear infinite; }
+.lband__row--rev .lband__run { animation-name: lband-rev; animation-duration: 80s; }
+.lband:hover .lband__run, .lband:focus-within .lband__run { animation-play-state: paused; }
+.lband__item { display: inline-flex; align-items: flex-start; gap: 5px; padding-right: clamp(36px, 4vw, 60px); color: inherit; text-decoration: none; }
+.lband__item .logo { height: calc(40px * var(--s, 1)); max-width: none; opacity: .9; transition: opacity .3s; }
+.lband__item:hover .logo, .lband__item:focus-visible .logo { opacity: 1; }
+.lband__item small { font: 600 11px/1 var(--f-sans); letter-spacing: .04em; color: var(--sky); }
+@keyframes lband { to { transform: translateX(-50%); } }
+@keyframes lband-rev { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .lband__run { animation: none; } .lband__track { overflow-x: auto; } }
+@media (max-width: 47.5em) {
+  .lband { gap: 10px; padding: 18px 0; }
+  .lband__label { width: 104px; padding-left: 16px; font-size: 10px; letter-spacing: .12em; }
+  .lband__item .logo { height: calc(32px * var(--s, 1)); }
+}
+
+/* brand grid on the home page and the brand cards: logos in ink, white on navy on hover */
+.brandgrid a { align-items: center; justify-content: center; gap: 16px; min-height: 136px; padding: 24px 14px 16px; text-align: center; }
+.brandgrid .logo { max-height: calc(52px * var(--s, 1)); max-width: 78%; filter: brightness(0); opacity: .88; transition: filter .3s var(--ease), opacity .3s; }
+.brandgrid a:hover { background: var(--night); }
+.brandgrid a:hover .logo, .brandgrid a:focus-visible .logo { filter: brightness(0) invert(1); opacity: 1; }
+.brandcard__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.brandcard__head .logo { max-height: calc(38px * var(--s, 1)); max-width: 70%; }
+.lhead__brand { margin: 0 0 18px; }
+.lhead__brand .logo { max-height: calc(56px * var(--s, 1)); max-width: min(100%, 320px); }

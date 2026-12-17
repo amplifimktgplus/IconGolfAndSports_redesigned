@@ -3,7 +3,7 @@
 // customer words (proof) > journal > the ICON ball and Icon's own line (close).
 import { SITE, OFFER, STORES, VOICES, PRESS } from '../content.mjs';
 import { SPORT_LIST, BRANDS, NEW, GIFT, STATS, IMAGES, C, PRODUCTS, typesIn } from '../data.mjs';
-import { page, u, esc, ico, img, btn, card, kicker, divider, SPORT_PATH, TYPE_PATH, dirOf, pimg } from '../lib.mjs';
+import { page, u, esc, ico, img, btn, card, kicker, divider, logo, SPORT_PATH, TYPE_PATH, dirOf, pimg } from '../lib.mjs';
 import { GUIDES } from './journal-data.mjs';
 
 const has = (n) => !!IMAGES[n];
@@ -29,6 +29,21 @@ const BIRDS = [
 ];
 const BIRD = '<svg viewBox="0 0 24 10" aria-hidden="true" focusable="false"><path d="M1 6.5C4.5 2 8.5 2 12 6.5 15.5 2 19.5 2 23 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+// the brand band under the hero: golf on one row, racket and the rest on the other, moving in opposite directions,
+// each logo with its product count. Four copies per row so the loop never shows a gap, even on a very wide screen;
+// only the first copy is announced and focusable
+function logoBand(brands) {
+  const main = (b) => { const c = {}; b.items.forEach((p) => { c[p.sport] = (c[p.sport] || 0) + 1; }); return Object.entries(c).sort((x, y) => y[1] - x[1])[0][0]; };
+  const most = (x, y) => y.items.length - x.items.length;
+  const golf = brands.filter((b) => main(b) === 'golf').sort(most), rest = brands.filter((b) => main(b) !== 'golf').sort(most);
+  const item = (b, live) => live
+    ? `<a class="lband__item" href="${u(dirOf(b.cat.path))}">${logo(b, 'logo--white')}<small>${b.items.length}</small></a>`
+    : `<span class="lband__item">${logo(b, 'logo--white', false)}<small>${b.items.length}</small></span>`;
+  const run = (list) => `<div class="lband__run">${list.map((b) => item(b, true)).join('')}<span aria-hidden="true" style="display:contents">${[0, 1, 2].map(() => list.map((b) => item(b, false)).join('')).join('')}</span></div>`;
+  const row = (label, list, rev) => `<div class="lband__row${rev ? ' lband__row--rev' : ''}"><span class="lband__label">${label}</span><div class="lband__track">${run(list)}</div></div>`;
+  return `<section class="lband" aria-label="Brands at Icon">${row('Golf', golf)}${row('Racket &amp; more', rest, true)}</section>`;
+}
+
 export function homePage() {
   const brands = BRANDS.filter((b) => b.items.length);
   const sports = SPORT_LIST.filter((s) => ['golf', 'tennis', 'pickleball', 'padel', 'badminton', 'table-tennis', 'swim'].includes(s.key));
@@ -37,7 +52,6 @@ export function homePage() {
   const newGolf = NEW.filter((p) => p.sport === 'golf').slice(0, 12), newRacket = NEW.filter((p) => p.sport !== 'golf').slice(0, 12);
   const shoesM = catBySlug(/\/MENS-GOLF-SHOES-c/), shoesW = catBySlug(/WOMENS-GOLF-SHOES-c/), poloM = catBySlug(/\/MENS-POLO-c/), poloW = catBySlug(/WOMENS-POLO-c/);
   const golfTypes = typesIn('golf').sort((a, b) => b.items.length - a.items.length).slice(0, 7);
-  const half = (list) => list.map((b) => `<a href="${u(dirOf(b.cat.path))}">${esc(b.name)}</a>`).join('');
   const hero = IMAGES['hero-store'];
 
   const body = `
@@ -49,19 +63,16 @@ export function homePage() {
   </div>
   <div class="cine__copy"><div class="cine__in">
     ${kicker('Icon Golf &amp; Sports')}
-    <h1 class="cine__h" id="hero-h">Game on<i>.</i></h1>
+    <h1 class="cine__h" id="hero-h">Game<br>on<i>.</i></h1>
     <p class="cine__p">${esc(SITE.oneStop.split('. ')[0])}.</p>
     <div class="ctas">${btn('Shop golf', SPORT_PATH('golf'), 'btn--optic btn--lg')}${btn('Shop racket sports', '/sports/#racket', 'btn--clear btn--lg')}</div>
     <p class="cine__meta"><span><b data-count="${STATS.brands}">${STATS.brands}</b> brands</span><span><b data-count="${STATS.products}">${STATS.products.toLocaleString('en-PH')}</b> products</span><span><b>${STORES.length}</b> stores</span></p>
   </div></div>
 </section>
 
-<section class="marq" aria-label="Our brands">
-  <div class="marq__row">${half(brands)}<span aria-hidden="true" style="display:contents">${half(brands).replace(/<a /g, '<a tabindex="-1" ')}</span></div>
-</section>
-${divider('fairway', 'var(--night)', 'var(--paper)')}
+${logoBand(brands)}
 
-<section class="band" aria-labelledby="sports-h" style="padding-top:clamp(28px,3vw,48px)"><div class="wrap">
+<section class="band" aria-labelledby="sports-h"><div class="wrap">
   <div class="head head--split"><div>${kicker('Shop by sport')}<h2 class="h2" id="sports-h" data-words>Pick your <span class="it">game.</span></h2></div><a class="link" href="${u('/sports/')}">Every sport ${ico('arrow')}</a></div>
   <div class="sports">${sports.map((s, i) => { const p = s.items.find((x) => x.inStock) || s.items[0]; return `<a class="sport" href="${u(SPORT_PATH(s.key))}" data-reveal style="--i:${i}"><span class="sport__pic" data-tilt="5">${has(tileImg[s.key]) ? img(tileImg[s.key], '', { sizes: '(max-width: 760px) 44vw, 14vw', ai: true }) : `<img class="is-product" src="${u(pimg(p))}" alt="" width="600" height="600" loading="lazy">`}</span><span class="sport__label"><span>${esc(s.name)}</span><small>${s.items.length}</small></span></a>`; }).join('')}</div>
 </div></section>
@@ -101,7 +112,7 @@ ${divider('fairway', 'var(--night)', 'var(--paper)')}
 
 <section class="band" aria-labelledby="brands-h" style="padding-top:clamp(28px,3vw,48px)"><div class="wrap">
   <div class="head head--split"><div>${kicker('Shop by brand')}<h2 class="h2" id="brands-h" data-words>${brands.length} brands, <span class="it">one shop.</span></h2></div><a class="link" href="${u('/brands/')}">Brands A to Z ${ico('arrow')}</a></div>
-  <nav class="brandgrid" aria-label="Brands">${brands.map((b) => `<a href="${u(dirOf(b.cat.path))}"><b>${esc(b.name)}</b><small>${plural(b.items.length, 'product')}</small></a>`).join('')}</nav>
+  <nav class="brandgrid" aria-label="Brands">${brands.map((b) => `<a href="${u(dirOf(b.cat.path))}">${logo(b, 'logo--ink')}<small>${plural(b.items.length, 'product')}</small></a>`).join('')}</nav>
 </div></section>
 
 <section class="band band--grey" aria-labelledby="stores-h"><div class="wrap">

@@ -1,0 +1,16 @@
+{
+ "rocktape": {
+  "crop": [
+   0,
+   0,
+   1,
+   0.7
+  ]
+ },
+ "be-bogey": {
+  "skip": true
+ },
+ "loudmouth": {
+  "bg": "warm"
+ }
+}

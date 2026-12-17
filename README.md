@@ -23,7 +23,7 @@ The bag, quick add, search, filters, sort and store status all work in the brows
 
 ## Concept: Clubhouse, with game
 
-A calm, premium clubhouse layout carrying Icon's own energy: condensed athletic headlines, fairway green-black bands and optic yellow accents, with "Game On" as the voice. The home page opens on an Icon storefront at golden hour, alive: trees sway, leaf shadows move across the facade and pavement, birds cross the sky, and the storefront itself never moves. The golf ball from the ICON logo is the brand device: the splash, the O of the footer wordmark, and one 3D golf ball at the close. See [docs/DESIGN.md](docs/DESIGN.md).
+A calm, premium clubhouse layout carrying Icon's own energy: wide athletic headlines in Archivo, Icon's navy and blue on white, the real brand logos, with "Game On" as the voice. The home page opens on an Icon storefront at golden hour, alive: trees sway, leaf shadows move across the facade and pavement, birds cross the sky, and the storefront itself never moves. The golf ball from the ICON logo is the brand device: the splash, the O of the footer wordmark, and one 3D golf ball at the close. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Build
 

@@ -3,7 +3,7 @@
 // on arrival: no category ever opens on a wall of sub-category tiles.
 import { SITE, STORES, OFFER, BRAND_NAMES } from '../content.mjs';
 import { SPORT_LIST, SPORTS, TYPES, typesIn, BRANDS, PRODUCTS, NEW, SALE, GIFT, C, P, under, kids, IMAGES, featured } from '../data.mjs';
-import { page, u, esc, ico, img, btn, card, court, kicker, peso, crumbs, crumbsLd, badges, live, pimg, dirOf, SPORT_PATH, TYPE_PATH, CAPTURED_HUMAN, SALE_PATH } from '../lib.mjs';
+import { page, u, esc, ico, img, btn, card, court, kicker, logo, peso, crumbs, crumbsLd, badges, live, pimg, dirOf, SPORT_PATH, TYPE_PATH, CAPTURED_HUMAN, SALE_PATH } from '../lib.mjs';
 
 const sportName = (k) => (SPORTS.find((s) => s.key === k) || {}).name || k;
 const typeName = (s, t) => ((TYPES[s] || []).find((x) => x.key === t) || {}).name || t;
@@ -26,9 +26,9 @@ function filtersHTML(items) {
 export function listingPage(o) {
   const items = o.items;
   const body = `
-<section class="lhead band grain${o.light ? ' on-light' : ''}" aria-labelledby="lh"><div class="lhead__art" aria-hidden="true" style="color:${o.light ? 'var(--line-ink-2)' : 'rgba(223,255,79,.4)'}">${court(o.art || 'tennis')}</div><div class="wrap">
+<section class="lhead band grain${o.light ? ' on-light' : ''}" aria-labelledby="lh"><div class="lhead__art" aria-hidden="true" style="color:${o.light ? 'var(--line-ink-2)' : 'rgba(109,164,212,.4)'}">${court(o.art || 'tennis')}</div><div class="wrap">
   ${crumbs(o.crumbs)}
-  <div class="lhead__grid"><div>${o.kicker ? kicker(esc(o.kicker)) : ''}<h1 id="lh">${esc(o.h1)}</h1>${o.lede ? `<p class="lede">${o.lede}</p>` : ''}</div>
+  <div class="lhead__grid"><div>${o.brand ? `<p class="lhead__brand">${logo(o.brand, 'logo--ink')}</p>` : ''}${o.kicker ? kicker(esc(o.kicker)) : ''}<h1 id="lh">${esc(o.h1)}</h1>${o.lede ? `<p class="lede">${o.lede}</p>` : ''}</div>
   <p class="lhead__count"><b>${items.length}</b><span>${items.length === 1 ? 'product' : 'products'}</span></p></div>
   ${o.chips && o.chips.length ? `<div class="lhead__sub"><div class="chips">${o.chips.map(([label, href, n, cur]) => `<a class="chip" href="${u(href)}"${cur ? ' aria-current="page"' : ''}>${esc(label)}${n != null ? ` <small>${n}</small>` : ''}</a>`).join('')}</div></div>` : ''}
 </div></section>
@@ -61,7 +61,7 @@ export function categoryPage(c) {
   const cr = [['Home', '/'], ['Store', '/products/'], ...chain.slice(0, -1).map((k) => [k.name, dirOf(k.path)]), [c.name, null]];
   return listingPage({
     h1: c.name, title: isBrand ? `${BRAND_NAMES[c.name.toUpperCase()]}` : `${c.name}${parent ? ' | ' + parent.name : ''}`,
-    kicker: isBrand ? 'Brand' : parent ? parent.name : 'Store', crumbs: cr, items, art: artFor(items),
+    kicker: isBrand ? 'Brand' : parent ? parent.name : 'Store', crumbs: cr, items, art: artFor(items), brand: isBrand || null,
     chips: subs.length ? (parent && !subs.length ? [] : subs) : (parent ? kids(parent).filter((k) => under(k).length).map((k) => [k.name, dirOf(k.path), under(k).length, k.id === c.id]) : []),
     desc: `${c.name} at Icon Golf & Sports: ${items.length} products with prices, from ${[...new Set(items.map((p) => p.brand))].slice(0, 4).join(', ')}.`,
   });
@@ -192,7 +192,7 @@ function sportTiles(list) {
 }
 export function storeHub() {
   const body = `
-<section class="phero grain lit" data-spot><div class="phero__art" aria-hidden="true" style="color:rgba(223,255,79,.35)">${court('tennis')}</div><div class="wrap">
+<section class="phero grain lit" data-spot><div class="phero__art" aria-hidden="true" style="color:rgba(109,164,212,.35)">${court('tennis')}</div><div class="wrap">
   ${crumbs([['Home', '/'], ['Store', null]])}${kicker('Store')}<h1>Shop <span class="it">every game.</span></h1>
   <p class="lede">${esc(SITE.oneStop)}.</p>
   <div class="ctas" style="margin-top:24px">${btn('New arrivals', '/shop/new-arrivals/', 'btn--lg')}${btn('Sale', SALE_PATH(), 'btn--lg btn--ghost')}</div></div></section>
@@ -203,12 +203,12 @@ export function storeHub() {
   return page({ title: 'Store', desc: `Shop ${PRODUCTS.length} products by sport and brand at Icon Golf & Sports.`, body, shop: true, canonical: '/products/' });
 }
 function brandCards(list) {
-  return `<div class="brands">${list.map((b, i) => `<a class="brandcard" href="${u(dirOf(b.cat.path))}" data-reveal style="--i:${i % 4}"><div><b>${esc(b.name)}</b><small>${b.items.length} product${b.items.length === 1 ? '' : 's'}</small></div><div class="brandcard__sports">${[...new Set(b.items.map((p) => sportName(p.sport)))].slice(0, 3).map((s) => `<span>${esc(s)}</span>`).join('')}</div><span class="brandcard__thumbs" aria-hidden="true">${b.items.filter((p) => p.inStock).slice(0, 3).map((p) => `<img src="${u(pimg(p))}" alt="" width="86" height="86" loading="lazy">`).join('')}</span></a>`).join('')}</div>`;
+  return `<div class="brands">${list.map((b, i) => `<a class="brandcard" href="${u(dirOf(b.cat.path))}" data-reveal style="--i:${i % 4}"><div class="brandcard__head">${logo(b, 'logo--ink')}<small>${b.items.length} product${b.items.length === 1 ? '' : 's'}</small></div><div class="brandcard__sports">${[...new Set(b.items.map((p) => sportName(p.sport)))].slice(0, 3).map((s) => `<span>${esc(s)}</span>`).join('')}</div><span class="brandcard__thumbs" aria-hidden="true">${b.items.filter((p) => p.inStock).slice(0, 3).map((p) => `<img src="${u(pimg(p))}" alt="" width="86" height="86" loading="lazy">`).join('')}</span></a>`).join('')}</div>`;
 }
 export function brandsPage() {
   const list = BRANDS.filter((b) => b.items.length);
   const body = `
-<section class="phero grain"><div class="phero__art" aria-hidden="true" style="color:rgba(223,255,79,.3)">${court('golf')}</div><div class="wrap">${crumbs([['Home', '/'], ['Brands', null]])}${kicker('Our brands')}<h1>${list.length} brands. <span class="it">One shop.</span></h1>
+<section class="phero grain"><div class="phero__art" aria-hidden="true" style="color:rgba(109,164,212,.3)">${court('golf')}</div><div class="wrap">${crumbs([['Home', '/'], ['Brands', null]])}${kicker('Our brands')}<h1>${list.length} brands. <span class="it">One shop.</span></h1>
   <p class="lede">Every label Icon carries, from golf to racket sports to swim. Each brand page opens on its products, with prices.</p></div></section>
 <section class="band band--tight"><div class="wrap">${brandCards(list)}</div></section>`;
   return page({ title: 'Brands', desc: `All ${list.length} brands at Icon Golf & Sports.`, body, canonical: '/brands' });
@@ -217,7 +217,7 @@ export function sportsIndex() {
   const racket = SPORT_LIST.filter((s) => s.world === 'racket'), golf = SPORT_LIST.filter((s) => s.world === 'golf'), more = SPORT_LIST.filter((s) => s.world === 'more');
   const block = (id, h, list) => `<section class="band band--tight" id="${id}" aria-labelledby="${id}-h"><div class="wrap"><div class="head">${kicker(h)}<h2 class="h2" id="${id}-h">${h}</h2></div>
     ${list.map((s) => `<div style="margin-bottom:34px"><h3 class="h3" style="margin-bottom:14px"><a href="${u(SPORT_PATH(s.key))}" style="text-decoration:none">${esc(s.name)} <small style="font:600 14px var(--f-ui);color:var(--text-3)">${s.items.length}</small></a></h3><div class="types">${typesIn(s.key).map((t) => `<a class="type" href="${u(TYPE_PATH(s.key, t.key))}"><span><b>${esc(t.name)}</b><small>${t.items.length} product${t.items.length === 1 ? '' : 's'}</small></span>${ico('arrow')}<img src="${u(pimg(t.items.find((p) => p.inStock) || t.items[0]))}" alt="" width="84" height="84" loading="lazy"></a>`).join('')}</div></div>`).join('')}</div></section>`;
-  const body = `<section class="phero grain"><div class="phero__art" aria-hidden="true" style="color:rgba(223,255,79,.3)">${court('tennis')}</div><div class="wrap">${crumbs([['Home', '/'], ['Sports', null]])}${kicker('Shop by sport')}<h1>Every <span class="it">game.</span></h1><p class="lede">Golf, racket sports and more, sorted the way you shop: by sport, then by what you need.</p></div></section>
+  const body = `<section class="phero grain"><div class="phero__art" aria-hidden="true" style="color:rgba(109,164,212,.3)">${court('tennis')}</div><div class="wrap">${crumbs([['Home', '/'], ['Sports', null]])}${kicker('Shop by sport')}<h1>Every <span class="it">game.</span></h1><p class="lede">Golf, racket sports and more, sorted the way you shop: by sport, then by what you need.</p></div></section>
   ${block('golf', 'The golf world', golf)}${block('racket', 'The racket world', racket)}${more.length ? block('more', 'More sports', more) : ''}`;
   return page({ title: 'Shop by sport', desc: 'Shop golf, tennis, pickleball, padel, badminton, table tennis and swim at Icon Golf & Sports.', body, canonical: '/sports' });
 }

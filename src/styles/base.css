@@ -2,9 +2,6 @@
    v2, after the owner's review: closer to the premium golf houses. White and warm greys, ink-black type, the ICON
    logo in black, full-bleed photography, small uppercase labels, square-edged buttons. Motion is quiet: slow
    crossfades, short fades up, a soft zoom on hover. Contrast notes are measured on white. */
-@font-face { font-family: "Inter Tight"; src: url(../fonts/inter-tight.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Instrument Serif"; src: url(../fonts/instrument-serif.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Instrument Serif"; src: url(../fonts/instrument-serif-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Tight Fallback"; src: local("Arial"), local("Helvetica"); size-adjust: 97%; ascent-override: 94%; descent-override: 24%; }
 
 :root {

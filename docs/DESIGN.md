@@ -1,18 +1,22 @@
-# Clubhouse, with game: the design system (v3)
+# Clubhouse, with game: the design system (v4)
 
-**Idea.** The calm, premium clubhouse layout (white grounds, product on clean shelves, one clear action per section) carries Icon's own energy: tall condensed athletic headlines, fairway green-black bands, optic yellow used sparingly, and "Game On", Icon's tagline, as the voice. The site opens on an Icon storefront at golden hour, alive: the trees sway, their shadows move across the facade and the pavement, and birds cross the sky. The ball from the ICON logo (its O is a golf ball) is the device: the splash, the O of the footer wordmark, and one 3D golf ball to spin at the close. It stays a golf ball.
+**Idea.** The calm, premium clubhouse layout (white grounds, product on clean shelves, one clear action per section) carries Icon's own energy: wide athletic headlines in expanded caps, Icon's own navy bands and Icon blue used sparingly, and "Game On", Icon's tagline, as the voice. The site opens on an Icon storefront at golden hour, alive: the trees sway, their shadows move across the facade and the pavement, and birds cross the sky. The ball from the ICON logo (its O is a golf ball) is the device: the splash, the O of the footer wordmark, and one 3D golf ball to spin at the close. It stays a golf ball.
 
-## Tokens (src/styles/base.css, src/styles/v3.css)
+## Tokens (src/styles/icon.css, over base.css and v3.css)
 | token | value | use |
 |---|---|---|
-| paper / paper-2 | #FFFFFF / #F4F3F0 | light grounds, product shelves |
-| ink / ink-2 / ink-3 | #111 / #3D3D3D / #6B6B6B | text |
-| night | #0E1A14 | dark bands, promo bar, footer: fairway green-black |
-| fairway | #1F4A33 | the italic serif accent, kicker dots on light grounds |
-| optic | #DFFF4F | signature accent on dark grounds and the racket room; never text on white |
+| paper / paper-2 | #FFFFFF / #F2F4F7 | light grounds, product shelves |
+| ink / ink-2 / ink-3 | #111 / #3A4250 / #5B6472 | text |
+| night | #152130 | Icon navy: dark bands, promo bar, footer (sampled from Icon's header) |
+| blue | #3E87C6 | Icon blue: large accents, lines, dots (sampled from Icon's header) |
+| blue-ink | #306FA6 | small blue text on white or light grey (5.3:1 / 4.8:1), button fills with white text, the racket room |
+| sky | #6DA4D4 | small blue text and accents on navy (6.1:1) |
 | sale | #B3261E | sale prices only |
 
-Type: Big Shoulders Display (headlines, prices, scoreboard numbers), Instrument Serif italic (one editorial word per heading), Inter Tight (body and product details). All self-hosted. Buttons are pills: ink on light grounds, optic on dark.
+Type: Archivo, one self-hosted variable font. Headlines, prices and scoreboard numbers in expanded caps (font-stretch 125%, weight 800); text and labels at normal width; the accent word in a heading is the same face at weight 300 in Icon blue. Buttons are pills: Icon blue-ink with white text, or outlined.
+
+## Brand logos (tools/brand_logos.py)
+The logos are the brand images Icon's own store shows (its category images), cut from their backgrounds into one transparent PNG per brand (src/assets/brands/). CSS shows them white on navy or ink on white, sized by aspect ratio so wide and tall marks read at the same weight. RockTape is cropped to its wordmark; Loudmouth keeps its letter fill without the outline. They appear in the two-row band under the hero (golf, then racket and more, moving in opposite directions, each with its product count), the brand grid, the brands page and each brand page's header.
 
 ## The storefront hero (src/scripts/hero.js, tools/hero_mask.py)
 - The operator's photograph, full bleed, never cropped closer than its own distance view: on phones the whole picture shows and the words sit below it.
@@ -22,10 +26,10 @@ Type: Big Shoulders Display (headlines, prices, scoreboard numbers), Instrument 
 - Reduced motion: the still photograph, no birds.
 
 ## Page rhythm (home)
-Storefront hero > brand ticker on night > pick your game (sport tiles with a quiet tilt and light) > new arrivals > the two rooms (golf on night, racket on optic) > Fore Him / Fore Her > the 1 + 1 racket offer on night > brands > stores > customer words > journal > the 3D golf ball and "Game on." > footer with the GAME ON wordmark.
+Storefront hero > brand logo band on navy (golf row, racket row) > pick your game (sport tiles with a quiet tilt and light) > new arrivals > the two rooms (golf on navy, racket on Icon blue) > Fore Him / Fore Her > the 1 + 1 racket offer on night > brands > stores > customer words > journal > the 3D golf ball and "Game on." > footer with the GAME ON wordmark.
 
 ## Motion (all off under reduced motion; everything reads without script)
-Splash once per session (any input skips it), split-word headline rises, staggered reveals, count-ups, subtle parallax on the offer photo, tilt and light on the sport tiles, a slow typeset brand ticker, fairway dividers that draw themselves where the ground changes colour, a light sweep across the footer wordmark, cross-page view transitions, a ball tossed into the bag on add. No custom cursor, and no ball that changes sport.
+Splash once per session (any input skips it), split-word headline rises, staggered reveals, count-ups, subtle parallax on the offer photo, tilt and light on the sport tiles, two slow logo rows moving in opposite directions (paused on hover or focus), fairway dividers that draw themselves where the ground changes colour, a light sweep across the footer wordmark, cross-page view transitions, a ball tossed into the bag on add. No custom cursor, and no ball that changes sport.
 
 ## House rules
 No line art or captions over photos. Dividers only where the background colour changes. Nothing cropped inside scrollers.
