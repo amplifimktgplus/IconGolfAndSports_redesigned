@@ -60,7 +60,8 @@ function get(u) {
 }
 
 const inv = JSON.parse(fs.readFileSync(path.join(ROOT, 'audit/site-inventory.json'), 'utf8'));
-const urls = [...new Set(inv.pages.map((p) => p.url).concat(inv.discovery.sitemapUrls || []))].filter((u) => u.startsWith(`https://${HOST}/products/`));
+// the crawl kept some hrefs HTML-escaped (&amp;), which the store answers with 404: decode before fetching
+const urls = [...new Set(inv.pages.map((p) => p.url).concat(inv.discovery.sitemapUrls || []).map((u) => u.replace(/&amp;/g, '&')))].filter((u) => u.startsWith(`https://${HOST}/products/`));
 // the information pages the crawl never reached ride at the front of the first phase
 const INFO = ['/icon-branches', '/icon-size-guide', '/careers', '/products/pages/returns'].map((p) => `https://${HOST}${p}`);
 const cats = INFO.concat(urls.filter((u) => /-c\d+$/.test(u)).sort());
