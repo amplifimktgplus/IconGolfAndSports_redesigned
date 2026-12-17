@@ -431,4 +431,106 @@
     const sync = () => { const sel = $('[role="tab"][aria-selected="true"]', sc); if (sel) sc.dataset.world = sel.id.replace('rs-t-', ''); };
     $$('[role="tab"]', sc).forEach((t) => { on(t, 'click', sync); on(t, 'keyup', sync); });
   });
+
+  // ---------------------------------------------------------------- shop by brand: the concave carousel
+  // Each card stands on the inside of a cylinder (out to the ring's centre, turn, back by the radius), so the ones at
+  // the sides turn in and come forward. Drag, swipe sideways, the arrow keys or the buttons turn the ring; a side card
+  // clicked comes round to the front, and the front card opens its brand. It loops, and fans open the first time it
+  // comes into view. Under reduced motion it moves without easing and does not fan.
+  $$('[data-concave]').forEach((root) => {
+    const stage = $('.cc__stage', root), items = $$('.cc__item', root), cards = items.map((li) => $('.cc__card', li)), N = items.length;
+    if (!stage || N < 3) return;
+    const cap = $('.cc__cap', root), capB = cap && $('b', cap), capS = cap && $('span', cap), count = $('.cc__count b', root);
+    const capTail = capS ? capS.innerHTML.replace(/^[^<]*/, '') : '';
+    root.classList.add('is-3d');
+    const wrap = (x) => x - N * Math.round(x / N);
+    let pos = +root.dataset.start || 0, target = pos, open = RM ? 1 : 0.3, opening = RM, active = -1, raf = 0, G = {};
+    let down = false, drag = false, x0 = 0, p0 = 0, moved = 0, lx = 0, lt = 0, v = 0, wheelT = 0;
+    const measure = () => {
+      const w = cards[0].offsetWidth || 200, R = w * 2.9;
+      G = { R, step: 1.1 * w / R, pitch: 1.1 * w };
+      stage.style.setProperty('--P', Math.round(R * 1.6) + 'px');
+    };
+    const render = () => {
+      for (let i = 0; i < N; i++) {
+        const a = wrap(i - pos) * G.step * open, m = Math.abs(a);
+        items[i].style.transform = `translateZ(${G.R.toFixed(1)}px) rotateY(${(-a * 57.29578).toFixed(3)}deg) translateZ(${(-G.R).toFixed(1)}px)`;
+        items[i].style.opacity = m < 0.95 ? '' : Math.max(0, 1 - (m - 0.95) / 0.35).toFixed(3);
+        items[i].classList.toggle('is-off', m > 1.3);
+      }
+      const k = ((Math.round(pos) % N) + N) % N;
+      if (k === active) return;
+      active = k;
+      items.forEach((li, i) => li.classList.toggle('is-active', i === k));
+      const c = cards[k];
+      if (cap) { cap.href = c.href; capB.textContent = c.dataset.name; capS.innerHTML = c.dataset.sub + ', shop the brand ' + capTail; }
+      if (count) count.textContent = String(k + 1).padStart(2, '0');
+    };
+    const tick = () => {
+      raf = 0;
+      if (!drag) { pos += (target - pos) * (RM ? 1 : 0.13); if (Math.abs(target - pos) < 0.0006) pos = target; }
+      if (opening && open < 1) { open += (1 - open) * 0.07 + 0.003; if (open > 0.999) open = 1; }
+      render();
+      if (drag || pos !== target || (opening && open < 1)) raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const go = (t) => { target = t; kick(); };
+    const nearest = (i) => Math.round(pos + wrap(i - pos));
+    measure(); render();
+    if (!RM && 'IntersectionObserver' in W) {
+      const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { opening = true; kick(); io.disconnect(); } }, { threshold: 0.25 });
+      io.observe(root);
+    } else { open = 1; render(); }
+
+    on(stage, 'pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      down = true; drag = false; moved = 0; x0 = lx = e.clientX; lt = performance.now(); v = 0;
+    });
+    on(stage, 'pointermove', (e) => {
+      if (!down) return;
+      if (!drag) {
+        if (Math.abs(e.clientX - x0) < 6) return;
+        drag = true; moved = 6; p0 = pos; x0 = e.clientX; stage.classList.add('is-drag');
+        try { stage.setPointerCapture(e.pointerId); } catch (err) { /* the drag still works without capture */ }
+      }
+      moved = Math.max(moved, 6 + Math.abs(e.clientX - x0));
+      pos = p0 - (e.clientX - x0) / G.pitch;
+      const now = performance.now(), dt = now - lt;
+      if (dt > 0) { v = 0.75 * v + 0.25 * (-(e.clientX - lx) / G.pitch / dt); lx = e.clientX; lt = now; }
+      kick();
+    });
+    const release = () => {
+      if (!down) return;
+      down = false;
+      if (!drag) return;
+      drag = false; stage.classList.remove('is-drag');
+      const fling = performance.now() - lt > 90 ? 0 : v;   // a pointer held still before letting go throws nothing
+      go(Math.round(pos + Math.max(-3, Math.min(3, fling * 260))));
+    };
+    on(stage, 'pointerup', release); on(stage, 'pointercancel', release); on(stage, 'lostpointercapture', release);
+    on(stage, 'dragstart', (e) => e.preventDefault());
+    on(stage, 'wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.2) return;
+      e.preventDefault();
+      pos += e.deltaX / G.pitch; target = pos; kick();
+      clearTimeout(wheelT); wheelT = setTimeout(() => go(Math.round(pos)), 160);
+    }, { passive: false });
+    cards.forEach((c, i) => {
+      on(c, 'click', (e) => {
+        if (e.detail && moved >= 6) { e.preventDefault(); return; }
+        if (Math.abs(wrap(i - pos)) > 0.5) { e.preventDefault(); go(nearest(i)); }
+      });
+      on(c, 'focus', () => { if (c.matches(':focus-visible')) go(nearest(i)); });
+    });
+    on(root, 'keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const t = Math.round(target) + (e.key === 'ArrowRight' ? 1 : -1), k = ((t % N) + N) % N;
+      go(t);
+      if (stage.contains(d.activeElement)) cards[k].focus({ preventScroll: true });
+    });
+    on($('[data-cc-prev]', root), 'click', () => go(Math.round(target) - 1));
+    on($('[data-cc-next]', root), 'click', () => go(Math.round(target) + 1));
+    on(W, 'resize', () => { measure(); render(); });
+  });
 })(window, document);
