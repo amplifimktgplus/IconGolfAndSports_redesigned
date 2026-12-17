@@ -33,7 +33,7 @@ TILES = {
     'tennis': (os.path.join(SUP, 'tennis.png'), (0, 0, 1, 1), False),
     'badminton': (os.path.join(SUP, 'badminton.png'), (0, 120 / 1536, 1, 1400 / 1536), False),
     'pickleball': (os.path.join(SUP, 'pickleball.png'), (290 / 1536, 0, 1109 / 1536, 1), False),
-    'padel': (os.path.join(SUP, 'padel.png'), (420 / 1536, 0, 1239 / 1536, 1), False),
+    'padel': (os.path.join(SUP, 'padel.png'), (170 / 942, 0, 896 / 942, 1), False),
     'tabletennis': (os.path.join(SUP, 'tabletennis.png'), (230 / 1536, 0, 1049 / 1536, 1), False),
     'swim': (os.path.join(GEN, 'gen-act-swim.png'), (0, 60 / 1536, 1, 1340 / 1536), True),
 }
@@ -42,6 +42,11 @@ W, H = 800, 1000
 EXTRAS = {
     'fore-polos': (os.path.join(PROJ, 'assets', 'source', 'supplied', 'fore-polos.png'), (0, 30 / 1086, 1, 1025 / 1086), [(1440, 990), (800, 550)]),
     'fore-shoes': (os.path.join(PROJ, 'assets', 'source', 'supplied', 'fore-shoes.png'), (0, 430 / 1402, 1, 1201 / 1402), [(1120, 770), (800, 550)]),
+}
+# supplied product photos that keep their own light (a dark studio shot would go muddy under the lifestyle grade):
+# cropped and sized only; same shape as EXTRAS
+PLAIN = {
+    'offer-babolat': (os.path.join(PROJ, 'assets', 'source', 'supplied', 'offer-babolat.png'), (0, 0, 1, 1), [(1620, 971), (960, 575)]),
 }
 
 
@@ -115,6 +120,15 @@ def main():
             o = g.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.2, percent=55, threshold=2))
             p = os.path.join(OUT, key + '.webp')
             o.save(p, 'WEBP', quality=82, method=6)
+            data[key] = {'file': key + '.webp', 'w': size[0], 'h': size[1], 'bytes': os.path.getsize(p), 'ai': False}
+    for name, (src, (fx0, fy0, fx1, fy1), sizes) in PLAIN.items():
+        im = Image.open(src).convert('RGB'); w, h = im.size
+        c = im.crop((round(fx0 * w), round(fy0 * h), round(fx1 * w), round(fy1 * h)))
+        for i, size in enumerate(sizes):
+            key = name if i == 0 else f'{name}-{size[0]}'
+            o = c if c.size == size else c.resize(size, Image.LANCZOS)
+            p = os.path.join(OUT, key + '.webp')
+            o.save(p, 'WEBP', quality=84, method=6)
             data[key] = {'file': key + '.webp', 'w': size[0], 'h': size[1], 'bytes': os.path.getsize(p), 'ai': False}
     json.dump(data, open(data_path, 'w'), indent=1)
     sheet = Image.new('RGB', (240 * len(after) + 8 * (len(after) - 1), 300 * 2 + 8), (255, 255, 255))

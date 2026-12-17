@@ -176,3 +176,4 @@
 
 /* the padel still has its ball at the very top: anchor that tile's crop to the top so the ball stays whole */
 .sport__pic img[src*="gen-act-padel"] { object-position: 50% 0; }
+.offer__pic img[src*="offer-babolat"] { object-position: 28% 50%; }

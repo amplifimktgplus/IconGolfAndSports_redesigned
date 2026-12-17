@@ -140,7 +140,7 @@ const racketsLink = (name) => (RACKETS_OF[name] ? dirOf(RACKETS_OF[name]) : '/sh
 
 function offerCurrent(id = 'offer-h') {
   return `<section class="offer" aria-labelledby="${id}">
-  <div class="offer__pic">${img(pick('launch-spin', 'gen-strings'), 'A tennis racket swung low over a hard court', { sizes: '(max-width: 900px) 100vw, 55vw' })}</div>
+  <div class="offer__pic">${has('offer-babolat') ? img('offer-babolat', 'A Babolat tennis racket standing between Babolat court shoes and a racket bag on a dark indoor court', { sizes: '(max-width: 900px) 100vw, 105vw' }) : img(pick('launch-spin', 'gen-strings'), 'A tennis racket swung low over a hard court', { sizes: '(max-width: 900px) 100vw, 55vw' })}</div>
   <div class="offer__copy"><span class="courtlines" aria-hidden="true"></span>${kicker('Racket offer')}<h2 class="h1" id="${id}">${esc(OFFER.title)}</h2>
     <p class="offer__score" aria-hidden="true">1<i>+</i>1</p>
     <div class="offer__lines">${OFFER.lines.map((l) => `<div><b>${esc(l.brand)}</b><span>Free: ${esc(l.get)}</span><small>${esc(l.buy)}</small></div>`).join('')}</div>

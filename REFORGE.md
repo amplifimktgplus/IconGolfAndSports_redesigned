@@ -9,6 +9,7 @@
 
 ## Changed
 - A total redesign (v4, see docs/DESIGN.md): a clean clubhouse layout in Icon's own navy and blue (sampled from its header) on white, new type (Archivo, self-hosted), depth and restrained motion.
+- The racket offer shows the operator's Babolat kit photo (racket, court shoes and bag), kept in its own light.
 - Sport tiles: the operator's own photos for golf, tennis, badminton, pickleball, padel and table tennis (the operator confirmed the table tennis photo after being told it appears to show a named athlete in national-team sponsor kit); an AI still (labelled) for swim. All seven are cropped to the tile and given one grade (tools/tile_grade.py), as are the operator's photos in the Fore Him / Fore Her panels (golf shoes, golf polos).
 - The brand logos Icon's store shows, cut from their backgrounds and shown in one colour: in a two-row band under the hero, the shop-by-brand carousel on the home page (each brand's flagship product over its logo), the brands page and each brand page.
 - The home page opens on the storefront photograph Icon supplied, full bleed at its own distance view, with swaying trees, moving leaf shadows and birds in the sky; the storefront itself never moves.
