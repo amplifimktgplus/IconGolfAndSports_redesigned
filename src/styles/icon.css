@@ -44,7 +44,7 @@
 .card__price b { font: 700 16.5px/1 var(--f-sans); font-stretch: 112%; letter-spacing: 0; }
 .pdp__price b { font: 700 clamp(1.5rem, 2.2vw, 1.9rem)/1 var(--f-sans); font-stretch: 112%; }
 .store__name, .storerow__name { font-weight: 800; font-size: 1.08rem; letter-spacing: .01em; line-height: 1.15; }
-.sport__label span { font-weight: 800; font-size: .98rem; letter-spacing: .01em; }
+.sport__label span { font-weight: 800; font-size: clamp(.8rem, 1.02vw, .98rem); letter-spacing: .01em; }
 .post__t { font: 700 1.08rem/1.25 var(--f-sans); font-stretch: 112%; text-transform: none; }
 .voice q { font: 400 clamp(1.1rem, 1.45vw, 1.32rem)/1.45 var(--f-sans); letter-spacing: -.005em; }
 .close__q { font: 300 clamp(1.3rem, 2.2vw, 1.9rem)/1.35 var(--f-sans); }

@@ -126,9 +126,9 @@ export function homePage() {
   const brands = BRANDS.filter((b) => b.items.length);
   const sports = SPORT_LIST.filter((s) => ['golf', 'tennis', 'pickleball', 'padel', 'badminton', 'table-tennis', 'swim'].includes(s.key));
   const racket = SPORT_LIST.filter((s) => s.world === 'racket');
-  // sport tiles: action stills (a sharp ball over a blurred player), falling back to the first mood set
-  const tileImg = { golf: pick('gen-act-golf', 'gen-golf-ball'), tennis: pick('gen-act-tennis', 'gen-tennis-ball'), pickleball: pick('gen-act-pickleball', 'gen-pickleball'),
-    padel: pick('gen-act-padel', 'gen-padel'), badminton: pick('gen-act-badminton'), 'table-tennis': pick('gen-act-tabletennis', 'gen-tabletennis'), swim: pick('gen-act-swim', 'gen-swim') };
+  // sport tiles: one graded set (tools/tile_grade.py): the operator's photos, and AI stills where none is in use yet
+  const tileImg = { golf: pick('tile-golf', 'gen-act-golf'), tennis: pick('tile-tennis', 'gen-act-tennis'), pickleball: pick('tile-pickleball', 'gen-act-pickleball'),
+    padel: pick('tile-padel', 'gen-act-padel'), badminton: pick('tile-badminton', 'gen-act-badminton'), 'table-tennis': pick('tile-tabletennis', 'gen-act-tabletennis'), swim: pick('tile-swim', 'gen-act-swim') };
   const newGolf = NEW.filter((p) => p.sport === 'golf').slice(0, 12), newRacket = NEW.filter((p) => p.sport !== 'golf').slice(0, 12);
   const shoesM = catBySlug(/\/MENS-GOLF-SHOES-c/), shoesW = catBySlug(/WOMENS-GOLF-SHOES-c/), poloM = catBySlug(/\/MENS-POLO-c/), poloW = catBySlug(/WOMENS-POLO-c/);
   const golfTypes = typesIn('golf').sort((a, b) => b.items.length - a.items.length).slice(0, 7);
@@ -154,7 +154,7 @@ ${logoBand(brands)}
 
 <section class="band" aria-labelledby="sports-h"><div class="wrap">
   <div class="head head--split"><div>${kicker('Shop by sport')}<h2 class="h2" id="sports-h" data-words>Pick your <span class="it">game.</span></h2></div><a class="link" href="${u('/sports/')}">Every sport ${ico('arrow')}</a></div>
-  <div class="sports">${sports.map((s, i) => { const p = s.items.find((x) => x.inStock) || s.items[0]; return `<a class="sport" href="${u(SPORT_PATH(s.key))}" data-reveal style="--i:${i}"><span class="sport__pic" data-tilt="5">${has(tileImg[s.key]) ? img(tileImg[s.key], '', { sizes: '(max-width: 760px) 44vw, 14vw', ai: true }) : `<img class="is-product" src="${u(pimg(p))}" alt="" width="600" height="600" loading="lazy">`}</span><span class="sport__label"><span>${esc(s.name)}</span><small>${s.items.length}</small></span></a>`; }).join('')}</div>
+  <div class="sports">${sports.map((s, i) => { const p = s.items.find((x) => x.inStock) || s.items[0]; return `<a class="sport" href="${u(SPORT_PATH(s.key))}" data-reveal style="--i:${i}"><span class="sport__pic" data-tilt="5">${has(tileImg[s.key]) ? img(tileImg[s.key], '', { sizes: '(max-width: 760px) 44vw, 14vw', ai: !!IMAGES[tileImg[s.key]].ai }) : `<img class="is-product" src="${u(pimg(p))}" alt="" width="600" height="600" loading="lazy">`}</span><span class="sport__label"><span>${esc(s.name)}</span><small>${s.items.length}</small></span></a>`; }).join('')}</div>
 </div></section>
 
 <section class="band band--grey" aria-labelledby="new-h"><div class="wrap">

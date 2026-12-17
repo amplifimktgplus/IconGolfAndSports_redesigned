@@ -450,5 +450,103 @@
   "h": 960,
   "bytes": 19366,
   "ai": true
+ },
+ "tile-golf": {
+  "file": "tile-golf.webp",
+  "w": 800,
+  "h": 1000,
+  "bytes": 97226,
+  "ai": false
+ },
+ "tile-golf-480": {
+  "file": "tile-golf-480.webp",
+  "w": 480,
+  "h": 600,
+  "bytes": 50256,
+  "ai": false
+ },
+ "tile-tennis": {
+  "file": "tile-tennis.webp",
+  "w": 800,
+  "h": 1000,
+  "bytes": 88218,
+  "ai": false
+ },
+ "tile-tennis-480": {
+  "file": "tile-tennis-480.webp",
+  "w": 480,
+  "h": 600,
+  "bytes": 34204,
+  "ai": false
+ },
+ "tile-badminton": {
+  "file": "tile-badminton.webp",
+  "w": 800,
+  "h": 1000,
+  "bytes": 50860,
+  "ai": false
+ },
+ "tile-badminton-480": {
+  "file": "tile-badminton-480.webp",
+  "w": 480,
+  "h": 600,
+  "bytes": 26840,
+  "ai": false
+ },
+ "tile-pickleball": {
+  "file": "tile-pickleball.webp",
+  "w": 800,
+  "h": 1000,
+  "bytes": 36284,
+  "ai": false
+ },
+ "tile-pickleball-480": {
+  "file": "tile-pickleball-480.webp",
+  "w": 480,
+  "h": 600,
+  "bytes": 19826,
+  "ai": false
+ },
+ "tile-padel": {
+  "file": "tile-padel.webp",
+  "w": 800,
+  "h": 1000,
+  "bytes": 57736,
+  "ai": false
+ },
+ "tile-padel-480": {
+  "file": "tile-padel-480.webp",
+  "w": 480,
+  "h": 600,
+  "bytes": 30166,
+  "ai": false
+ },
+ "tile-tabletennis": {
+  "file": "tile-tabletennis.webp",
+  "w": 800,
+  "h": 1000,
+  "bytes": 23158,
+  "ai": true
+ },
+ "tile-tabletennis-480": {
+  "file": "tile-tabletennis-480.webp",
+  "w": 480,
+  "h": 600,
+  "bytes": 12830,
+  "ai": true
+ },
+ "tile-swim": {
+  "file": "tile-swim.webp",
+  "w": 800,
+  "h": 1000,
+  "bytes": 65702,
+  "ai": true
+ },
+ "tile-swim-480": {
+  "file": "tile-swim-480.webp",
+  "w": 480,
+  "h": 600,
+  "bytes": 35460,
+  "ai": true
  }
 }
