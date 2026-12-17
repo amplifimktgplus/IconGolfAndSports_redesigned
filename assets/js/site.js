@@ -273,10 +273,6 @@
       on(el, 'pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
     });
     $$('[data-spot]').forEach((el) => on(el, 'pointermove', (e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--lx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); el.style.setProperty('--ly', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); }));
-    $$('.btn').forEach((b) => {
-      on(b, 'pointermove', (e) => { const r = b.getBoundingClientRect(); b.style.setProperty('--bx', (e.clientX - r.left) + 'px'); b.style.setProperty('--by', (e.clientY - r.top) + 'px'); if (b.classList.contains('btn--lg')) b.style.transform = `translate(${((e.clientX - r.left) / r.width - .5) * 8}px, ${((e.clientY - r.top) / r.height - .5) * 6}px)`; });
-      on(b, 'pointerleave', () => { b.style.transform = ''; });
-    });
     const cur = $('[data-cursor]');
     if (cur) {
       root.classList.add('has-cursor'); let x = -100, y = -100, cx = -100, cy = -100, raf = 0;
@@ -290,17 +286,45 @@
   const depthEls = (!RM && W.innerWidth > 760) ? $$('[data-depth]') : [];
   const inView = new Set();
   if (depthEls.length && 'IntersectionObserver' in W) { const io = new IntersectionObserver((en) => en.forEach((x) => (x.isIntersecting ? inView.add(x.target) : inView.delete(x.target))), { rootMargin: '20% 0px' }); depthEls.forEach((el) => io.observe(el)); }
-  let ticking = false;
+  let ticking = false, lastY = W.scrollY;
   function onScroll() {
     if (ticking) return; ticking = true;
     requestAnimationFrame(() => {
       ticking = false; const y = W.scrollY, vh = W.innerHeight;
       hdr && hdr.classList.toggle('is-solid', y > 24 || !!megaOpen);
+      if (hdr) {
+        const busy = !!megaOpen || (drawer && !drawer.hidden) || sheets.length;
+        const hide = !busy && y > 320 && y > lastY + 4 ? true : (y < lastY - 4 || y < 160 || busy) ? false : hdr.classList.contains('is-hidden');
+        hdr.classList.toggle('is-hidden', hide); root.classList.toggle('hdr-hidden', hide);
+      }
+      lastY = y;
       evalBar();
       inView.forEach((el) => { const r = el.getBoundingClientRect(); const k = (r.top + r.height / 2 - vh / 2) / vh; el.style.transform = `translate3d(0, ${(-k * Number(el.dataset.depth) * 100).toFixed(1)}px, 0)`; });
     });
   }
   on(W, 'scroll', onScroll, { passive: true }); onScroll();
+
+  // ---------------------------------------------------------------- hero slideshow
+  const sl = $('[data-slider]');
+  if (sl) {
+    const slides = $$('[data-slide]', sl), dots = $$('[data-dot]', sl), pb = $('[data-pause]', sl);
+    const DUR = 7000; let i = 0, t = 0, paused = RM, hold = false;
+    sl.style.setProperty('--dur', DUR + 'ms');
+    const show = (k) => {
+      i = (k + slides.length) % slides.length;
+      slides.forEach((s, j) => { s.classList.toggle('is-on', j === i); s.setAttribute('aria-hidden', String(j !== i)); $$('a, button', s).forEach((x) => { x.tabIndex = j === i ? 0 : -1; }); });
+      dots.forEach((b, j) => { b.setAttribute('aria-current', String(j === i)); const c = b.cloneNode(true); b.replaceWith(c); dots[j] = c; c.addEventListener('click', () => { show(j); arm(); }); });
+    };
+    const arm = () => { clearTimeout(t); if (!paused && !hold && !d.hidden) t = setTimeout(() => { show(i + 1); arm(); }, DUR); };
+    const setPaused = (v) => { paused = v; sl.classList.toggle('is-paused', v); if (pb) { pb.setAttribute('aria-pressed', String(v)); pb.setAttribute('aria-label', v ? 'Play slideshow' : 'Pause slideshow'); pb.innerHTML = v ? '<svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' : '<svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>'; } arm(); };
+    on(pb, 'click', () => setPaused(!paused));
+    on(sl, 'mouseenter', () => { hold = true; sl.classList.add('is-paused'); clearTimeout(t); });
+    on(sl, 'mouseleave', () => { hold = false; if (!paused) sl.classList.remove('is-paused'); arm(); });
+    on(sl, 'focusin', () => { hold = true; clearTimeout(t); });
+    on(sl, 'focusout', () => { hold = false; arm(); });
+    on(d, 'visibilitychange', arm);
+    show(0); setPaused(paused);
+  }
 
   // ---------------------------------------------------------------- hero: two worlds, the ball changes skin with the side you lean to
   const hero = $('[data-hero]');
