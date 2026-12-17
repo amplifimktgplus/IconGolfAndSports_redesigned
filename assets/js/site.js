@@ -35,7 +35,7 @@
   // ---------------------------------------------------------------- header, mega panels, scrim
   const hdr = $('[data-hdr]');
   const scrim = d.createElement('div'); scrim.className = 'scrim'; d.body.appendChild(scrim);
-  let megaOpen = null, megaT = 0;
+  let megaOpen = null, megaT = 0, megaAt = 0;
   function setMega(btn, open) {
     const panel = btn && d.getElementById(btn.getAttribute('aria-controls'));
     if (!panel) return;
@@ -44,6 +44,7 @@
       const pv = Math.max(0, ($('.promo') || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom);
       root.style.setProperty('--promo-vis', pv + 'px');
       panel.hidden = false; requestAnimationFrame(() => panel.classList.add('is-open'));
+      if (megaOpen !== btn) megaAt = Date.now();
       btn.setAttribute('aria-expanded', 'true'); megaOpen = btn; scrim.classList.add('is-on'); hdr && hdr.classList.add('is-solid');
     } else {
       panel.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false');
@@ -53,12 +54,14 @@
   }
   $$('[data-mega]').forEach((btn) => {
     const panel = d.getElementById(btn.getAttribute('aria-controls'));
-    on(btn, 'click', () => setMega(btn, btn.getAttribute('aria-expanded') !== 'true'));
+    // a click that lands just after the hover opened the panel keeps it open, rather than closing it again
+    on(btn, 'click', () => { const isOpen = btn.getAttribute('aria-expanded') === 'true'; if (isOpen && FINE && Date.now() - megaAt < 500) return; setMega(btn, !isOpen); });
     if (FINE) {
       const li = btn.closest('li');
       on(li, 'mouseenter', () => { clearTimeout(megaT); megaT = setTimeout(() => setMega(btn, true), megaOpen ? 0 : 140); });
       on(li, 'mouseleave', () => { clearTimeout(megaT); megaT = setTimeout(() => setMega(btn, false), 180); });
       on(panel, 'mouseenter', () => clearTimeout(megaT));
+      on(panel, 'mouseleave', () => { clearTimeout(megaT); megaT = setTimeout(() => setMega(btn, false), 220); });
     }
   });
   on(scrim, 'click', () => megaOpen && setMega(megaOpen, false));

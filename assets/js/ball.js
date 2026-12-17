@@ -16,7 +16,7 @@
   float padel(vec3 q,out vec3 c,out float g){float b=tennis(q.yzx,c,g);c=mix(c,vec3(.86,.97,.3),.35);return b;}
   float skin(float k,vec3 q,out vec3 c,out float g){if(k<.5)return golf(q,c,g);if(k<1.5)return tennis(q,c,g);if(k<2.5)return pickle(q,c,g);return padel(q,c,g);}
   float S(vec3 q,out vec3 c,out float g){if(M<.002)return skin(A,q,c,g);if(M>.998)return skin(B,q,c,g);float t=q.y*.5+.5+.08*sin(q.x*9.+q.z*7.);return t<M*1.2-.1?skin(B,q,c,g):skin(A,q,c,g);}
-  void main(){vec2 p=v*1.06;float r=dot(p,p);if(r>1.02){gl_FragColor=vec4(0.);return;}float z=sqrt(max(0.,1.-r));vec3 N=vec3(p,z),q=R*N,c,c2;float g,g2;float b=S(q,c,g);float e=.006;vec3 tx=normalize(vec3(z+.001,0.,-p.x)),ty=normalize(cross(N,tx));float bx=S(normalize(R*(N+tx*e)),c2,g2),by=S(normalize(R*(N+ty*e)),c2,g2);vec3 n=normalize(N-(tx*(bx-b)+ty*(by-b))*.16);vec3 l=normalize(L);float df=max(dot(n,l),0.),wr=max(dot(n,l)*.5+.5,0.);vec3 H=normalize(l+vec3(0.,0.,1.));float sp=pow(max(dot(n,H),0.),30.)*g*1.2;float rim=pow(1.-z,3.);vec3 col=c*(.14+.22*wr*wr+.98*df)+vec3(sp)*vec3(1.,.97,.86)+rim*vec3(.43,.64,.83)*.5;col+=c*max(dot(n,vec3(-.2,-1.,.1)),0.)*.10;col=col/(1.+col*.16);col=pow(clamp(col,0.,1.),vec3(.94));float a=smoothstep(1.0,.972,r);gl_FragColor=vec4(col*a,a);}`;
+  void main(){vec2 p=v*1.06;float r=dot(p,p);if(r>1.02){gl_FragColor=vec4(0.);return;}float z=sqrt(max(0.,1.-r));vec3 N=vec3(p,z),q=R*N,c,c2;float g,g2;float b=S(q,c,g);float e=.006;vec3 tx=normalize(vec3(z+.001,0.,-p.x)),ty=normalize(cross(N,tx));float bx=S(normalize(R*(N+tx*e)),c2,g2),by=S(normalize(R*(N+ty*e)),c2,g2);vec3 n=normalize(N-(tx*(bx-b)+ty*(by-b))*.22);vec3 l=normalize(L);float df=max(dot(n,l),0.),wr=max(dot(n,l)*.5+.5,0.);vec3 H=normalize(l+vec3(0.,0.,1.));float sp=pow(max(dot(n,H),0.),44.)*g*.6;float rim=pow(1.-z,3.);c*=1.+.2*min(b,0.);vec3 col=c*(.13+.18*wr*wr+.9*df)+vec3(sp)*vec3(1.,.97,.86)+rim*vec3(.43,.64,.83)*.42;col+=c*max(dot(n,vec3(-.2,-1.,.1)),0.)*.08;col=col/(1.+col*.2);col=pow(clamp(col,0.,1.),vec3(.96));float a=smoothstep(1.0,.972,r);gl_FragColor=vec4(col*a,a);}`;
   const IDS = { golf: 0, tennis: 1, pickleball: 2, padel: 3 };
   const RM = W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mul = (a, b) => { const o = new Float32Array(9); for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o[c * 3 + r] = a[r] * b[c * 3] + a[3 + r] * b[c * 3 + 1] + a[6 + r] * b[c * 3 + 2]; return o; };
@@ -38,7 +38,7 @@
       raf = 0; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
       if (!drag) { me.R = mul(rot(me.vx * dt, me.vy * dt), me.R); me.vy += ((RM ? 0 : .45) - me.vy) * dt * .9; me.vx += ((RM ? 0 : .06) - me.vx) * dt * .9; }
       me.lx += (me.tx - me.lx) * .08; me.ly += (me.ty - me.ly) * .08; if (me.m < 1) me.m = Math.min(1, me.m + dt * 2.2);
-      size(); gl.uniformMatrix3fv(U.R, false, inv(me.R)); gl.uniform3f(U.L, me.lx, me.ly, .72); gl.uniform1f(U.A, me.a); gl.uniform1f(U.B, me.b); gl.uniform1f(U.M, me.m); gl.uniform1f(U.T, t / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      size(); gl.uniformMatrix3fv(U.R, false, inv(me.R)); gl.uniform3f(U.L, me.lx, me.ly, .62); gl.uniform1f(U.A, me.a); gl.uniform1f(U.B, me.b); gl.uniform1f(U.M, me.m); gl.uniform1f(U.T, t / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (me.on && !d.hidden && (!RM || drag || me.m < 1 || Math.abs(me.vx) + Math.abs(me.vy) > .01)) raf = requestAnimationFrame(draw);
     }
     const kick = () => { if (me.on && !raf) { last = performance.now(); raf = requestAnimationFrame(draw); } };
