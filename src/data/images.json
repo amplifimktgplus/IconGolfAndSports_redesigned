@@ -441,14 +441,14 @@
   "file": "gen-act-tennis.webp",
   "w": 1024,
   "h": 1536,
-  "bytes": 34354,
+  "bytes": 34344,
   "ai": true
  },
  "gen-act-tennis-640": {
   "file": "gen-act-tennis-640.webp",
   "w": 640,
   "h": 960,
-  "bytes": 19374,
+  "bytes": 19366,
   "ai": true
  }
 }

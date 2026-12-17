@@ -173,3 +173,6 @@
 @media (max-width: 56.25em) { .rm { flex-direction: column; } .rm__room { flex: none; } }
 @media (max-width: 47.5em) { .rm__from { display: none; } .rm__room { text-align: left; } }
 @media (prefers-reduced-motion: reduce) { .rm__room, .rm__row::before, .rm__name, .rm__row .ico { transition: none; } }
+
+/* the padel still has its ball at the very top: anchor that tile's crop to the top so the ball stays whole */
+.sport__pic img[src*="gen-act-padel"] { object-position: 50% 0; }
