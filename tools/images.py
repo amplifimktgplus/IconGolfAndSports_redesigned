@@ -63,34 +63,42 @@ def brand():
     logo = Image.open(os.path.join(SRC, 'logo.png')).convert('RGBA')
     bbox = logo.getbbox()
     lg = logo.crop(bbox)
-    rep = {'logo': save(lg.resize((round(lg.width * 160 / lg.height), 160), Image.LANCZOS), 'logo.webp', q=92)}
-    # the ball is the third glyph of the top line: I, C, ball, N
+    small = lg.resize((round(lg.width * 160 / lg.height), 160), Image.LANCZOS)
+    rep = {'logo': save(small, 'logo.webp', q=92)}
+    # the same mark in ink, for light grounds: colour replaced, alpha kept
+    ink = Image.new('RGBA', small.size, (17, 17, 17, 255)); ink.putalpha(small.getchannel('A'))
+    rep['logo-black'] = save(ink, 'logo-black.webp', q=92)
+    # the ball is the O of ICON. The C touches it, so column runs merge them: take the top line
+    # (rows above the first empty band), the C+ball run's right edge, and the ball's own height
     al = np.asarray(lg)[..., 3] > 128
-    top = al[: int(al.shape[0] * 0.62)]
+    rows = al.any(axis=1)
+    top_end = next((y for y in range(1, len(rows)) if rows[y - 1] and not rows[y]), len(rows))
+    top = al[:top_end]
     cols = top.any(axis=0)
     runs, start = [], None
-    for x, v in enumerate(cols):
+    for x, v in enumerate(list(cols) + [False]):
         if v and start is None:
             start = x
         if not v and start is not None:
             runs.append((start, x))
             start = None
-    if start is not None:
-        runs.append((start, len(cols)))
     runs = [r for r in runs if r[1] - r[0] > 40]
-    bx0, bx1 = runs[2]
-    rows = np.where(al[:, bx0:bx1].any(axis=1))[0]
-    by0, by1 = rows[0], rows[-1] + 1
-    # keep the top-line rows only (the circle), not the GOLF & SPORTS line under it
-    col_rows = al[:, (bx0 + bx1) // 2]
-    ys = np.where(col_rows)[0]
-    gaps = np.where(np.diff(ys) > 30)[0]
-    by1 = ys[gaps[0]] + 1 if len(gaps) else by1
-    d = max(bx1 - bx0, by1 - by0)
-    cx, cy = (bx0 + bx1) // 2, (by0 + by1) // 2
-    ball = lg.crop((cx - d // 2, cy - d // 2, cx - d // 2 + d, cy - d // 2 + d)).resize((512, 512), Image.LANCZOS)
-    rep['ball'] = save(ball, 'ball-mark.webp', q=92)
-    rep['runs'] = runs
+    x1 = runs[1][1]                                       # right edge of the C+ball run
+    r0 = top_end / 2                                      # the ball spans the top line's height
+    mid = top[:, int(x1 - 1.2 * r0):int(x1 - 0.8 * r0)]   # central columns: their top and bottom are the ball's
+    ys = np.where(mid.any(axis=1))[0]
+    y0, y1 = ys[0], ys[-1] + 1
+    r = (y1 - y0) / 2
+    cx, cy = x1 - r, (y0 + y1) / 2
+    pad = int(r * 0.04)
+    box = (int(cx - r - pad), int(cy - r - pad), int(cx + r + pad), int(cy + r + pad))
+    ball = lg.crop(box)
+    from PIL import ImageDraw
+    m = Image.new('L', ball.size, 0)
+    ImageDraw.Draw(m).ellipse((pad - 2, pad - 2, ball.width - pad + 2, ball.height - pad + 2), fill=255)
+    ball.putalpha(Image.fromarray(np.minimum(np.asarray(ball)[..., 3], np.asarray(m))))
+    rep['ball'] = save(ball.resize((512, 512), Image.LANCZOS), 'ball-mark.webp', q=92)
+    rep['ball_box'] = box
     print(json.dumps(rep))
 
 

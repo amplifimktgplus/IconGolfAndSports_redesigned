@@ -312,5 +312,33 @@
   "h": 960,
   "bytes": 33596,
   "ai": true
+ },
+ "gen-golf-course": {
+  "file": "gen-golf-course.webp",
+  "w": 1536,
+  "h": 1024,
+  "bytes": 116954,
+  "ai": true
+ },
+ "gen-golf-course-900": {
+  "file": "gen-golf-course-900.webp",
+  "w": 900,
+  "h": 600,
+  "bytes": 51672,
+  "ai": true
+ },
+ "gen-golf-tee": {
+  "file": "gen-golf-tee.webp",
+  "w": 1536,
+  "h": 1024,
+  "bytes": 117250,
+  "ai": true
+ },
+ "gen-golf-tee-900": {
+  "file": "gen-golf-tee-900.webp",
+  "w": 900,
+  "h": 600,
+  "bytes": 54750,
+  "ai": true
  }
 }

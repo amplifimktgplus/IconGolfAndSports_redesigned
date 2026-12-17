@@ -8,8 +8,14 @@
     "gen-pickleball": "3:2. A perforated optic yellow pickleball and a blank matte black paddle beside the kitchen line of a teal-green court, golden-hour shadows.",
     "gen-padel": "3:2. An empty outdoor padel court at golden hour through its glass back wall, one yellow ball near the glass.",
     "gen-swim": "3:2. Looking down into a sunlit pool, golden caustics, two lane lines on a diagonal, plain clear goggles on the edge tile.",
-    "gen-tabletennis": "3:2. Low close-up across the corner of a deep green table tennis table, a white ball and a plain red-rubber bat, warm raking window light."
+    "gen-tabletennis": "3:2. Low close-up across the corner of a deep green table tennis table, a white ball and a plain red-rubber bat, warm raking window light.",
+    "gen-golf-course": "3:2. A flagstick on an immaculate putting green at golden hour, long shadows, trees softly blurred behind, calm left half for a headline. No people, no text or logos, plain flag.",
+    "gen-golf-tee": "3:2. A white golf ball on a plain wooden tee in a mown tee box at sunrise, fairway out of focus behind, calm left half for a headline. No people, no text or logos."
   },
-  "rejected": { "gen-spikes": "Golf shoe sole on a dewy fairway. Rejected at review: the spike layout does not read as a real golf outsole." },
-  "not_downloaded": { "badminton shuttlecock": "Generated but the download did not complete; the badminton tile uses court lines and product photos instead." }
+  "rejected": {
+    "gen-spikes": "Golf shoe sole on a dewy fairway. Rejected at review: the spike layout does not read as a real golf outsole."
+  },
+  "not_downloaded": {
+    "badminton shuttlecock": "Generated but the download did not complete; the badminton tile uses court lines and product photos instead."
+  }
 }

@@ -26,10 +26,10 @@ function filtersHTML(items) {
 export function listingPage(o) {
   const items = o.items;
   const body = `
-<section class="lhead band grain${o.light ? ' band--bone on-light' : ''}" aria-labelledby="lh"><div class="lhead__art" aria-hidden="true" style="color:${o.light ? 'var(--line-ink-2)' : 'rgba(223,255,79,.4)'}">${court(o.art || 'tennis')}</div><div class="wrap">
+<section class="lhead band grain${o.light ? ' on-light' : ''}" aria-labelledby="lh"><div class="lhead__art" aria-hidden="true" style="color:${o.light ? 'var(--line-ink-2)' : 'rgba(223,255,79,.4)'}">${court(o.art || 'tennis')}</div><div class="wrap">
   ${crumbs(o.crumbs)}
   <div class="lhead__grid"><div>${o.kicker ? kicker(esc(o.kicker)) : ''}<h1 id="lh">${esc(o.h1)}</h1>${o.lede ? `<p class="lede">${o.lede}</p>` : ''}</div>
-  <p class="lhead__count"><b data-count="${items.length}">${items.length}</b><span>${items.length === 1 ? 'product' : 'products'}</span></p></div>
+  <p class="lhead__count"><b>${items.length}</b><span>${items.length === 1 ? 'product' : 'products'}</span></p></div>
   ${o.chips && o.chips.length ? `<div class="lhead__sub"><div class="chips">${o.chips.map(([label, href, n, cur]) => `<a class="chip" href="${u(href)}"${cur ? ' aria-current="page"' : ''}>${esc(label)}${n != null ? ` <small>${n}</small>` : ''}</a>`).join('')}</div></div>` : ''}
 </div></section>
 <div class="lbar"><div class="wrap lbar__in">
@@ -37,7 +37,7 @@ export function listingPage(o) {
   <p class="lbar__count"><b data-count-shown>${items.length}</b> shown</p>
   <label class="sr" for="sort">Sort products</label><select id="sort" data-sort><option value="rec">Featured</option><option value="new">Newest</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="az">Name, A to Z</option></select>
 </div></div>
-<section class="band--bone on-light" aria-label="Products"><div class="wrap shop">
+<section class="on-light" aria-label="Products"><div class="wrap shop">
   ${filtersHTML(items)}
   <div><div class="factive" data-factive></div>
     <div class="grid" data-grid>${items.map((p, i) => card(p, { ord: i, hidden: i >= STEP })).join('')}</div>
@@ -105,7 +105,7 @@ export function productPage(p) {
     : `<fieldset class="opt"><legend>${esc(o.n)}</legend><label class="sr" for="o${j}">${esc(o.n)}</label><select id="o${j}" name="o${j}"><option value="">Choose ${esc(o.n.toLowerCase())}</option>${o.v.map((v) => `<option>${esc(v)}</option>`).join('')}</select></fieldset>`);
   const pdpData = esc(JSON.stringify({ id: p.id, n: p.name, b: p.brand, p: p.price, i: pimg(p), u: dirOf(p.path), live: live(p.path) }));
   const body = `
-<section class="band--bone on-light pdp"><div class="wrap">
+<section class="on-light pdp"><div class="wrap">
   ${crumbs(cr)}
   <div class="pdp__grid" data-pdp="${pdpData}">
     <div class="gal">
@@ -145,8 +145,8 @@ ${related.length ? `<section class="band band--tight" aria-labelledby="rel-h"><d
 // ---------------------------------------------------------------- bag
 export function cartPage() {
   const body = `
-<section class="band--bone on-light" style="padding-block:28px 0"><div class="wrap">${crumbs([['Home', '/'], ['Store', '/products/'], ['Your bag', null]])}<h1 class="h1" style="margin-bottom:26px">Your bag</h1></div></section>
-<section class="band--bone on-light"><div class="wrap bagp" data-bagpage>
+<section class="on-light" style="padding-block:28px 0"><div class="wrap">${crumbs([['Home', '/'], ['Store', '/products/'], ['Your bag', null]])}<h1 class="h1" style="margin-bottom:26px">Your bag</h1></div></section>
+<section class="on-light"><div class="wrap bagp" data-bagpage>
   <div><div data-bp-ship class="bagd__ship" style="padding:0 0 16px;border:0"></div><div class="bagp__list" data-bp-list></div></div>
   <template data-bp-empty><div class="bagd__empty" style="justify-items:start;text-align:left"><p>Your bag is empty.</p>${btn('Shop new arrivals', '/shop/new-arrivals/', 'btn--ink')}</div></template>
   <aside class="sumcard" data-bp-sum hidden>
@@ -178,7 +178,7 @@ export function searchPage() {
   <div class="lhead__grid"><div>${kicker('Search')}<h1 id="lh" data-search-title>Search</h1></div><p class="lhead__count"><b data-count-shown>0</b><span>results</span></p></div>
   <form class="drawer__search" data-search-page data-search-form="/products/search/" role="search" style="margin-top:24px;max-width:min(100%,40rem)">${ico('search')}<label class="sr" for="pq">Search products</label><input id="pq" type="search" name="q" placeholder="Search products, brands, sports" autocomplete="off"></form>
 </div></section>
-<section class="band--bone on-light"><div class="wrap" style="padding-block:34px 90px">
+<section class="on-light"><div class="wrap" style="padding-block:34px 90px">
   <div class="grid" data-grid data-search-grid></div>
   <div class="empty" data-empty hidden><p>No products match yet. Try a brand, a sport or a simpler word.</p>${btn('Shop by sport', '/sports/', 'btn--ink')}</div>
   <div class="more"><button class="btn btn--ink btn--lg" type="button" data-more hidden><span>Show more</span>${ico('plus')}</button></div>
@@ -188,7 +188,7 @@ export function searchPage() {
 
 // ---------------------------------------------------------------- store hub, sports index, brands index
 function sportTiles(list) {
-  return `<div class="types">${list.map((s) => `<a class="type" href="${u(SPORT_PATH(s.key))}" data-reveal><span><b>${esc(s.name)}</b><small>${s.items.length} products</small></span>${ico('arrow')}${s.items[0] ? `<img src="${u(pimg(s.items.find((p) => p.inStock) || s.items[0]))}" alt="" width="84" height="84" loading="lazy">` : ''}</a>`).join('')}</div>`;
+  return `<div class="types">${list.map((s) => `<a class="type" href="${u(SPORT_PATH(s.key))}" data-reveal><span><b>${esc(s.name)}</b><small>${s.items.length} product${s.items.length === 1 ? '' : 's'}</small></span>${ico('arrow')}${s.items[0] ? `<img src="${u(pimg(s.items.find((p) => p.inStock) || s.items[0]))}" alt="" width="84" height="84" loading="lazy">` : ''}</a>`).join('')}</div>`;
 }
 export function storeHub() {
   const body = `
@@ -198,12 +198,12 @@ export function storeHub() {
   <div class="ctas" style="margin-top:24px">${btn('New arrivals', '/shop/new-arrivals/', 'btn--lg')}${btn('Sale', SALE_PATH(), 'btn--lg btn--ghost')}</div></div></section>
 <section class="band band--tight"><div class="wrap"><div class="head">${kicker('By sport')}<h2 class="h2">Pick your game</h2></div>${sportTiles(SPORT_LIST)}</div></section>
 <section class="band band--tight band--ink2"><div class="wrap"><div class="head head--split"><div>${kicker('Our brands')}<h2 class="h2">Shop by brand</h2></div>${btn('Brands A to Z', '/brands/', 'btn--ghost')}</div>${brandCards(BRANDS.filter((b) => b.items.length))}</div></section>
-<section class="band band--bone on-light"><div class="wrap"><div class="head head--split"><div>${kicker('Just landed')}<h2 class="h2">New arrivals</h2></div>${btn('See all', '/shop/new-arrivals/', 'btn--ink')}</div><div class="rail">${NEW.slice(0, 12).map((p) => card(p)).join('')}</div>
+<section class="band on-light"><div class="wrap"><div class="head head--split"><div>${kicker('Just landed')}<h2 class="h2">New arrivals</h2></div>${btn('See all', '/shop/new-arrivals/', 'btn--ink')}</div><div class="rail">${NEW.slice(0, 12).map((p) => card(p)).join('')}</div>
   ${SALE.length ? `<div class="head head--split" style="margin-top:60px"><div>${kicker('Sale')}<h2 class="h2">On sale now</h2></div>${btn('See all', SALE_PATH(), 'btn--ink')}</div><div class="rail">${SALE.slice(0, 12).map((p) => card(p)).join('')}</div>` : ''}</div></section>`;
   return page({ title: 'Store', desc: `Shop ${PRODUCTS.length} products by sport and brand at Icon Golf & Sports.`, body, shop: true, canonical: '/products/' });
 }
 function brandCards(list) {
-  return `<div class="brands">${list.map((b, i) => `<a class="brandcard" href="${u(dirOf(b.cat.path))}" data-reveal style="--i:${i % 4}"><div><b>${esc(b.name)}</b><small>${b.items.length} products</small></div><div class="brandcard__sports">${[...new Set(b.items.map((p) => sportName(p.sport)))].slice(0, 3).map((s) => `<span>${esc(s)}</span>`).join('')}</div><span class="brandcard__thumbs" aria-hidden="true">${b.items.filter((p) => p.inStock).slice(0, 3).map((p) => `<img src="${u(pimg(p))}" alt="" width="86" height="86" loading="lazy">`).join('')}</span></a>`).join('')}</div>`;
+  return `<div class="brands">${list.map((b, i) => `<a class="brandcard" href="${u(dirOf(b.cat.path))}" data-reveal style="--i:${i % 4}"><div><b>${esc(b.name)}</b><small>${b.items.length} product${b.items.length === 1 ? '' : 's'}</small></div><div class="brandcard__sports">${[...new Set(b.items.map((p) => sportName(p.sport)))].slice(0, 3).map((s) => `<span>${esc(s)}</span>`).join('')}</div><span class="brandcard__thumbs" aria-hidden="true">${b.items.filter((p) => p.inStock).slice(0, 3).map((p) => `<img src="${u(pimg(p))}" alt="" width="86" height="86" loading="lazy">`).join('')}</span></a>`).join('')}</div>`;
 }
 export function brandsPage() {
   const list = BRANDS.filter((b) => b.items.length);
@@ -216,7 +216,7 @@ export function brandsPage() {
 export function sportsIndex() {
   const racket = SPORT_LIST.filter((s) => s.world === 'racket'), golf = SPORT_LIST.filter((s) => s.world === 'golf'), more = SPORT_LIST.filter((s) => s.world === 'more');
   const block = (id, h, list) => `<section class="band band--tight" id="${id}" aria-labelledby="${id}-h"><div class="wrap"><div class="head">${kicker(h)}<h2 class="h2" id="${id}-h">${h}</h2></div>
-    ${list.map((s) => `<div style="margin-bottom:34px"><h3 class="h3" style="margin-bottom:14px"><a href="${u(SPORT_PATH(s.key))}" style="text-decoration:none">${esc(s.name)} <small style="font:600 14px var(--f-ui);color:var(--text-3)">${s.items.length}</small></a></h3><div class="types">${typesIn(s.key).map((t) => `<a class="type" href="${u(TYPE_PATH(s.key, t.key))}"><span><b>${esc(t.name)}</b><small>${t.items.length} products</small></span>${ico('arrow')}<img src="${u(pimg(t.items.find((p) => p.inStock) || t.items[0]))}" alt="" width="84" height="84" loading="lazy"></a>`).join('')}</div></div>`).join('')}</div></section>`;
+    ${list.map((s) => `<div style="margin-bottom:34px"><h3 class="h3" style="margin-bottom:14px"><a href="${u(SPORT_PATH(s.key))}" style="text-decoration:none">${esc(s.name)} <small style="font:600 14px var(--f-ui);color:var(--text-3)">${s.items.length}</small></a></h3><div class="types">${typesIn(s.key).map((t) => `<a class="type" href="${u(TYPE_PATH(s.key, t.key))}"><span><b>${esc(t.name)}</b><small>${t.items.length} product${t.items.length === 1 ? '' : 's'}</small></span>${ico('arrow')}<img src="${u(pimg(t.items.find((p) => p.inStock) || t.items[0]))}" alt="" width="84" height="84" loading="lazy"></a>`).join('')}</div></div>`).join('')}</div></section>`;
   const body = `<section class="phero grain"><div class="phero__art" aria-hidden="true" style="color:rgba(223,255,79,.3)">${court('tennis')}</div><div class="wrap">${crumbs([['Home', '/'], ['Sports', null]])}${kicker('Shop by sport')}<h1>Every <span class="it">game.</span></h1><p class="lede">Golf, racket sports and more, sorted the way you shop: by sport, then by what you need.</p></div></section>
   ${block('golf', 'The golf world', golf)}${block('racket', 'The racket world', racket)}${more.length ? block('more', 'More sports', more) : ''}`;
   return page({ title: 'Shop by sport', desc: 'Shop golf, tennis, pickleball, padel, badminton, table tennis and swim at Icon Golf & Sports.', body, canonical: '/sports' });

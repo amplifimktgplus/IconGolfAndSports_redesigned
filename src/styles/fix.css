@@ -1,83 +1,11 @@
 /* fix.css: loaded last. One commented rule per integration fix. */
 
-/* the ball mark is white with open dimples: it sits on dark grounds, never on a bone disc */
-.splash__ball { background: url(../img/ball-mark.webp) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .5)); }
-.stick__ball { background: url(../img/ball-mark.webp) center / 84% no-repeat, radial-gradient(circle at 35% 30%, #24432f, #0e1a14 70%); box-shadow: inset 0 0 0 1px rgba(244, 241, 234, .18); }
-.ftr__word i { background: url(../img/ball-mark.webp) center / contain no-repeat; }
-.store__pic--mark span { background: url(../img/ball-mark.webp) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .5)); animation: turn 40s linear infinite; }
-.hero__ball.no-gl { background: url(../img/ball-mark.webp) center / contain no-repeat; border-radius: 0; }
-@keyframes turn { to { rotate: 360deg; } }
-
-/* sport tiles: a generated photo under the court lines, graded down so the lines and type stay readable */
-.game__court img.game__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.game:hover .game__court img.game__photo { scale: 1.06; transition: scale 1.4s var(--ease); }
-.game::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(14, 26, 20, .25), rgba(14, 26, 20, .82)); pointer-events: none; }
-
 /* the mega panel sits under the header wherever the promo bar has scrolled to */
 :root { --promo-vis: 0px; }
 
-/* links inside product perks and accordions read on bone */
-.pdp__perks a, .acc__body a { color: var(--fairway); font-weight: 600; }
+/* quick-add sheet reuses the hand-off card */
+[data-qsheet] .handoff__card h2 { font: 600 15px/1.3 var(--f-sans); text-transform: none; letter-spacing: 0; }
+[data-qsheet] .handoff__card img { mix-blend-mode: multiply; background: var(--paper-2) !important; border-radius: 0 !important; }
 
-/* quick-add sheet reuses the hand-off card; its options wrap on phones */
-[data-qsheet] .handoff__card h2 { font: 800 22px/1.05 var(--f-display); text-transform: uppercase; }
-
-/* the world tags sit above the photo grade */
-.world__tag, .world__go { z-index: 2; }
-
-/* phones: the hero ball sits on the net between the stacked worlds */
-@media (max-width: 47.5em) { .hero { display: block; } .hero__copy { position: relative; } }
-
-/* the golf tile's photo keeps its ball (low in the frame) in view */
-.game[href$="sports/golf/"] img.game__photo { object-position: 50% 88%; }
-
-/* the offer's 1 + 1 scoreboard sits under its heading with air, not on it */
-.launch__score { margin-top: clamp(18px, 2.4vw, 34px); font-size: clamp(5rem, 11vw, 10rem); }
-.launch .h2 { line-height: .92; }
-
-/* bands breathe a little less: premium, not empty */
-.band { padding-block: clamp(64px, 7.5vw, 120px); }
-
-/* footer contact lines: icon and text on one line */
-.ftr__contact a { display: inline-flex; align-items: center; gap: 10px; min-height: 34px; }
-.ftr__contact .ico { width: 18px; height: 18px; color: var(--optic); }
-
-/* listing heads: the court art stays a whisper behind the title */
-.lhead__art { opacity: .22; -webkit-mask: linear-gradient(90deg, transparent 0%, #000 55%); mask: linear-gradient(90deg, transparent 0%, #000 55%); }
-
-/* hand-off list: the option sits under the name */
-.handoff__card li a { flex-wrap: wrap; align-items: baseline; }
-.handoff__card li a small { order: 3; flex-basis: 100%; font-weight: 500; font-size: 13px; color: var(--ink-text-3); }
-.handoff__card li a span { white-space: nowrap; }
-
-/* phones: the racket world's label moves to its foot, clear of the ball on the net */
-@media (max-width: 47.5em) { .world--racket .world__tag { top: auto; bottom: 50px; } .world--golf .world__go { bottom: 14px; } }
-
-/* the size-chart lightbox keeps the chart's own proportions */
-.lb img { height: auto; }
-
-/* agency rules: photos stay clean (no lines or captions over them); the two worlds part with a seam of ground */
-.hero__worlds { gap: 3px; background: var(--ink); }
-.fore__panel { min-height: 0; padding: 0; display: grid; grid-template-rows: auto auto auto; background: var(--bone-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-ink); text-decoration: none; }
-.fore__panel::after { display: none; }
-.fore__pic { position: relative; aspect-ratio: 16 / 11; overflow: hidden; }
-.fore__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; transition: scale 1.4s var(--ease); }
-.fore__panel:hover .fore__pic img { scale: 1.04; }
-.fore__panel .fore__h { padding: clamp(18px, 2.4vw, 30px) clamp(18px, 2.4vw, 30px) 0; font-size: clamp(3rem, 6vw, 5.4rem); }
-.fore__panel .fore__h .it { color: var(--fairway); }
-.fore__panel .fore__links { padding: 14px clamp(18px, 2.4vw, 30px) clamp(18px, 2.4vw, 30px); margin: 0; }
-.fore__panel .fore__links .chip { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-ink-2); }
-.fore__panel .fore__links .chip:hover { background: var(--ink); color: var(--bone); }
-
-/* the sticky bar opens on its text: clear of the pill's rounded end */
-.stick__txt:first-child { padding-left: 14px; }
-
-/* the brand wall: half size, slower, set solid (no outlined letters) */
-.marq a { font-size: clamp(1.5rem, 2.6vw, 2.4rem); color: rgba(244, 241, 234, .62); -webkit-text-stroke: 0; }
-.marq__row { animation-duration: 95s; }
-.marq__row--rev { animation-duration: 110s; }
-
-/* nothing crops: rows that scroll sideways get room for tilt, lift, badges and focus rings */
-.rail { padding: 16px 10px 22px; margin: -16px -10px -14px; scroll-padding-inline: 10px; }
-.lhead__sub .chips { padding: 6px 4px 10px; margin: -6px -4px -6px; }
-.search__quick.chips { padding: 4px; margin: -4px; }
+/* on a grey band the product shelf turns white so cards still read as cards */
+.band--grey .card__media, .band--grey .sport__pic { background: var(--paper); }

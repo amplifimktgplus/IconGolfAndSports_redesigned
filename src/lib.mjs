@@ -60,8 +60,8 @@ export function badges(p) {
 }
 export function card(p, o = {}) {
   const i2 = hasImg2(p);
-  return `<article class="card${p.inStock ? '' : ' card--out'}" data-tilt="5" data-brand="${esc(p.brandKey || '')}" data-type="${p.sport}:${p.type}" data-sport="${p.sport}" data-price="${p.price}" data-id="${p.id}" data-ord="${o.ord ?? p.ord}" data-name="${esc(p.name.toLowerCase())}"${p.sale ? ' data-sale="1"' : ''}${p.isNew ? ' data-new="1"' : ''}${p.gift ? ' data-gift="1"' : ''}${o.hidden ? ' hidden' : ''}>
-<a class="card__link" href="${u(dirOf(p.path))}" data-cursor-label="View"><div class="card__media"><img class="card__img" src="${u(pimg(p))}" alt="${esc(p.name)}" width="600" height="600" loading="lazy" decoding="async">${i2 ? `<img class="card__img2" src="${u(pimg(p, 2))}" alt="" width="600" height="600" loading="lazy" decoding="async">` : ''}<span class="card__glint"></span><div class="card__badges">${badges(p)}</div></div>
+  return `<article class="card${p.inStock ? '' : ' card--out'}" data-brand="${esc(p.brandKey || '')}" data-type="${p.sport}:${p.type}" data-sport="${p.sport}" data-price="${p.price}" data-id="${p.id}" data-ord="${o.ord ?? p.ord}" data-name="${esc(p.name.toLowerCase())}"${p.sale ? ' data-sale="1"' : ''}${p.isNew ? ' data-new="1"' : ''}${p.gift ? ' data-gift="1"' : ''}${o.hidden ? ' hidden' : ''}>
+<a class="card__link" href="${u(dirOf(p.path))}" data-cursor-label="View"><div class="card__media"><img class="card__img" src="${u(pimg(p))}" alt="${esc(p.name)}" width="600" height="600" loading="lazy" decoding="async">${i2 ? `<img class="card__img2" src="${u(pimg(p, 2))}" alt="" width="600" height="600" loading="lazy" decoding="async">` : ''}<div class="card__badges">${badges(p)}</div></div>
 <div class="card__body"><span class="card__brand">${esc(p.brand)}</span><h3 class="card__name">${esc(p.name)}</h3><div class="card__price"><b>${peso(p.price)}</b>${p.compare ? `<s>${peso(p.compare)}</s>` : ''}</div></div></a>
 ${p.inStock ? `<button class="card__add" type="button" data-quick="${quick(p)}" aria-label="Add ${esc(p.name)} to bag">${ico('plus')}</button>` : ''}</article>`;
 }
@@ -113,7 +113,7 @@ function megaPanels() {
 function navList() {
   const item = (k, label) => `<li class="nav__item"><button class="nav__btn" type="button" data-mega="${k}" aria-expanded="false" aria-controls="mega-${k}" aria-label="${label} menu">${label}${ico('down')}</button></li>`;
   const link = (href, label, cls = '') => `<li class="nav__item"><a class="nav__link${cls}" href="${u(href)}"${CUR === href ? ' aria-current="page"' : ''}>${label}</a></li>`;
-  return `<ul class="nav__list" role="list">${item('golf', 'Golf')}${item('racket', 'Racket')}${item('more', 'More sports')}${item('brands', 'Brands')}${link('/shop/him/', 'Fore Him')}${link('/shop/her/', 'Fore Her')}${link(SALE_PATH(), 'Sale', ' nav__link--sale')}${link('/icon-branches/', 'Stores')}</ul>`;
+  return `<ul class="nav__list" role="list">${item('golf', 'Golf')}${item('racket', 'Racket')}${item('more', 'More')}${item('brands', 'Brands')}${link('/shop/him/', 'Fore Him')}${link('/shop/her/', 'Fore Her')}${link(SALE_PATH(), 'Sale', ' nav__link--sale')}</ul>`;
 }
 function drawer() {
   const grp = (s) => `<details><summary>${s.name}${ico('plus')}</summary><div class="drawer__links">${typesIn(s.key).map((t) => `<a href="${u(TYPE_PATH(s.key, t.key))}">${t.name}</a>`).join('')}<a href="${u(SPORT_PATH(s.key))}"><b>All ${s.name.toLowerCase()}</b></a></div></details>`;
@@ -177,7 +177,6 @@ function footer() {
     ${col('Icon', [['About us', '/about/'], ['Stores', '/icon-branches/'], ['Careers', '/careers/'], ['Corporate &amp; team orders', '/corporate-orders/'], ['The Clubhouse journal', '/journal/']])}
   </div>
   <div class="ftr__also"><span><b>Facebook:</b> ${esc(CONTACT.facebook)}</span>${MARKETS.map((m) => `<span><b>${m.where}:</b> ${m.names.map(esc).join(', ')}</span>`).join('')}</div>
-  <p class="ftr__word" aria-hidden="true">Game<i></i>on</p>
   <div class="ftr__legal"><span>${esc(SITE.copyright)}</span><span class="ftr__pill">Design concept preview, not the official Icon Golf &amp; Sports website. Prices as captured on ${CAPTURED_HUMAN()}.</span></div>
 </div></footer>`;
 }
@@ -189,7 +188,7 @@ export function page(o) {
   const desc = (o.desc || SITE.oneStop).replace(/\s+/g, ' ').slice(0, 300);
   const canonical = live(o.canonical ?? (CUR === '/' ? '/' : CUR.replace(/\/$/, '')));
   const ld = o.ld ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [].concat(o.ld) }).replace(/</g, '\\u003c')}</script>` : '';
-  const scripts = ['site.js'].concat(o.ball ? ['ball.js'] : [], o.shop ? ['shop.js'] : []);
+  const scripts = ['site.js'].concat(o.shop ? ['shop.js'] : []);
   return `<!doctype html>
 <html lang="en" data-root="${rootRel()}" data-free="${SITE.freeAt}">
 <head>
@@ -202,22 +201,20 @@ export function page(o) {
 <meta property="og:type" content="${o.ogType || 'website'}"><meta property="og:site_name" content="${SITE.name}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(o.ogImage || u('/assets/img/og.jpg'))}">
 <meta name="theme-color" content="#0E1A14">
 <link rel="icon" href="${u('/assets/img/favicon.png')}" type="image/png">
-<link rel="preload" href="${u('/assets/fonts/big-shoulders-display.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${u('/assets/fonts/inter-tight.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${u('/assets/css/site.css')}">
-<script>(function(d){var h=d.documentElement;h.classList.add('js');try{if(${o.splash ? 'true' : 'false'}&&!sessionStorage.getItem('icon.splash')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('splash-on')}catch(e){}})(document)</script>
+<script>document.documentElement.classList.add('js')</script>
 ${ld}
 </head>
 <body class="${o.bodyClass || ''}">
 <a class="skip" href="#main">Skip to content</a>
-${o.splash ? `<div class="splash" data-splash hidden aria-hidden="true"><div class="splash__stage"><span class="splash__ball"></span><span class="splash__shadow"></span><span class="splash__word">${[...'GAME'].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}<span style="--i:5" class="acc">ON</span></span></div></div>` : ''}
 <div class="promo" data-promo><div class="promo__track">
   <p class="promo__msg is-on">${esc(SITE.freeShip)}</p>
   <p class="promo__msg">Buy 1 tennis racket, get 1 free item. Valid until December 31, 2026. <a href="${u('/sports/tennis/rackets/')}">Shop rackets</a></p>
   <p class="promo__msg">Five stores: Greenhills, Alabang, Quezon City, Makati Sports Club, Clark. <a href="${u('/icon-branches/')}">Find yours</a></p>
 </div></div>
 <header class="hdr" data-hdr><div class="hdr__in wrap--wide">
-  <a class="hdr__logo" href="${u('/')}" aria-label="Icon Golf &amp; Sports, home"><img src="${u('/assets/img/logo.webp')}" alt="Icon Golf &amp; Sports" width="${IMAGES.logo ? Math.round(IMAGES.logo.w * 38 / IMAGES.logo.h) : 77}" height="38"></a>
+  <a class="hdr__logo" href="${u('/')}" aria-label="Icon Golf &amp; Sports, home"><img src="${u('/assets/img/logo-black.webp')}" alt="Icon Golf &amp; Sports" width="69" height="34"></a>
   <nav class="nav" aria-label="Main">${navList()}</nav>
   <div class="hdr__acts">
     <button class="hdr__ic" type="button" data-search-open aria-label="Search products">${ico('search')}</button>
@@ -233,7 +230,6 @@ ${o.body}
 ${stickyBar(o.stickProduct)}
 ${footer()}
 ${searchSheet()}${bagSheet()}${quickSheet()}
-<div class="cursor" data-cursor aria-hidden="true"><span></span></div>
 ${scripts.map((s) => `<script src="${u('/assets/js/' + s)}" defer></script>`).join('\n')}
 </body>
 </html>`;
