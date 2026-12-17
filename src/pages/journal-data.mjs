@@ -3,7 +3,7 @@
 // as a draft for Icon's approval. Product names and series mentioned are ones Icon's own catalogue carries.
 export const GUIDES = [
   {
-    slug: 'choosing-a-tennis-racket', kicker: 'Tennis', title: 'How to choose a tennis racket', img: 'gen-strings', fallback: 'launch-spin',
+    slug: 'choosing-a-tennis-racket', kicker: 'Tennis', title: 'How to choose a tennis racket', img: 'journal-tennis', fallback: 'launch-spin',
     dek: 'Head size, weight, balance and string pattern, in plain words.', shop: [['Tennis rackets', '/sports/tennis/rackets/'], ['Tennis strings', '/sports/tennis/strings/']],
     body: `<p>Four numbers decide how a racket plays. Learn them once and every spec sheet reads like a map.</p>
 <h2>Head size</h2><p>Larger heads, around 100 to 110 square inches, give a bigger sweet spot and easy depth. Smaller heads, around 95 to 98, trade that forgiveness for control, which suits players who already make their own pace.</p>
@@ -14,7 +14,7 @@ export const GUIDES = [
 <h2>Grip size</h2><p>Measure from the middle crease of your palm to the tip of your ring finger. Between two sizes, choose the smaller one and build it up with an overgrip.</p>`,
   },
   {
-    slug: 'pickleball-paddles', kicker: 'Pickleball', title: 'Pickleball paddles: power, control and feel', img: 'gen-pickleball', fallback: 'hero-racket',
+    slug: 'pickleball-paddles', kicker: 'Pickleball', title: 'Pickleball paddles: power, control and feel', img: 'journal-pickleball', fallback: 'hero-racket',
     dek: 'What weight, core thickness and shape change on court.', shop: [['Pickleball paddles', '/sports/pickleball/paddles/']],
     body: `<p>Paddles look alike from across the court. Up close, three choices change how the ball comes off the face.</p>
 <h2>Weight</h2><p>Midweight paddles suit most players. Lighter ones react faster in kitchen exchanges; heavier ones drive through the ball and steady your blocks.</p>
@@ -23,7 +23,7 @@ export const GUIDES = [
 <h2>Face</h2><p>Textured faces grab the ball for spin on serves and rolls. Check the grip size too: a grip you can hold relaxed is a grip you can hold for three games.</p>`,
   },
   {
-    slug: 'golf-bags-explained', kicker: 'Golf', title: 'Golf bags explained: caddie, stand, Boston and tour cases', img: 'golf-bags', fallback: 'golf-bags',
+    slug: 'golf-bags-explained', kicker: 'Golf', title: 'Golf bags explained: caddie, stand, Boston and tour cases', img: 'journal-bags', fallback: 'golf-bags',
     dek: 'Which bag fits the way you play the course.', shop: [['Golf bags', '/sports/golf/bags/']],
     body: `<p>The right bag depends on who carries it and how far it travels.</p>
 <h2>Caddie bags</h2><p>Large, structured and full of pockets, built to ride on a cart or on a caddie's shoulder. The classic choice for club rounds when someone else does the carrying.</p>
@@ -32,7 +32,7 @@ export const GUIDES = [
 <h2>Tour cases and travel covers</h2><p>Padded protection for flights and road trips. Pack headcovers on your woods and the driver before the bag goes in.</p>`,
   },
   {
-    slug: 'spiked-or-spikeless', kicker: 'Golf', title: 'Golf shoes: spiked or spikeless?', img: 'gen-spikes', fallback: 'fore-her',
+    slug: 'spiked-or-spikeless', kicker: 'Golf', title: 'Golf shoes: spiked or spikeless?', img: 'journal-shoes', fallback: 'fore-her',
     dek: 'Grip, comfort and where each one shines.', shop: [['Golf shoes', '/sports/golf/shoes/'], ['Size guide', '/icon-size-guide/']],
     body: `<p>Both kinds keep your feet planted. The difference is how much grip you need and how far you walk in them.</p>
 <h2>Spiked</h2><p>Replaceable cleats bite into wet morning grass and steep lies. Players with fast swings and anyone who plays early tee times feel the difference.</p>
@@ -40,7 +40,7 @@ export const GUIDES = [
 <h2>Getting the fit right</h2><p>Try shoes on later in the day, in the socks you play in, with about a thumb's width at the toe. Width matters as much as length: G/FORE's chart runs from extra narrow to ultra wide, so check it in the size guide.</p>`,
   },
   {
-    slug: 'padel-racquet-shapes', kicker: 'Padel', title: 'Padel racquets: round, teardrop or diamond', img: 'gen-padel', fallback: 'hero-racket',
+    slug: 'padel-racquet-shapes', kicker: 'Padel', title: 'Padel racquets: round, teardrop or diamond', img: 'journal-padel', fallback: 'hero-racket',
     dek: 'Balance and sweet spot, shape by shape.', shop: [['Padel racquets', '/sports/padel/racquets/']],
     body: `<p>A padel racquet's shape tells you where its weight sits and how forgiving it is.</p>
 <h2>Round</h2><p>Low balance and the largest sweet spot. Forgiving and easy to control, a natural first racquet.</p>

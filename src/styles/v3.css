@@ -161,11 +161,11 @@
 .close3 { position: relative; isolation: isolate; overflow: hidden; background: var(--night); color: var(--on-night); }
 .close3 .courtlines { z-index: -1; }
 .close3__in { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
-.close3__ball { position: relative; justify-self: center; width: min(100%, 360px); aspect-ratio: 1; }
-.close3__ball canvas { width: 100%; height: 100%; cursor: grab; touch-action: none; filter: drop-shadow(0 40px 60px rgba(0, 0, 0, .55)); }
+.close3__ball { position: relative; justify-self: center; display: grid; justify-items: center; gap: clamp(26px, 3vw, 40px); width: min(100%, 360px); }
+.close3__ball canvas { width: 100%; height: auto; aspect-ratio: 1; cursor: grab; touch-action: none; filter: drop-shadow(0 40px 60px rgba(0, 0, 0, .55)); }
 .close3__ball canvas:active { cursor: grabbing; }
 .close3__ball canvas.no-gl { background: url(../img/ball-mark.webp) center / 82% no-repeat; }
-.close3__ball small { position: absolute; left: 0; right: 0; bottom: -6px; text-align: center; font-size: 12px; color: rgba(255, 255, 255, .5); letter-spacing: .08em; text-transform: uppercase; }
+.close3__ball small { position: static; text-align: center; font-size: 12px; color: rgba(255, 255, 255, .5); letter-spacing: .08em; text-transform: uppercase; }
 .close3__q { font: 400 clamp(1.7rem, 3vw, 2.6rem)/1.18 var(--f-serif); }
 .close3__h { font: 900 clamp(3.4rem, 7vw, 6.4rem)/.82 var(--f-display); text-transform: uppercase; margin-top: 18px; }
 .close3__h i { font-style: normal; color: var(--optic); }

@@ -70,7 +70,7 @@ export const STORES = [
   { key: 'makati', name: 'Makati Sports Club', label: 'Makati Sports Club Pro Shop', place: 'Salcedo Village, Makati', address: 'L.P. Leviste corner Gallardo Sts., Salcedo Village Makati City Philippines, 1227',
     hoursText: ['Tuesday & Wednesday 10:00 AM to 7:00 PM', 'Thursday & Friday 10:00 AM to 9:00 PM', 'Saturday 8:00 AM to 7:00 PM', 'Sunday 8:00 AM to 5:00 PM', 'Monday: Closed'],
     hours: [H(8, 17), null, H(10, 19), H(10, 19), H(10, 21), H(10, 21), H(8, 19)],
-    phones: [['0915 014 0697', '+639150140697']], front: null, inside: null,
+    phones: [['0915 014 0697', '+639150140697']], front: null, inside: 'store-makati',
     map: 'https://www.google.com/maps/dir/?api=1&destination=L.P.+Leviste+corner+Gallardo+Sts.%2C+Salcedo+Village+Makati+City+Philippines%2C+1227' },
   { key: 'clark', name: 'Clark', label: 'Pampanga Branch', place: 'Clark Cityfront Mall', address: 'ICON GOLF & SPORTS 2/F Clark Cityfront Mall, Clark Freeport Zone, Angeles City',
     hoursText: ['Monday to Sunday 10:00 AM to 9:00 PM'], hours: [H(10, 21), H(10, 21), H(10, 21), H(10, 21), H(10, 21), H(10, 21), H(10, 21)],

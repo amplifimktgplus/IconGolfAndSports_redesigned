@@ -80,9 +80,11 @@ def cut(im, override=None):
     box = m.point(lambda v: 255 if v > 40 else 0).getbbox()
     if not box:
         return None
-    pad = 4
-    box = (max(0, box[0] - pad), max(0, box[1] - pad), min(m.width, box[2] + pad), min(m.height, box[3] + pad))
-    m = m.crop(box)
+    pad = 4                                             # the same clear margin on every side, even where the store's
+    m = m.crop(box)                                     # own image runs the mark to its edge (FootJoy, Sof Sole)
+    framed = Image.new('L', (m.width + 2 * pad, m.height + 2 * pad), 0)
+    framed.paste(m, (pad, pad))
+    m = framed
     out = Image.new('RGBA', m.size, (17, 17, 17, 0))
     out.putalpha(m)
     if out.height > 160:                                # store at a sensible size: 160 px tall at most

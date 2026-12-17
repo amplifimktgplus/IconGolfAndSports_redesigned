@@ -66,7 +66,7 @@
 .mega__brands a { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font: 600 13px/1.2 var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
 .mega__brands a small { font: 500 12px/1 var(--f-sans); letter-spacing: 0; color: var(--ink-3); }
 .mega__brands a:hover { color: var(--green); }
-.scrim { position: fixed; inset: 0; z-index: calc(var(--z-mega) - 1); background: rgba(17, 17, 17, .25); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.scrim { position: fixed; inset: 0; z-index: calc(var(--z-hdr) - 1); background: rgba(17, 17, 17, .25); opacity: 0; pointer-events: none; transition: opacity .3s; }
 .scrim.is-on { opacity: 1; pointer-events: auto; }
 
 /* drawer (phones and tablets) */

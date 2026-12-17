@@ -112,16 +112,7 @@ PHOTOS = {
     'fore-him': ('cover-polos.jpg', (0.0, 0.0, 0.49, 1.0), [850, 640]),
     'leather': ('slide-5.jpg', (0.52, 0.0, 1.0, 1.0), [960, 600]),
     'couple-wide': ('slide-4.jpg', (0.0, 0.1, 0.56, 1.0), [840]),
-    'store-sanjuan': ('location-7vVgFc-tBmlCrr-2000x2000.jpg', (0, 0.06, 1, 0.82), [1000, 640]),
-    'store-alabang': ('location-fiHY5y-3aJhIy8-2000x2000.jpg', (0, 0, 1, 1), [1100, 640]),
-    'store-qc': ('location-cXQhJf-xJ3vHUo-2000x2000.jpg', (0, 0.05, 1, 0.85), [1000, 640]),
-    'store-clark': ('location-QkkQ8G-eA4cceH-2000x2000.jpg', (0, 0.12, 1, 0.68), [900, 640]),
-    'store-about': ('location-Qj2eZr-9cibr3T-2000x2000.jpg', (0, 0.05, 1, 0.8), [1000, 640]),
-    # the storefront collage: four exteriors with captions under each; captions cropped away
-    'front-sanjuan': ('cover-gameon.jpg', (0.02, 0.02, 0.485, 0.435), [900, 600]),
-    'front-alabang': ('cover-gameon.jpg', (0.515, 0.02, 0.98, 0.435), [900, 600]),
-    'front-qc': ('cover-gameon.jpg', (0.02, 0.51, 0.485, 0.925), [900, 600]),
-    'front-clark': ('cover-gameon.jpg', (0.515, 0.51, 0.98, 0.925), [900, 600]),
+    # the branch photos (store-*, front-*) are made by tools/cine_grade.py, with the cinematic grade
 }
 CHARTS = ['cover-paGBaV-sgurTWw-2000x2000.png', 'cover-4u5dWC-BS6eTNr-2000x2000.png', 'cover-GF3HQW-ESLGhBs-2000x2000.png', 'cover-x2Ehd8-vPxPFGO-2000x2000.png']
 

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setPage, dirOf, esc, pimg, hasImg2 } from './lib.mjs';
 import { C, PRODUCTS, ALL_PRODUCTS, SPORT_LIST, typesIn, NEW, SALE, GIFT, forGender, under, forwardOf, SALE_ID, featured, IMAGES } from './data.mjs';
-import { homePage, roomsOptionsPage, offerOptionsPage } from './pages/home.mjs';
+import { homePage, roomsOptionsPage } from './pages/home.mjs';
 import { categoryPage, sportPage, typePage, flatPage, productPage, cartPage, searchPage, storeHub, brandsPage, sportsIndex } from './pages/shop.mjs';
 import { storesPage, sizeGuidePage, careersPage, returnsPage, deliveryPage, contactPage, aboutPage, faqPage, corporatePage, journalIndex, articlePage, notFound, forwardPage } from './pages/info.mjs';
 import { GUIDES } from './pages/journal-data.mjs';
@@ -24,7 +24,7 @@ const render = (p, fn) => { setPage(p); write(p, fn()); };
 const copyDir = (a, b) => { if (!fs.existsSync(a)) return 0; fs.mkdirSync(b, { recursive: true }); let n = 0; for (const f of fs.readdirSync(a)) { const s = path.join(a, f), d = path.join(b, f); if (fs.statSync(s).isDirectory()) n += copyDir(s, d); else { fs.copyFileSync(s, d); n++; } } return n; };
 
 // ---------------------------------------------------------------- assets
-const css = ['base', 'chrome', 'home', 'shop', 'info', 'v3', 'fix', 'icon', 'rooms-options', 'offer-options', 'concave', 'radius'].map((n) => path.join(SRC, 'styles', n + '.css')).filter(fs.existsSync).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+const css = ['base', 'chrome', 'home', 'shop', 'info', 'v3', 'fix', 'icon', 'rooms-options', 'concave', 'radius'].map((n) => path.join(SRC, 'styles', n + '.css')).filter(fs.existsSync).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
 const min = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}');
 fs.mkdirSync(path.join(DIST, 'assets/css'), { recursive: true });
 fs.writeFileSync(path.join(DIST, 'assets/css/site.css'), min);
@@ -50,7 +50,6 @@ fs.writeFileSync(path.join(DIST, 'assets/search.json'), JSON.stringify(PRODUCTS.
 // ---------------------------------------------------------------- pages
 render('/', homePage);
 render('/options/rooms/', roomsOptionsPage);
-render('/options/offer/', offerOptionsPage);
 render('/products/', storeHub);
 for (const c of C.values()) {
   const p = dirOf(c.path);

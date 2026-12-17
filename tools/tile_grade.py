@@ -23,19 +23,21 @@ from PIL import Image, ImageFilter
 
 PROJ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SUP = os.path.join(PROJ, 'assets', 'source', 'supplied', 'tiles')
-GEN = os.path.join(PROJ, 'assets', 'generated')
 OUT = os.path.join(PROJ, 'src', 'assets', 'img')
 
 # sport: (source file, crop box as fractions x0, y0, x1, y1 of the source, AI still?)
-# the table tennis photo: the operator confirmed it on 17 Dec 2026 after being told it appears to show a named athlete
+# Golf is the operator's photo and sets the look; the other six are AI stills made in the operator's ChatGPT to match
+# it (17 Dec 2026, prompts in assets/generated/prompts.json): one athlete from behind, head to mid-thigh, golden side
+# light. Their 2:3 frames lose the bottom (and a little headroom) to make 4:5; badminton keeps the top for the shuttle.
+GEN = os.path.join(PROJ, 'assets', 'generated')
 TILES = {
     'golf': (os.path.join(SUP, 'golf.png'), (140 / 1254, 0, 1143 / 1254, 1), False),
-    'tennis': (os.path.join(SUP, 'tennis.png'), (0, 0, 1, 1), False),
-    'badminton': (os.path.join(SUP, 'badminton.png'), (0, 120 / 1536, 1, 1400 / 1536), False),
-    'pickleball': (os.path.join(SUP, 'pickleball.png'), (290 / 1536, 0, 1109 / 1536, 1), False),
-    'padel': (os.path.join(SUP, 'padel.png'), (170 / 942, 0, 896 / 942, 1), False),
-    'tabletennis': (os.path.join(SUP, 'tabletennis.png'), (230 / 1536, 0, 1049 / 1536, 1), False),
-    'swim': (os.path.join(GEN, 'gen-act-swim.png'), (0, 60 / 1536, 1, 1340 / 1536), True),
+    'tennis': (os.path.join(GEN, 'gen-tile-tennis.png'), (0, 0.05, 1, 0.8833), True),
+    'badminton': (os.path.join(GEN, 'gen-tile-badminton.png'), (0, 0, 1, 0.8333), True),
+    'pickleball': (os.path.join(GEN, 'gen-tile-pickleball.png'), (0, 0.05, 1, 0.8833), True),
+    'padel': (os.path.join(GEN, 'gen-tile-padel.png'), (0, 0.05, 1, 0.8833), True),
+    'tabletennis': (os.path.join(GEN, 'gen-tile-tabletennis.png'), (0, 0.05, 1, 0.8833), True),
+    'swim': (os.path.join(GEN, 'gen-tile-swim.png'), (0, 0.05, 1, 0.8833), True),
 }
 W, H = 800, 1000
 # other photos the operator supplied, given the same grade: name: (source, crop box as fractions, [(w, h), ...])
