@@ -41,6 +41,7 @@ W, H = 800, 1000
 # other photos the operator supplied, given the same grade: name: (source, crop box as fractions, [(w, h), ...])
 EXTRAS = {
     'fore-polos': (os.path.join(PROJ, 'assets', 'source', 'supplied', 'fore-polos.png'), (0, 30 / 1086, 1, 1025 / 1086), [(1440, 990), (800, 550)]),
+    'fore-shoes': (os.path.join(PROJ, 'assets', 'source', 'supplied', 'fore-shoes.png'), (0, 430 / 1402, 1, 1201 / 1402), [(1120, 770), (800, 550)]),
 }
 
 

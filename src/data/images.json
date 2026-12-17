@@ -562,5 +562,19 @@
   "h": 550,
   "bytes": 100940,
   "ai": false
+ },
+ "fore-shoes": {
+  "file": "fore-shoes.webp",
+  "w": 1120,
+  "h": 770,
+  "bytes": 67890,
+  "ai": false
+ },
+ "fore-shoes-800": {
+  "file": "fore-shoes-800.webp",
+  "w": 800,
+  "h": 550,
+  "bytes": 38898,
+  "ai": false
  }
 }
