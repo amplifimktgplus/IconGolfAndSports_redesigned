@@ -36,18 +36,13 @@ export function homePage() {
   <div class="hero__worlds" data-worlds>
     <a class="world world--golf" href="${u(SPORT_PATH('golf'))}" data-world="golf" data-cursor-label="Golf">
       <div class="world__media" data-depth="0.08">${img(pick('gen-golf-ball', 'hero-golf'), 'A white golf ball on a mown fairway at golden hour', { sizes: '(max-width: 760px) 100vw, 60vw', eager: true, ai: has('gen-golf-ball') })}</div>
-      <div class="world__lines" aria-hidden="true" style="color:rgba(223,255,79,.55)">${court('golf')}</div>
-      <span class="world__tag"><span>The golf world</span><b>${golf ? golf.items.length.toLocaleString('en-PH') : ''} products</b></span>
       <span class="world__go">Shop golf ${ico('arrow')}</span>
     </a>
     <a class="world world--racket" href="${u('/sports/#racket')}" data-world="racket" data-cursor-label="Racket">
       <div class="world__media" data-depth="0.08">${img(pick('gen-tennis-ball', 'hero-racket'), 'A yellow tennis ball on a court baseline at golden hour', { sizes: '(max-width: 760px) 100vw, 60vw', eager: true, ai: has('gen-tennis-ball') })}</div>
-      <div class="world__lines" aria-hidden="true" style="color:rgba(244,241,234,.5)">${court('tennis')}</div>
-      <span class="world__tag"><span>The racket world</span><b>${racketN.toLocaleString('en-PH')} products</b></span>
       <span class="world__go">Shop racket sports ${ico('arrow')}</span>
     </a>
   </div>
-  <span class="hero__net" aria-hidden="true"></span>
   <canvas class="hero__ball" data-ball="golf" width="270" height="270" aria-label="A 3D ball. Drag to spin it." role="img"></canvas>
   <div class="hero__copy wrap--wide">
     <h1 class="hero__h1" id="hero-h"><span class="hero__kick">Icon Golf &amp; Sports</span><span class="hero__mega">Game <span class="it">on.</span></span></h1>
@@ -66,7 +61,7 @@ export function homePage() {
   <div class="head head--split"><div>${kicker('Shop by sport')}<h2 class="h2" id="games-h" data-words>Pick your <span class="it acc">game.</span></h2></div>${btn('Every sport', '/sports/', 'btn--ghost')}</div>
   <div class="games">${SPORT_LIST.map((s, i) => `<a class="game${s.key === 'golf' ? '' : ''}" href="${u(SPORT_PATH(s.key))}" data-tilt="6" data-reveal style="--i:${i % 4}">
     ${has(tileImg[s.key]) ? `<span class="game__court" style="opacity:.5">${img(tileImg[s.key], '', { sizes: '(max-width: 560px) 50vw, 40vw', ai: true, cls: 'game__photo' })}</span>` : ''}
-    <span class="game__court" style="color:${s.world === 'golf' ? 'var(--optic)' : 'var(--bone)'}">${court(s.key)}</span><span class="game__glint"></span>
+    ${has(tileImg[s.key]) ? '' : `<span class="game__court" style="color:${s.world === 'golf' ? 'var(--optic)' : 'var(--bone)'}">${court(s.key)}</span>`}<span class="game__glint"></span>
     <span class="game__top"><span class="game__n"><small>Products</small><span data-count="${s.items.length}">${s.items.length}</span></span><span class="game__go">${ico('arrow')}</span></span>
     <span><span class="game__name">${esc(s.name)}</span><span class="game__thumbs">${s.items.filter((p) => p.inStock).slice(0, 3).map((p) => `<img src="${u(pimg(p))}" alt="" width="54" height="54" loading="lazy">`).join('')}</span></span>
   </a>`).join('')}</div>
@@ -94,8 +89,8 @@ ${divider('fairway', 'var(--ink)', 'var(--bone)')}
 <section class="band band--bone on-light" aria-labelledby="fore-h"><div class="wrap">
   <div class="head">${kicker('Shoes and polos, by fit')}<h2 class="h2" id="fore-h" data-words>Fore him. <span class="it acc">Fore her.</span></h2></div>
   <div class="fore">
-    <div class="fore__panel" data-reveal>${img('fore-her', 'G/FORE golf shoes on white plinths against a yellow wall', { sizes: '(max-width: 760px) 100vw, 50vw' })}<p class="fore__h"><span class="it">Golf</span>Shoes</p><div class="fore__links">${shoesM ? `<a class="chip" href="${u(dirOf(shoesM.path))}">Fore Him</a>` : ''}${shoesW ? `<a class="chip" href="${u(dirOf(shoesW.path))}">Fore Her</a>` : ''}<a class="chip" href="${u(TYPE_PATH('golf', 'shoes'))}">All golf shoes</a></div></div>
-    <div class="fore__panel" data-reveal style="--i:1">${img('fore-him', 'Two navy Peter Millar polos and a navy cap', { sizes: '(max-width: 760px) 100vw, 50vw' })}<p class="fore__h"><span class="it">Golf</span>Polos</p><div class="fore__links">${poloM ? `<a class="chip" href="${u(dirOf(poloM.path))}">Fore Him</a>` : ''}${poloW ? `<a class="chip" href="${u(dirOf(poloW.path))}">Fore Her</a>` : ''}<a class="chip" href="${u('/shop/him/')}">Everything for him</a><a class="chip" href="${u('/shop/her/')}">Everything for her</a></div></div>
+    <div class="fore__panel" data-reveal><div class="fore__pic">${img('fore-her', 'G/FORE golf shoes on white plinths against a yellow wall', { sizes: '(max-width: 760px) 100vw, 50vw' })}</div><p class="fore__h"><span class="it">Golf</span>Shoes</p><div class="fore__links">${shoesM ? `<a class="chip" href="${u(dirOf(shoesM.path))}">Fore Him</a>` : ''}${shoesW ? `<a class="chip" href="${u(dirOf(shoesW.path))}">Fore Her</a>` : ''}<a class="chip" href="${u(TYPE_PATH('golf', 'shoes'))}">All golf shoes</a></div></div>
+    <div class="fore__panel" data-reveal style="--i:1"><div class="fore__pic">${img('fore-him', 'Two navy Peter Millar polos and a navy cap', { sizes: '(max-width: 760px) 100vw, 50vw' })}</div><p class="fore__h"><span class="it">Golf</span>Polos</p><div class="fore__links">${poloM ? `<a class="chip" href="${u(dirOf(poloM.path))}">Fore Him</a>` : ''}${poloW ? `<a class="chip" href="${u(dirOf(poloW.path))}">Fore Her</a>` : ''}<a class="chip" href="${u('/shop/him/')}">Everything for him</a><a class="chip" href="${u('/shop/her/')}">Everything for her</a></div></div>
   </div>
 </div></section>
 

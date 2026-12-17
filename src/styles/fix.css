@@ -55,3 +55,29 @@
 
 /* the size-chart lightbox keeps the chart's own proportions */
 .lb img { height: auto; }
+
+/* agency rules: photos stay clean (no lines or captions over them); the two worlds part with a seam of ground */
+.hero__worlds { gap: 3px; background: var(--ink); }
+.fore__panel { min-height: 0; padding: 0; display: grid; grid-template-rows: auto auto auto; background: var(--bone-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-ink); text-decoration: none; }
+.fore__panel::after { display: none; }
+.fore__pic { position: relative; aspect-ratio: 16 / 11; overflow: hidden; }
+.fore__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; transition: scale 1.4s var(--ease); }
+.fore__panel:hover .fore__pic img { scale: 1.04; }
+.fore__panel .fore__h { padding: clamp(18px, 2.4vw, 30px) clamp(18px, 2.4vw, 30px) 0; font-size: clamp(3rem, 6vw, 5.4rem); }
+.fore__panel .fore__h .it { color: var(--fairway); }
+.fore__panel .fore__links { padding: 14px clamp(18px, 2.4vw, 30px) clamp(18px, 2.4vw, 30px); margin: 0; }
+.fore__panel .fore__links .chip { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-ink-2); }
+.fore__panel .fore__links .chip:hover { background: var(--ink); color: var(--bone); }
+
+/* the sticky bar opens on its text: clear of the pill's rounded end */
+.stick__txt:first-child { padding-left: 14px; }
+
+/* the brand wall: half size, slower, set solid (no outlined letters) */
+.marq a { font-size: clamp(1.5rem, 2.6vw, 2.4rem); color: rgba(244, 241, 234, .62); -webkit-text-stroke: 0; }
+.marq__row { animation-duration: 95s; }
+.marq__row--rev { animation-duration: 110s; }
+
+/* nothing crops: rows that scroll sideways get room for tilt, lift, badges and focus rings */
+.rail { padding: 16px 10px 22px; margin: -16px -10px -14px; scroll-padding-inline: 10px; }
+.lhead__sub .chips { padding: 6px 4px 10px; margin: -6px -4px -6px; }
+.search__quick.chips { padding: 4px; margin: -4px; }

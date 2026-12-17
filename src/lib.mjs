@@ -158,7 +158,6 @@ export function stickyBar(p) {
     <div class="stick__acts">${p.inStock ? `<button class="btn btn--sm" type="button" data-stick-add><span>Add to bag</span>${ico('bag')}</button>` : `<a class="btn btn--sm btn--bone" href="${u('/icon-branches/')}"><span>Ask a store</span>${ico('pin')}</a>`}</div>
     <button class="stick__x" type="button" data-stick-x aria-label="Hide this bar">${ico('close')}</button></div></aside>`;
   return `<aside class="stick" data-stick aria-label="Shop and stores" hidden><div class="stick__in">
-    <span class="stick__ball" aria-hidden="true"></span>
     <p class="stick__txt"><b>Game on.</b><small>Free NCR shipping from ${peso(SITE.freeAt)} / 5 stores</small></p>
     <div class="stick__acts"><a class="stick__ic" href="${u('/icon-branches/')}" aria-label="Find a store">${ico('pin')}<span>Stores</span></a><a class="btn btn--sm" href="${u('/products/')}"><span>Shop now</span>${ico('arrow')}</a></div>
     <button class="stick__x" type="button" data-stick-x aria-label="Hide this bar">${ico('close')}</button></div></aside>`;
