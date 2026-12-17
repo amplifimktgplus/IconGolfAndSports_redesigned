@@ -149,7 +149,7 @@
     if (RM || !from) return; const to = $$('[data-bag-open]').find((b) => b.offsetParent); if (!to) return;
     const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
     const ball = d.createElement('i'); ball.setAttribute('aria-hidden', 'true');
-    ball.style.cssText = `position:fixed;z-index:200;left:${a.left + a.width / 2 - 9}px;top:${a.top + a.height / 2 - 9}px;width:18px;height:18px;border-radius:50%;background:#DFFF4F;box-shadow:inset -3px -4px 6px rgba(14,26,20,.35);pointer-events:none`;
+    ball.style.cssText = `position:fixed;z-index:200;left:${a.left + a.width / 2 - 9}px;top:${a.top + a.height / 2 - 9}px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;box-shadow:inset -3px -4px 6px rgba(21,33,48,.3),0 2px 6px rgba(21,33,48,.25);pointer-events:none`;
     d.body.appendChild(ball);
     const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
     ball.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx * .5}px,${Math.min(dy, 0) - 120}px) scale(1.2)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.5)` }], { duration: 700, easing: 'cubic-bezier(.45,0,.25,1)' }).onfinish = () => ball.remove();
