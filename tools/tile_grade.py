@@ -9,7 +9,8 @@ Sources: the photos the operator supplied (assets/source/supplied/tiles/) and, w
   4. the house split-tone: shadows toward Icon navy, highlights a touch warm,
   5. saturation eased, most on the loudest colours,
   6. one light sharpening at output size.
-Writes src/assets/img/tile-<sport>.webp (800 x 1000) and tile-<sport>-480.webp, and records them in images.json
+Writes src/assets/img/tile-<sport>.webp (800 x 1000) and tile-<sport>-480.webp, plus the EXTRAS (other supplied photos,
+graded the same), and records them in images.json
 (ai: true only for the AI stills). audit/review/tiles-graded.jpg shows before and after.
 
   python3 -I tools/tile_grade.py
@@ -26,18 +27,21 @@ GEN = os.path.join(PROJ, 'assets', 'generated')
 OUT = os.path.join(PROJ, 'src', 'assets', 'img')
 
 # sport: (source file, crop box as fractions x0, y0, x1, y1 of the source, AI still?)
-# the table tennis photo the operator sent is held back (it appears to show a named athlete in team-sponsor kit);
-# the AI still stands in, graded the same, until the operator confirms or sends another
+# the table tennis photo: the operator confirmed it on 17 Dec 2026 after being told it appears to show a named athlete
 TILES = {
     'golf': (os.path.join(SUP, 'golf.png'), (140 / 1254, 0, 1143 / 1254, 1), False),
     'tennis': (os.path.join(SUP, 'tennis.png'), (0, 0, 1, 1), False),
     'badminton': (os.path.join(SUP, 'badminton.png'), (0, 120 / 1536, 1, 1400 / 1536), False),
     'pickleball': (os.path.join(SUP, 'pickleball.png'), (290 / 1536, 0, 1109 / 1536, 1), False),
     'padel': (os.path.join(SUP, 'padel.png'), (420 / 1536, 0, 1239 / 1536, 1), False),
-    'tabletennis': (os.path.join(GEN, 'gen-act-tabletennis.png'), (0, 60 / 1536, 1, 1340 / 1536), True),
+    'tabletennis': (os.path.join(SUP, 'tabletennis.png'), (230 / 1536, 0, 1049 / 1536, 1), False),
     'swim': (os.path.join(GEN, 'gen-act-swim.png'), (0, 60 / 1536, 1, 1340 / 1536), True),
 }
 W, H = 800, 1000
+# other photos the operator supplied, given the same grade: name: (source, crop box as fractions, [(w, h), ...])
+EXTRAS = {
+    'fore-polos': (os.path.join(PROJ, 'assets', 'source', 'supplied', 'fore-polos.png'), (0, 30 / 1086, 1, 1025 / 1086), [(1440, 990), (800, 550)]),
+}
 
 
 def lum(a):
@@ -102,6 +106,15 @@ def main():
             o.save(p, 'WEBP', quality=82, method=6)
             data[key] = {'file': key + '.webp', 'w': size[0], 'h': size[1], 'bytes': os.path.getsize(p), 'ai': ai}
         after.append(g.resize((240, 300), Image.LANCZOS))
+    for name, (src, (fx0, fy0, fx1, fy1), sizes) in EXTRAS.items():
+        im = Image.open(src).convert('RGB'); w, h = im.size
+        g = grade(im.crop((round(fx0 * w), round(fy0 * h), round(fx1 * w), round(fy1 * h))))
+        for i, size in enumerate(sizes):
+            key = name if i == 0 else f'{name}-{size[0]}'
+            o = g.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.2, percent=55, threshold=2))
+            p = os.path.join(OUT, key + '.webp')
+            o.save(p, 'WEBP', quality=82, method=6)
+            data[key] = {'file': key + '.webp', 'w': size[0], 'h': size[1], 'bytes': os.path.getsize(p), 'ai': False}
     json.dump(data, open(data_path, 'w'), indent=1)
     sheet = Image.new('RGB', (240 * len(after) + 8 * (len(after) - 1), 300 * 2 + 8), (255, 255, 255))
     for i, (b, a) in enumerate(zip(before, after)):

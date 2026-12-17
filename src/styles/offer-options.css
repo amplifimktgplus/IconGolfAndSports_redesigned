@@ -1,0 +1,75 @@
+/* ================================================================ the racket offer: options 1 to 3 (/options/offer/)
+   Straight edges everywhere: the owner asked for no wavy tops and bottoms. */
+
+/* ---------------------------------------------------------------- option 1: ticket */
+.ot { padding: clamp(48px, 6vw, 88px) 0; background: var(--paper-2); }
+.ot__ticket { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); overflow: hidden; border-radius: var(--r); background: var(--night); color: #FFFFFF; box-shadow: 0 24px 60px rgba(21, 33, 48, .18); }
+.ot__main { padding: clamp(28px, 4vw, 56px); }
+.ot .kicker { color: var(--sky); }
+.ot__h { margin: 12px 0 0; font: 800 clamp(1.6rem, 2.6vw, 2.4rem)/1.02 var(--f-display); font-stretch: 125%; letter-spacing: -.015em; text-transform: uppercase; }
+.ot__score { display: flex; gap: .12em; margin: 14px 0 0; font: 800 clamp(3.2rem, 6vw, 5.4rem)/.9 var(--f-display); font-stretch: 125%; }
+.ot__score i { font-style: normal; color: var(--sky); }
+.ot__valid { margin: 14px 0 22px; font: 600 12px/1 var(--f-sans); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .78); }
+.ot__stubs { position: relative; display: grid; border-left: 2px dashed rgba(255, 255, 255, .28); }
+.ot__stubs::before, .ot__stubs::after { content: ""; position: absolute; left: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--paper-2); }
+.ot__stubs::before { top: -12px; }
+.ot__stubs::after { bottom: -12px; }
+.ot__stub { display: grid; align-content: center; gap: 8px; padding: clamp(22px, 3vw, 36px) clamp(22px, 3vw, 40px); color: #FFFFFF; text-decoration: none; transition: background-color .3s; }
+.ot__stub + .ot__stub { border-top: 1px solid rgba(255, 255, 255, .16); }
+.ot__stub:hover, .ot__stub:focus-visible { background: rgba(255, 255, 255, .06); }
+.ot__stub .logo { height: calc(34px * var(--s, 1)); margin-bottom: 6px; }
+.ot__free { display: grid; gap: 4px; font: 800 clamp(1.05rem, 1.5vw, 1.3rem)/1.15 var(--f-display); font-stretch: 112%; text-transform: uppercase; }
+.ot__free small { font: 600 11px/1 var(--f-sans); letter-spacing: .16em; color: var(--sky); }
+.ot__buy { font-size: 13.5px; color: rgba(255, 255, 255, .8); }
+.ot__go { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font: 600 12px/1 var(--f-sans); letter-spacing: .12em; text-transform: uppercase; }
+.ot__go .ico { width: 16px; height: 16px; transition: transform .4s var(--ease); }
+.ot__stub:hover .ot__go .ico { transform: translateX(4px); }
+@media (max-width: 56.25em) {
+  .ot__ticket { grid-template-columns: 1fr; }
+  .ot__stubs { border-left: 0; border-top: 2px dashed rgba(255, 255, 255, .28); }
+  .ot__stubs::before, .ot__stubs::after { top: -13px; bottom: auto; }
+  .ot__stubs::before { left: -12px; }
+  .ot__stubs::after { left: auto; right: -12px; }
+  .ot__main { text-align: center; }
+  .ot__main .kicker, .ot__score { justify-content: center; }
+}
+
+/* ---------------------------------------------------------------- option 2: shop the offer */
+.os { padding: clamp(48px, 6vw, 88px) 0; background: var(--night); color: #FFFFFF; }
+.os__in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); align-items: center; gap: clamp(24px, 4vw, 56px); }
+.os .kicker { color: var(--sky); }
+.os__h { margin: 12px 0 18px; font: 800 clamp(1.6rem, 2.5vw, 2.3rem)/1.02 var(--f-display); font-stretch: 125%; letter-spacing: -.015em; text-transform: uppercase; }
+.os__lines { display: grid; gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
+.os__lines li { display: grid; gap: 3px; padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, .18); }
+.os__lines b { font: 600 12px/1 var(--f-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--sky); }
+.os__lines span { font-size: 15px; }
+.os__valid { margin: 0 0 20px; font-size: 13px; color: rgba(255, 255, 255, .78); }
+.os__shelf { min-width: 0; }
+.os .rail { padding-bottom: 6px; }
+.os .card, .os .card a { color: #FFFFFF; }
+.os .card__media { background: #FFFFFF; }
+.os .card__brand, .os .card small { color: rgba(255, 255, 255, .75); }
+@media (max-width: 56.25em) { .os__in { grid-template-columns: 1fr; } .os__copy { text-align: center; } .os__lines li { justify-items: center; } }
+
+/* ---------------------------------------------------------------- option 3: brand duo */
+.od { padding: clamp(48px, 6vw, 88px) 0; background: var(--paper); }
+.od__head { display: grid; justify-items: center; gap: 10px; margin-bottom: clamp(24px, 3vw, 40px); text-align: center; }
+.od__h { margin: 0; font: 800 clamp(1.7rem, 3vw, 2.7rem)/1.02 var(--f-display); font-stretch: 125%; letter-spacing: -.015em; text-transform: uppercase; }
+.od__valid { margin: 0; font: 600 12px/1 var(--f-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.od__duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2vw, 24px); }
+.od__panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); grid-template-rows: 1fr auto; gap: 18px 22px; padding: clamp(24px, 3vw, 40px); border-radius: var(--r); color: #FFFFFF; }
+.od__panel--a { background: var(--night); }
+.od__panel--b { background: var(--blue-ink); }
+.od__top { display: grid; align-content: start; gap: 10px; }
+.od__top .logo { height: calc(38px * var(--s, 1)); margin-bottom: 8px; }
+.od__free { display: grid; gap: 6px; margin: 0; font: 800 clamp(1.2rem, 1.9vw, 1.6rem)/1.1 var(--f-display); font-stretch: 112%; text-transform: uppercase; }
+.od__free small { font: 600 11px/1 var(--f-sans); letter-spacing: .16em; color: var(--sky); }
+.od__panel--b .od__free small { color: #FFFFFF; }
+.od__buy { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, .85); }
+.od__pic { grid-row: span 2; align-self: stretch; overflow: hidden; border-radius: var(--r); background: #FFFFFF; }
+.od__pic img { display: block; width: 100%; height: 100%; max-height: 300px; padding: 8%; object-fit: contain; }
+.od__foot { display: grid; justify-items: start; gap: 12px; align-self: end; }
+.od__from { margin: 0; font-size: 14px; }
+.od__from b { font-weight: 700; }
+@media (max-width: 56.25em) { .od__duo { grid-template-columns: 1fr; } }
+@media (max-width: 30em) { .od__panel { grid-template-columns: 1fr; } .od__pic { grid-row: auto; } .od__pic img { max-height: 220px; } }

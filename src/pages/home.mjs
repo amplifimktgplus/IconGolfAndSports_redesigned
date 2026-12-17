@@ -107,6 +107,78 @@ function roomsRolling(D) {
   return `<section class="rr" aria-label="The golf room and the racket room">${room('golf', 'The golf room', GOLF_H, D.golf)}${room('racket', 'The racket room', RACKET_H, D.racket)}</section>`;
 }
 
+// ---------------------------------------------------------------- the racket offer: the current split and three options (see /options/offer/)
+// Each brand's racket link opens that brand's tennis rackets, a page of products with prices
+const RACKETS_OF = { Dunlop: '/products/TENNIS-RACKETS-c150259759', Babolat: '/products/TENNIS-RACKETS-c149704870' };
+const brandOf = (name) => BRANDS.find((b) => b.name === name);
+const racketsLink = (name) => (RACKETS_OF[name] ? dirOf(RACKETS_OF[name]) : '/shop/with-freebies/');
+
+function offerCurrent(id = 'offer-h') {
+  return `<section class="offer" aria-labelledby="${id}">
+  <div class="offer__pic">${img(pick('launch-spin', 'gen-strings'), 'A tennis racket swung low over a hard court', { sizes: '(max-width: 900px) 100vw, 55vw' })}</div>
+  <div class="offer__copy"><span class="courtlines" aria-hidden="true"></span>${kicker('Racket offer')}<h2 class="h1" id="${id}">${esc(OFFER.title)}</h2>
+    <p class="offer__score" aria-hidden="true">1<i>+</i>1</p>
+    <div class="offer__lines">${OFFER.lines.map((l) => `<div><b>${esc(l.brand)}</b><span>Free: ${esc(l.get)}</span><small>${esc(l.buy)}</small></div>`).join('')}</div>
+    <p class="offer__valid">${esc(OFFER.valid)}</p>
+    <div class="ctas">${btn('Shop tennis rackets', TYPE_PATH('tennis', 'rackets'), 'btn--optic')}${GIFT.length ? btn('Rackets with freebies', '/shop/with-freebies/', 'btn--clear') : ''}</div></div>
+</section>`;
+}
+
+// option 1, ticket: one compact coupon; the main part carries the 1 + 1 and the terms, a perforation, and one stub per
+// brand with its logo, the free item and the way in
+function offerTicket(id) {
+  const stubs = OFFER.lines.map((l) => { const b = brandOf(l.brand); return `<a class="ot__stub" href="${u(racketsLink(l.brand))}">${b ? logo(b, 'logo--white') : `<b>${esc(l.brand)}</b>`}<span class="ot__free"><small>Free</small>${esc(l.get)}</span><span class="ot__buy">${esc(l.buy)}</span><span class="ot__go">Shop ${esc(l.brand)} rackets ${ico('arrow')}</span></a>`; }).join('');
+  return `<section class="ot" aria-labelledby="${id}"><div class="wrap"><div class="ot__ticket">
+  <div class="ot__main">${kicker('Racket offer')}<h2 class="ot__h" id="${id}">${esc(OFFER.title)}</h2><p class="ot__score" aria-hidden="true">1<i>+</i>1</p><p class="ot__valid">${esc(OFFER.valid)}</p><div class="ctas">${btn('Shop tennis rackets', TYPE_PATH('tennis', 'rackets'), 'btn--optic')}</div></div>
+  <div class="ot__stubs">${stubs}</div>
+</div></div></section>`;
+}
+
+// option 2, shop the offer: the terms on the left, the qualifying rackets on the right with prices and an add button,
+// so the offer is something to buy, not only to read
+function offerShop(id) {
+  return `<section class="os" aria-labelledby="${id}"><div class="wrap os__in">
+  <div class="os__copy">${kicker('Racket offer')}<h2 class="os__h" id="${id}">${esc(OFFER.title)}</h2>
+    <ul class="os__lines" role="list">${OFFER.lines.map((l) => `<li><b>${esc(l.brand)}</b><span>Free: ${esc(l.get)}</span></li>`).join('')}</ul>
+    <p class="os__valid">${esc(OFFER.valid)}. With regular-priced rackets.</p>${btn('All rackets with freebies', '/shop/with-freebies/', 'btn--optic')}</div>
+  <div class="os__shelf"><div class="rail">${GIFT.slice(0, 10).map((p) => card(p)).join('')}</div></div>
+</div></section>`;
+}
+
+// option 3, brand duo: the headline once, then a panel per brand with its logo, the free item, a qualifying racket and
+// the lowest price among that brand's qualifying rackets
+function offerDuo(id) {
+  const panel = (l, i) => {
+    const b = brandOf(l.brand), rackets = GIFT.filter((p) => p.brand === l.brand), pv = rackets.find((p) => p.local1) || rackets[0];
+    const from = rackets.length ? Math.min(...rackets.map((p) => p.price)) : null;
+    return `<article class="od__panel od__panel--${i ? 'b' : 'a'}">
+      <div class="od__top">${b ? logo(b, 'logo--white') : `<b>${esc(l.brand)}</b>`}<p class="od__free"><small>Free with your racket</small>${esc(l.get)}</p><p class="od__buy">${esc(l.buy)}</p></div>
+      ${pv ? `<div class="od__pic"><img src="${u(pimg(pv))}" alt="${esc(pv.name)}" width="600" height="600" loading="lazy"></div>` : ''}
+      <div class="od__foot">${from ? `<p class="od__from">${rackets.length} ${rackets.length === 1 ? 'racket' : 'rackets'} from <b>${peso(from)}</b></p>` : ''}${btn('Shop ' + l.brand + ' rackets', racketsLink(l.brand), 'btn--white')}</div>
+    </article>`;
+  };
+  return `<section class="od" aria-labelledby="${id}"><div class="wrap">
+  <div class="od__head">${kicker('Racket offer')}<h2 class="od__h" id="${id}">${esc(OFFER.title)}</h2><p class="od__valid">${esc(OFFER.valid)}</p></div>
+  <div class="od__duo">${OFFER.lines.map(panel).join('')}</div>
+</div></section>`;
+}
+
+// the options page for the racket offer: unlinked, noindex like every page of the preview
+export function offerOptionsPage() {
+  const label = (n, name, note) => `<div class="opt"><div class="wrap"><p class="opt__n">${n}</p><h2 class="opt__name">${name}</h2><p class="opt__note">${note}</p></div></div>`;
+  const body = `
+<section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">The racket offer, <span class="it">three ways.</span></h1><p class="lede">Each one is live, with straight edges top and bottom. The current version is first for comparison.</p></div></section>
+${label('Current', 'Split', 'The photo on one side, the offer on the other: the headline, the 1 + 1, each brand and its free item, and two buttons.')}
+${offerCurrent('oc-h')}
+${label('Option 1', 'Ticket', 'One compact coupon. The 1 + 1 and the terms on the main part; behind a perforation, a stub per brand with its logo, the free item and a link to that brand&rsquo;s rackets.')}
+${offerTicket('ot-h')}
+${label('Option 2', 'Shop the offer', 'The terms on the left, the rackets that qualify on the right, each with its price and an add button, so the offer can be bought from where it is read.')}
+${offerShop('os-h')}
+${label('Option 3', 'Brand duo', 'The headline once, then a panel per brand: its logo, the free item, a qualifying racket, how many rackets qualify and from what price.')}
+${offerDuo('od-h')}`;
+  return page({ title: 'Racket offer options', desc: 'Three live options for the racket offer on the Icon Golf & Sports home page.', body, shop: true });
+}
+
 // the options page for the rooms section: unlinked, noindex like every page of the preview
 export function roomsOptionsPage() {
   const D = roomData();
@@ -170,20 +242,11 @@ ${roomsShowcase(roomData())}
   <div class="head">${kicker('Fore Him / Fore Her')}<h2 class="h2" id="fore-h" data-words>Shoes and polos, <span class="it">by fit.</span></h2></div>
   <div class="fore">
     <div class="fore__panel" data-reveal><div class="fore__pic">${img('fore-her', 'G/FORE golf shoes on white plinths against a yellow wall', { sizes: '(max-width: 760px) 100vw, 50vw' })}</div><p class="fore__h">Golf shoes</p><div class="fore__links">${shoesM ? `<a class="chip" href="${u(dirOf(shoesM.path))}">Fore Him</a>` : ''}${shoesW ? `<a class="chip" href="${u(dirOf(shoesW.path))}">Fore Her</a>` : ''}<a class="chip" href="${u(TYPE_PATH('golf', 'shoes'))}">All golf shoes</a></div></div>
-    <div class="fore__panel" data-reveal style="--i:1"><div class="fore__pic">${img('fore-him', 'Two navy Peter Millar polos and a navy cap', { sizes: '(max-width: 760px) 100vw, 50vw' })}</div><p class="fore__h">Golf polos</p><div class="fore__links">${poloM ? `<a class="chip" href="${u(dirOf(poloM.path))}">Fore Him</a>` : ''}${poloW ? `<a class="chip" href="${u(dirOf(poloW.path))}">Fore Her</a>` : ''}<a class="chip" href="${u(TYPE_PATH('golf', 'apparel'))}">All golf apparel</a></div></div>
+    <div class="fore__panel" data-reveal style="--i:1"><div class="fore__pic">${has('fore-polos') ? img('fore-polos', 'A man and a woman in golf wear beside a golf cart by a lake', { sizes: '(max-width: 760px) 100vw, 50vw' }) : img('fore-him', 'Two navy Peter Millar polos and a navy cap', { sizes: '(max-width: 760px) 100vw, 50vw' })}</div><p class="fore__h">Golf polos</p><div class="fore__links">${poloM ? `<a class="chip" href="${u(dirOf(poloM.path))}">Fore Him</a>` : ''}${poloW ? `<a class="chip" href="${u(dirOf(poloW.path))}">Fore Her</a>` : ''}<a class="chip" href="${u(TYPE_PATH('golf', 'apparel'))}">All golf apparel</a></div></div>
   </div>
 </div></section>
-${divider('fairway', 'var(--paper)', 'var(--night)')}
 
-<section class="offer" aria-labelledby="offer-h">
-  <div class="offer__pic" data-depth="0.05">${img(pick('launch-spin', 'gen-strings'), 'A tennis racket swung low over a hard court', { sizes: '(max-width: 900px) 100vw, 55vw' })}</div>
-  <div class="offer__copy"><span class="courtlines" aria-hidden="true"></span>${kicker('Racket offer')}<h2 class="h1" id="offer-h">${esc(OFFER.title)}</h2>
-    <p class="offer__score" aria-hidden="true">1<i>+</i>1</p>
-    <div class="offer__lines">${OFFER.lines.map((l) => `<div><b>${esc(l.brand)}</b><span>Free: ${esc(l.get)}</span><small>${esc(l.buy)}</small></div>`).join('')}</div>
-    <p class="offer__valid">${esc(OFFER.valid)}</p>
-    <div class="ctas">${btn('Shop tennis rackets', TYPE_PATH('tennis', 'rackets'), 'btn--optic')}${GIFT.length ? btn('Rackets with freebies', '/shop/with-freebies/', 'btn--clear') : ''}</div></div>
-</section>
-${divider('fairway', 'var(--night)', 'var(--paper)')}
+${offerCurrent()}
 
 <section class="band" aria-labelledby="brands-h" style="padding-top:clamp(28px,3vw,48px)"><div class="wrap">
   <div class="head head--split"><div>${kicker('Shop by brand')}<h2 class="h2" id="brands-h" data-words>${brands.length} brands, <span class="it">one shop.</span></h2></div><a class="link" href="${u('/brands/')}">Brands A to Z ${ico('arrow')}</a></div>
@@ -205,7 +268,6 @@ ${divider('fairway', 'var(--night)', 'var(--paper)')}
   <div class="head head--split"><div>${kicker('The Clubhouse journal')}<h2 class="h2" id="journal-h" data-words>Know your <span class="it">gear.</span></h2></div><a class="link" href="${u('/journal/')}">All guides ${ico('arrow')}</a></div>
   <div class="posts">${GUIDES.slice(0, 3).map((g, i) => `<a class="post" href="${u('/journal/' + g.slug + '/')}" data-reveal style="--i:${i}"><div class="post__pic">${img(pick(g.img, g.fallback), '', { sizes: '(max-width: 900px) 100vw, 33vw', ai: (g.img || '').startsWith('gen-') && has(g.img) })}</div><div class="post__body"><span class="post__k">${esc(g.kicker)}</span><h3 class="post__t">${esc(g.title)}</h3><p class="post__d">${esc(g.dek)}</p></div></a>`).join('')}</div>
 </div></section>
-${divider('fairway', 'var(--paper-2)', 'var(--night)')}
 
 <section class="band close3" aria-labelledby="close-h"><span class="courtlines" aria-hidden="true"></span><div class="wrap close3__in">
   <div class="close3__ball"><canvas data-ball="golf" width="360" height="360" role="img" aria-label="The golf ball from the ICON logo, in 3D. Drag to spin it."></canvas><small>Drag to spin</small></div>

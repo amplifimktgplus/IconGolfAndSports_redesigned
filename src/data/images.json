@@ -525,15 +525,15 @@
   "file": "tile-tabletennis.webp",
   "w": 800,
   "h": 1000,
-  "bytes": 23158,
-  "ai": true
+  "bytes": 67884,
+  "ai": false
  },
  "tile-tabletennis-480": {
   "file": "tile-tabletennis-480.webp",
   "w": 480,
   "h": 600,
-  "bytes": 12830,
-  "ai": true
+  "bytes": 29236,
+  "ai": false
  },
  "tile-swim": {
   "file": "tile-swim.webp",
@@ -548,5 +548,19 @@
   "h": 600,
   "bytes": 35460,
   "ai": true
+ },
+ "fore-polos": {
+  "file": "fore-polos.webp",
+  "w": 1440,
+  "h": 990,
+  "bytes": 223056,
+  "ai": false
+ },
+ "fore-polos-800": {
+  "file": "fore-polos-800.webp",
+  "w": 800,
+  "h": 550,
+  "bytes": 100940,
+  "ai": false
  }
 }
