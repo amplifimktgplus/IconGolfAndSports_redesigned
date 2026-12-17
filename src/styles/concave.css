@@ -1,0 +1,43 @@
+/* Shop by brand: the concave carousel (site.js [data-concave]). The cards stand on the inside of a cylinder, so the
+   ones at the sides turn in and come forward, a ring of cards seen from inside. Without script the
+   track is a row that scrolls sideways; site.js adds .is-3d and sets each card's place on the ring. */
+.cc { --cw: clamp(168px, 15.5vw, 228px); position: relative; margin-top: clamp(4px, 1vw, 14px); }
+.cc__stage { position: relative; outline: none; }
+.cc__track { list-style: none; margin: 0; padding: 6px 2px 22px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.cc__item { flex: none; scroll-snap-align: center; }
+.cc__card { display: grid; grid-template-rows: minmax(0, 1fr) 27%; width: var(--cw); aspect-ratio: 3 / 4; overflow: hidden; background: #FFFFFF; color: inherit; text-decoration: none; box-shadow: 0 0 0 1px rgba(21, 33, 48, .1), 0 22px 44px -30px rgba(21, 33, 48, .55); -webkit-user-drag: none; transition: box-shadow .4s ease; }
+.cc__pic { display: grid; place-items: center; min-height: 0; padding: 13% 13% 5%; }
+.cc__pic img { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; -webkit-user-drag: none; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+.cc__logo { display: grid; place-items: center; min-height: 0; border-top: 1px solid rgba(21, 33, 48, .08); }
+.cc__logo .logo { max-height: calc(34px * var(--s, 1)); max-width: 68%; filter: brightness(0); opacity: .88; }
+.cc__card:hover .cc__pic img { transform: scale(1.045); }
+.cc__card:focus-visible { outline: 2px solid var(--blue, #3E87C6); outline-offset: 4px; }
+
+/* the ring */
+.cc.is-3d .cc__stage { height: calc(var(--cw) * 4 / 3 * 1.2 + 92px); margin-inline: calc(50% - 50vw); overflow: hidden; perspective: var(--P, 1000px); perspective-origin: 50% 38%; -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(#000 78%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(#000 78%, transparent); mask-composite: intersect; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+.cc.is-3d .cc__stage.is-drag { cursor: grabbing; }
+.cc.is-3d .cc__track { position: absolute; inset: 0; display: block; overflow: visible; padding: 0; transform-style: preserve-3d; }
+.cc.is-3d .cc__item { position: absolute; left: 50%; top: calc(var(--cw) * 4 / 3 * .1 + 12px); width: var(--cw); margin-left: calc(var(--cw) / -2); transform-style: preserve-3d; backface-visibility: hidden; }
+.cc.is-3d .cc__item.is-off { visibility: hidden; }
+.cc.is-3d .cc__card { -webkit-box-reflect: below 8px linear-gradient(transparent 70%, rgba(0, 0, 0, .14)); }
+.cc.is-3d .cc__item.is-active .cc__card { box-shadow: 0 0 0 1px rgba(21, 33, 48, .14), 0 30px 54px -30px rgba(21, 33, 48, .7); }
+
+/* caption and controls */
+.cc__bar { display: grid; justify-items: center; gap: 14px; margin-top: 4px; }
+.cc__cap { display: grid; justify-items: center; gap: 6px; text-align: center; color: inherit; text-decoration: none; }
+.cc__cap b { font: 800 clamp(1.15rem, 1.6vw, 1.45rem)/1 var(--f-display); font-stretch: 125%; letter-spacing: .01em; text-transform: uppercase; }
+.cc__cap span { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink-3); transition: color .25s; }
+.cc__cap .ico { width: 15px; height: 15px; transition: transform .3s; }
+.cc__cap:hover span, .cc__cap:focus-visible span { color: var(--blue-ink, #306FA6); }
+.cc__cap:hover .ico { transform: translateX(3px); }
+.cc__ctl { display: flex; align-items: center; gap: 16px; }
+.cc__nav { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; background: var(--paper-2, #F2F4F7); color: var(--ink); cursor: pointer; transition: background .25s, color .25s; }
+.cc__nav:hover { background: var(--night, #152130); color: #FFFFFF; }
+.cc__nav:focus-visible { outline: 2px solid var(--blue, #3E87C6); outline-offset: 2px; }
+.cc__nav .ico { width: 18px; height: 18px; }
+.cc__nav--prev .ico { transform: scaleX(-1); }
+.cc__count { min-width: 64px; text-align: center; font: 600 13px/1 var(--f-sans); font-variant-numeric: tabular-nums; letter-spacing: .08em; color: var(--ink-3); }
+.cc__count b { color: var(--ink); font-weight: 700; }
+.cc:not(.is-3d) .cc__ctl { display: none; }
+@media (max-width: 47.5em) { .cc { --cw: clamp(150px, 44vw, 190px); } }
+@media (prefers-reduced-motion: reduce) { .cc__pic img, .cc__card { transition: none; } }

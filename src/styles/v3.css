@@ -70,12 +70,17 @@
 .cine .kicker { margin-bottom: -2px; }
 /* birds: a few silhouettes crossing the open sky, behind the leaves (the sky map masks them) */
 .birds { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; -webkit-mask: url(../img/hero-sky.png) 50% 50% / cover no-repeat; mask: url(../img/hero-sky.png) 50% 50% / cover no-repeat; }
-.bird { position: absolute; left: 0; top: var(--y); width: calc(24px * var(--s, 1)); color: rgba(30, 25, 20, .74); animation: fly var(--d) linear infinite; animation-delay: var(--delay); will-change: transform; }
-.bird i { display: block; animation: bob var(--b, 2.2s) ease-in-out infinite alternate; }
-.bird svg { display: block; width: 100%; height: auto; overflow: visible; animation: flap var(--f, .42s) ease-in-out infinite alternate; transform-origin: 50% 62%; }
+.bird { position: absolute; left: 0; top: var(--y); width: calc(var(--bw, 30px) * var(--s, 1)); aspect-ratio: 79 / 69; opacity: calc(.5 + .36 * var(--s, 1)); animation: fly var(--d) linear infinite; animation-delay: var(--delay); will-change: transform; }
+.bird i { display: block; width: 100%; height: 100%; overflow: hidden; animation: bob var(--b, 2.2s) ease-in-out infinite alternate; }
+.bird--g i { animation: bob var(--b, 2.2s) ease-in-out infinite alternate, lift var(--f, 1.8s) ease-in-out infinite; animation-delay: 0s, var(--p, 0s); }
+.bird b { display: block; width: 3700%; height: 100%; background: url(../img/bird-sprite.png) 0 0 / 100% 100% no-repeat; animation: wing-glide var(--f, 1.8s) infinite; animation-delay: var(--p, 0s); }
+.bird--f b { animation-name: wing-flap; animation-timing-function: steps(36); }
 @keyframes fly { from { transform: translate3d(104vw, 0, 0); } to { transform: translate3d(-6vw, var(--dy, -24px), 0); } }
 @keyframes bob { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
-@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.5) translateY(1px); } }
+@keyframes wing-glide { 0% { transform: translateX(0); animation-timing-function: steps(36); } 58%, 100% { transform: translateX(-97.2973%); } }
+@keyframes wing-flap { from { transform: translateX(0); } to { transform: translateX(-97.2973%); } }
+@keyframes lift { 0%, 100% { translate: 0 1.2px; } 58% { translate: 0 -1.4px; } }
+@media (max-width: 47.5em) { .bird { --bw: 22px; } }
 @media (prefers-reduced-motion: reduce) { .birds { display: none; } }
 @media (max-width: 56.25em) {
   .cine__stage { height: auto; min-height: 0; aspect-ratio: 1671 / 941; }

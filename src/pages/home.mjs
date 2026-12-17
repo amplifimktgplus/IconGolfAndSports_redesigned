@@ -22,12 +22,13 @@ export function storeCard(s, o = {}) {
 
 // birds: y = altitude in the sky band, d = crossing time, delay = where in its crossing it starts, s = size,
 // f = wing beat, dy = drift; two loose groups and a few singles so the sky never looks programmed
+// birds: one sprite (tools/bird_sprite.py). m: 'g' flaps three times then glides, 'f' flaps steadily. f: the cycle,
+// p: where in it the bird starts, s: size (smaller is farther, so slower and hazier).
 const BIRDS = [
-  { y: '9%', d: '26s', delay: '-12s', s: 1, f: '.36s', b: '2.1s', dy: '-26px' }, { y: '12%', d: '26s', delay: '-12.7s', s: .8, f: '.42s', b: '1.8s', dy: '-22px' },
-  { y: '7%', d: '26s', delay: '-13.3s', s: .72, f: '.39s', b: '2.4s', dy: '-30px' }, { y: '13%', d: '34s', delay: '-27s', s: .66, f: '.48s', b: '2.6s', dy: '-10px' },
-  { y: '5%', d: '30s', delay: '-3s', s: .9, f: '.34s', b: '2s', dy: '-18px' }, { y: '6.5%', d: '30s', delay: '-4.1s', s: .74, f: '.41s', b: '2.3s', dy: '-20px' },
+  { y: '9%', d: '26s', delay: '-12s', s: 1, m: 'g', f: '1.7s', p: '-.2s', b: '2.1s', dy: '-26px' }, { y: '12%', d: '26s', delay: '-12.7s', s: .8, m: 'g', f: '1.9s', p: '-.95s', b: '1.8s', dy: '-22px' },
+  { y: '7%', d: '26s', delay: '-13.3s', s: .72, m: 'f', f: '.84s', p: '-.3s', b: '2.4s', dy: '-30px' }, { y: '13%', d: '34s', delay: '-27s', s: .66, m: 'g', f: '2.3s', p: '-1.1s', b: '2.6s', dy: '-10px' },
+  { y: '5%', d: '30s', delay: '-3s', s: .9, m: 'g', f: '1.6s', p: '-.55s', b: '2s', dy: '-18px' }, { y: '6.5%', d: '30s', delay: '-4.1s', s: .74, m: 'f', f: '.9s', p: '-.12s', b: '2.3s', dy: '-20px' },
 ];
-const BIRD = '<svg viewBox="0 0 24 10" aria-hidden="true" focusable="false"><path d="M1 6.5C4.5 2 8.5 2 12 6.5 15.5 2 19.5 2 23 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // the brand band under the hero: golf on one row, racket and the rest on the other, moving in opposite directions,
 // logos only. Four copies per row so the loop never shows a gap, even on a very wide screen;
@@ -46,6 +47,30 @@ function logoBand(brands) {
 
 // the two rooms: one data set, three treatments (see /options/rooms/). Each row: name, link, count, price range and up
 // to six products with local photos (in stock first), so every treatment previews real products
+// Shop by brand: a concave carousel (site.js [data-concave]). Each card is a link: the brand's flagship in-stock photo
+// over its own logo. Without script it is a row that scrolls sideways.
+const CC_SKIP = { PGM: /\bmat\b/i };
+function brandPhoto(b) {
+  const skip = CC_SKIP[b.name], pool = b.items.filter((p) => p.inStock && p.local1 && !(skip && skip.test(p.name)));
+  return pool.sort((a, c) => c.price - a.price)[0] || b.items.find((p) => p.local1);
+}
+function concave(brands) {
+  const start = brands.reduce((m, b, i) => (b.items.length > brands[m].items.length ? i : m), 0), b0 = brands[start];
+  const cards = brands.map((b, i) => {
+    const p = brandPhoto(b), n = plural(b.items.length, 'product');
+    return `<li class="cc__item"><a class="cc__card" href="${u(dirOf(b.cat.path))}" draggable="false" data-name="${esc(b.name)}" data-sub="${n}"><span class="cc__pic">${p ? `<img src="${u(pimg(p))}" alt="" width="400" height="400" loading="lazy" decoding="async" draggable="false">` : ''}</span><span class="cc__logo">${logo(b, 'logo--ink')}</span><span class="sr-only">, ${n}</span></a></li>`;
+  }).join('');
+  return `<div class="cc" data-concave data-start="${start}">
+    <div class="cc__stage" tabindex="-1" role="group" aria-roledescription="carousel" aria-label="Brands: drag, or use the left and right arrow keys">
+      <ul class="cc__track">${cards}</ul>
+    </div>
+    <div class="cc__bar">
+      <a class="cc__cap" href="${u(dirOf(b0.cat.path))}"><b>${esc(b0.name)}</b><span>${plural(b0.items.length, 'product')}, shop the brand ${ico('arrow')}</span></a>
+      <div class="cc__ctl"><button class="cc__nav cc__nav--prev" type="button" data-cc-prev aria-label="Previous brand">${ico('arrow')}</button><span class="cc__count"><b>${String(start + 1).padStart(2, '0')}</b> / ${brands.length}</span><button class="cc__nav" type="button" data-cc-next aria-label="Next brand">${ico('arrow')}</button></div>
+    </div>
+  </div>`;
+}
+
 function roomData() {
   const mk = (name, href, items) => {
     const prices = items.map((p) => p.price).filter((v) => v > 0);
@@ -165,7 +190,7 @@ function offerDuo(id) {
 
 // the options page for the racket offer: unlinked, noindex like every page of the preview
 export function offerOptionsPage() {
-  const label = (n, name, note) => `<div class="opt"><div class="wrap"><p class="opt__n">${n}</p><h2 class="opt__name">${name}</h2><p class="opt__note">${note}</p></div></div>`;
+  const label = (n, name, note) => `<div class="optsec"><div class="wrap"><p class="opt__n">${n}</p><h2 class="opt__name">${name}</h2><p class="opt__note">${note}</p></div></div>`;
   const body = `
 <section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">The racket offer, <span class="it">three ways.</span></h1><p class="lede">Each one is live, with straight edges top and bottom. The current version is first for comparison.</p></div></section>
 ${label('Current', 'Split', 'The photo on one side, the offer on the other: the headline, the 1 + 1, each brand and its free item, and two buttons.')}
@@ -182,7 +207,7 @@ ${offerDuo('od-h')}`;
 // the options page for the rooms section: unlinked, noindex like every page of the preview
 export function roomsOptionsPage() {
   const D = roomData();
-  const label = (n, name, note) => `<div class="opt"><div class="wrap"><p class="opt__n">Option ${n}</p><h2 class="opt__name">${name}</h2><p class="opt__note">${note}</p></div></div>`;
+  const label = (n, name, note) => `<div class="optsec"><div class="wrap"><p class="opt__n">Option ${n}</p><h2 class="opt__name">${name}</h2><p class="opt__note">${note}</p></div></div>`;
   const body = `
 <section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">The two rooms, <span class="it">three ways.</span></h1><p class="lede">Each one is live: hover the rows, use the keyboard, or open this page on a phone. Option 2 is on the home page.</p></div></section>
 ${label(1, 'Follow card', 'Both rooms side by side. The room under the pointer opens a little wider and a soft light follows the pointer; a card above the pointer previews a product from the row.')}
@@ -211,7 +236,7 @@ export function homePage() {
   <div class="cine__stage">
     ${img('hero-store', 'The Icon Golf & Sports storefront at golden hour, trees on either side', { sizes: '100vw', eager: true })}
     <canvas aria-hidden="true"></canvas>
-    <div class="birds" aria-hidden="true">${BIRDS.map((b) => `<span class="bird" style="--y:${b.y};--d:${b.d};--delay:${b.delay};--s:${b.s};--f:${b.f};--b:${b.b};--dy:${b.dy}"><i>${BIRD}</i></span>`).join('')}</div>
+    <div class="birds" aria-hidden="true">${BIRDS.map((b) => `<span class="bird bird--${b.m}" style="--y:${b.y};--d:${b.d};--delay:${b.delay};--s:${b.s};--f:${b.f};--p:${b.p};--b:${b.b};--dy:${b.dy}"><i><b></b></i></span>`).join('')}</div>
   </div>
   <div class="cine__copy"><div class="cine__in">
     ${kicker('Icon Golf &amp; Sports')}
@@ -250,7 +275,7 @@ ${offerCurrent()}
 
 <section class="band" aria-labelledby="brands-h" style="padding-top:clamp(28px,3vw,48px)"><div class="wrap">
   <div class="head head--split"><div>${kicker('Shop by brand')}<h2 class="h2" id="brands-h" data-words>${brands.length} brands, <span class="it">one shop.</span></h2></div><a class="link" href="${u('/brands/')}">Brands A to Z ${ico('arrow')}</a></div>
-  <nav class="brandgrid" aria-label="Brands">${brands.map((b) => `<a href="${u(dirOf(b.cat.path))}">${logo(b, 'logo--ink')}<small>${plural(b.items.length, 'product')}</small></a>`).join('')}</nav>
+  ${concave(brands)}
 </div></section>
 
 <section class="band band--grey" aria-labelledby="stores-h"><div class="wrap">

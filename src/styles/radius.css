@@ -1,10 +1,10 @@
 /* ================================================================ corners: every corner on the site is 2pt (the owner's call)
    Loaded last so it settles every earlier radius (pills, cards, panels). Dots and other circles stay round, and bands that
    run to the edge of the screen stay square. Frames that hold a picture clip it to the same corner. */
-:root { --r: 2pt; }
+:root { --r: 4pt; }
 .btn, .chip, .badge, .draft, .skip, .rail-nav button, .tabs [role="tab"], .store__status,
 .rs__tabs, .rs__tabs button, .rr__pick, .card__add, .opt__v span, .ful__opt, .ful select, .lbar select, .opt select, .fopt input,
-.qty, .stick, .stick__ic, .drawer__search, .search__box, .lb button, .gal__thumbs button, .handoff__card, .rm__float { border-radius: var(--r); }
+.qty, .stick, .stick__ic, .cc__nav, .drawer__search, .search__box, .lb button, .gal__thumbs button, .handoff__card, .rm__float { border-radius: var(--r); }
 .sport__pic, .fore__pic, .store__pic, .post__pic, .card__media, .gal__main, .brandcard__thumbs, .phero__media, .type img, .chartfig,
-.mega__feat > img, .rs__img, .rs__picks img, .rm__thumb { border-radius: var(--r); overflow: hidden; }
+.mega__feat > img, .rs__img, .rs__picks img, .rm__thumb, .sumcard, .line img, .cc__card { border-radius: var(--r); overflow: hidden; }
 [data-qsheet] .handoff__card img { border-radius: var(--r) !important; }
