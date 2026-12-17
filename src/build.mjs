@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // build.mjs: src -> dist. Node builtins only. Every page lands at <path>/index.html; links are relative.
-//   node src/build.mjs [--base /IconGolfAndSports_redesigned/]   (base is used by 404.html only)
+//   node src/build.mjs [--base /]   (base is used by 404.html only; it defaults to the preview's path on GitHub Pages,
+//   since every other page links relatively and only the 404 page is served at any depth)
 import fs from 'node:fs';
 import path from 'node:path';
 import { setPage, dirOf, esc, pimg, hasImg2 } from './lib.mjs';
@@ -13,7 +14,7 @@ import { GUIDES } from './pages/journal-data.mjs';
 const SRC = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.resolve(SRC, '..');
 const DIST = path.join(ROOT, 'dist');
-const BASE = (process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : '/').replace(/\/?$/, '/');
+const BASE = (process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : '/IconGolfAndSports_redesigned/').replace(/\/?$/, '/');
 const t0 = Date.now();
 let pages = 0, forwards = 0;
 
