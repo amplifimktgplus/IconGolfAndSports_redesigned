@@ -24,7 +24,7 @@ const render = (p, fn) => { setPage(p); write(p, fn()); };
 const copyDir = (a, b) => { if (!fs.existsSync(a)) return 0; fs.mkdirSync(b, { recursive: true }); let n = 0; for (const f of fs.readdirSync(a)) { const s = path.join(a, f), d = path.join(b, f); if (fs.statSync(s).isDirectory()) n += copyDir(s, d); else { fs.copyFileSync(s, d); n++; } } return n; };
 
 // ---------------------------------------------------------------- assets
-const css = ['base', 'chrome', 'home', 'shop', 'info', 'fix'].map((n) => path.join(SRC, 'styles', n + '.css')).filter(fs.existsSync).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+const css = ['base', 'chrome', 'home', 'shop', 'info', 'v3', 'fix'].map((n) => path.join(SRC, 'styles', n + '.css')).filter(fs.existsSync).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
 const min = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}');
 fs.mkdirSync(path.join(DIST, 'assets/css'), { recursive: true });
 fs.writeFileSync(path.join(DIST, 'assets/css/site.css'), min);

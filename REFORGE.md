@@ -7,7 +7,8 @@
 - The site's own photography: brand campaign images cropped clear of their baked-in banner text, the storefront and in-store photos, the logo.
 
 ## Changed
-- A total redesign: the Court & Course concept, new type (Big Shoulders Display, Instrument Serif, Inter Tight, self-hosted), a fairway-green and optic-yellow palette, court-line art, depth and motion.
+- A total redesign (v3, see docs/DESIGN.md): a clean clubhouse layout with condensed athletic headlines, fairway green-black bands and optic yellow accents, new type (Big Shoulders Display, Instrument Serif, Inter Tight, self-hosted), depth and restrained motion.
+- The home page opens on the storefront photograph Icon supplied, full bleed at its own distance view, with swaying trees, moving leaf shadows and birds in the sky; the storefront itself never moves.
 - Categories never open on a wall of sub-category tiles: every category, brand, sport and type page shows its products with prices and an add button straight away. A category with nothing under it forwards to the nearest one that has products.
 - New ways in: shop by sport and type, shop by brand A to Z, him / her, new arrivals, search with instant results, filters and sort.
 - Store hours are written with "to" instead of a dash; the phone links dial each number separately (the live links joined two numbers into one).

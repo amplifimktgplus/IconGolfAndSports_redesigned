@@ -326,14 +326,7 @@
     show(0); setPaused(paused);
   }
 
-  // ---------------------------------------------------------------- hero: two worlds, the ball changes skin with the side you lean to
-  const hero = $('[data-hero]');
-  if (hero) {
-    const setSide = (s) => { hero.dataset.side = s || ''; const c = $('canvas[data-ball]', hero); const b = c && W.TBall && W.TBall.all.get(c); if (b) b.skin(s === 'racket' ? 'tennis' : 'golf'); };
-    $$('[data-world]', hero).forEach((w) => { on(w, 'pointerenter', () => FINE && setSide(w.dataset.world)); on(w, 'focus', () => setSide(w.dataset.world)); });
-    on($('[data-worlds]', hero), 'pointerleave', () => setSide(''));
-    if (!FINE && !RM) { let s = 0; setInterval(() => { if (d.hidden) return; s = 1 - s; const c = $('canvas[data-ball]', hero); const b = c && W.TBall && W.TBall.all.get(c); if (b) b.skin(s ? 'tennis' : 'golf'); }, 4200); }
-  }
+
 
   // ---------------------------------------------------------------- splash: once per session, any input skips it
   const sp = $('[data-splash]');

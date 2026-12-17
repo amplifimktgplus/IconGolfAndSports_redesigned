@@ -177,6 +177,7 @@ function footer() {
     ${col('Icon', [['About us', '/about/'], ['Stores', '/icon-branches/'], ['Careers', '/careers/'], ['Corporate &amp; team orders', '/corporate-orders/'], ['The Clubhouse journal', '/journal/']])}
   </div>
   <div class="ftr__also"><span><b>Facebook:</b> ${esc(CONTACT.facebook)}</span>${MARKETS.map((m) => `<span><b>${m.where}:</b> ${m.names.map(esc).join(', ')}</span>`).join('')}</div>
+  <p class="ftr__word" aria-hidden="true">Game<i></i>n</p>
   <div class="ftr__legal"><span>${esc(SITE.copyright)}</span><span class="ftr__pill">Design concept preview, not the official Icon Golf &amp; Sports website. Prices as captured on ${CAPTURED_HUMAN()}.</span></div>
 </div></footer>`;
 }
@@ -188,7 +189,7 @@ export function page(o) {
   const desc = (o.desc || SITE.oneStop).replace(/\s+/g, ' ').slice(0, 300);
   const canonical = live(o.canonical ?? (CUR === '/' ? '/' : CUR.replace(/\/$/, '')));
   const ld = o.ld ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [].concat(o.ld) }).replace(/</g, '\\u003c')}</script>` : '';
-  const scripts = ['site.js'].concat(o.shop ? ['shop.js'] : []);
+  const scripts = ['site.js'].concat(o.shop ? ['shop.js'] : [], o.ball ? ['ball.js'] : [], o.cine ? ['hero.js'] : []);
   return `<!doctype html>
 <html lang="en" data-root="${rootRel()}" data-free="${SITE.freeAt}">
 <head>
@@ -203,11 +204,12 @@ export function page(o) {
 <link rel="icon" href="${u('/assets/img/favicon.png')}" type="image/png">
 <link rel="preload" href="${u('/assets/fonts/inter-tight.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${u('/assets/css/site.css')}">
-<script>document.documentElement.classList.add('js')</script>
+<script>(function(d){var h=d.documentElement;h.classList.add('js');try{if(${o.splash ? 'true' : 'false'}&&!sessionStorage.getItem('icon.splash')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('splash-on')}catch(e){}})(document)</script>
 ${ld}
 </head>
 <body class="${o.bodyClass || ''}">
 <a class="skip" href="#main">Skip to content</a>
+${o.splash ? `<div class="splash" data-splash hidden aria-hidden="true"><div class="splash__stage"><span class="splash__ball"></span><span class="splash__shadow"></span><span class="splash__word">${[...'GAME'].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}<span style="--i:5" class="acc">ON</span></span></div></div>` : ''}
 <div class="promo" data-promo><div class="promo__track">
   <p class="promo__msg is-on">${esc(SITE.freeShip)}</p>
   <p class="promo__msg">Buy 1 tennis racket, get 1 free item. Valid until December 31, 2026. <a href="${u('/sports/tennis/rackets/')}">Shop rackets</a></p>

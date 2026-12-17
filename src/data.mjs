@@ -124,4 +124,4 @@ export const forGender = (g) => featured(PRODUCTS.filter((p) => p.gender === g))
 export const typesIn = (sport) => TYPES[sport].map((t) => ({ ...t, items: byType(sport, t.key) })).filter((t) => t.items.length);
 export const SPORT_LIST = SPORTS.map((s) => ({ ...s, items: bySport(s.key) })).filter((s) => s.items.length);
 export const BRANDS = BRAND_CATS.map((c) => ({ key: up(c.name), name: BRAND_NAMES[up(c.name)] || c.name, cat: c, items: byBrand(up(c.name)) }));
-export const STATS = { products: PRODUCTS.length, categories: C.size, brands: BRANDS.length };
+export const STATS = { products: PRODUCTS.length, categories: C.size, brands: BRANDS.filter((b) => b.items.length).length };

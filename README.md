@@ -21,9 +21,9 @@ This is a presentation build. Every page is marked `noindex`. Products, prices, 
 
 The bag, quick add, search, filters, sort and store status all work in the browser.
 
-## Concept: Court & Course
+## Concept: Clubhouse, with game
 
-Two worlds on one site: the golf world (deep fairway green, bone) and the racket world (bone, optic yellow, clay). Court lines, baselines and fairway curves are the layout guides and the section dividers. The ball from the ICON logo is the brand device: the 3D ball in the hero, the loader, the cursor and the badge on the sticky bar. See [docs/DESIGN.md](docs/DESIGN.md).
+A calm, premium clubhouse layout carrying Icon's own energy: condensed athletic headlines, fairway green-black bands and optic yellow accents, with "Game On" as the voice. The home page opens on an Icon storefront at golden hour, alive: trees sway, leaf shadows move across the facade and pavement, birds cross the sky, and the storefront itself never moves. The golf ball from the ICON logo is the brand device: the splash, the O of the footer wordmark, and one 3D golf ball at the close. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Build
 
