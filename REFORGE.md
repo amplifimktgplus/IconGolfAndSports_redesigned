@@ -2,6 +2,7 @@
 
 ## Kept
 - Every product, price, sale price and badge ("NEW", "On Sale", "with Freebies") as captured on 17 December 2026, at the same addresses (`/products/<name>-p<id>`).
+- The full catalogue from a paced harvest (1,498 pages; one request every 5 seconds): 1,265 products with their descriptions, options and stock. 1,242 are listed; 23 are sold out and in no category on the live store, so, as there, they stay out of listings and search but keep their pages. One category page (Iron Covers) timed out twice; its products are reached through their other categories.
 - Every category at its address (`/products/<name>-c<id>`), the brand roster, the Sale section, Fore Him and Fore Her (golf shoes and polos), Golf Bags, Stand Bags, Shoes and SX Series.
 - The five branches with their addresses, hours and phone numbers; the Careers page and its apply address; the four size charts; the "Game On" tagline; the About Us text; the three customer reviews; the online orders contact details; the official Lazada, Shopee and Zalora store names; the free NCR shipping promo; the racket "Buy 1, get 1 free item" offer read from the live banner.
 - The site's own photography: brand campaign images cropped clear of their baked-in banner text, the storefront and in-store photos, the logo.

@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { setPage, dirOf, esc, pimg, hasImg2 } from './lib.mjs';
-import { C, PRODUCTS, SPORT_LIST, typesIn, NEW, SALE, GIFT, forGender, under, forwardOf, SALE_ID, featured, IMAGES } from './data.mjs';
+import { C, PRODUCTS, ALL_PRODUCTS, SPORT_LIST, typesIn, NEW, SALE, GIFT, forGender, under, forwardOf, SALE_ID, featured, IMAGES } from './data.mjs';
 import { homePage, roomsOptionsPage } from './pages/home.mjs';
 import { categoryPage, sportPage, typePage, flatPage, productPage, cartPage, searchPage, storeHub, brandsPage, sportsIndex } from './pages/shop.mjs';
 import { storesPage, sizeGuidePage, careersPage, returnsPage, deliveryPage, contactPage, aboutPage, faqPage, corporatePage, journalIndex, articlePage, notFound, forwardPage } from './pages/info.mjs';
@@ -59,7 +59,7 @@ for (const c of C.values()) {
 const sale = C.get(SALE_ID);
 if (sale) { for (const alias of ['/products/SALE-c162306501/', '/products/Shop-All-Sale-c162306501/']) if (dirOf(sale.path) !== alias) { setPage(alias); write(alias, forwardPage(dirOf(sale.path), 'Sale')); forwards++; } setPage('/shop/sale/'); write('/shop/sale/', forwardPage(dirOf(sale.path), 'Sale')); forwards++; }
 else render('/shop/sale/', () => flatPage('/shop/sale/', 'Sale', 'Store', SALE, ''));
-for (const p of PRODUCTS) render(dirOf(p.path), () => productPage(p));
+for (const p of ALL_PRODUCTS) render(dirOf(p.path), () => productPage(p));
 render('/products/cart/', cartPage);
 render('/products/search/', searchPage);
 render('/products/pages/returns/', returnsPage);

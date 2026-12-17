@@ -76,7 +76,7 @@ const genderOf = (t) => (/\bWOMEN'?S?\b|\bWMNS\b|\bLADIES\b|\bLADY\b|\bGIRLS?\b|
 const up = (s) => String(s || '').toUpperCase().replace(/[\u2019']/g, "'");
 const brandGuess = (name) => { const N = up(name); return Object.keys(BRAND_NAMES).sort((a, b) => b.length - a.length).find((b) => N.startsWith(b) || N.startsWith(b.replace(/[^A-Z]/g, '')) || N.startsWith(b.split(' ')[0] + ' ')) || null; };
 const nodash = (t) => String(t || '').replace(/\s*\u2014\s*/g, ' - ');
-export const PRODUCTS = RAW.products.map((p0, i) => {
+export const ALL_PRODUCTS = RAW.products.map((p0, i) => {
   const p = { ...p0, name: nodash(p0.name), desc: nodash(p0.desc), labels: (p0.labels || []).map(nodash) };
   const cats = (p.cats || []).map((id) => C.get(id)).filter(Boolean);
   const nonSale = cats.filter((c) => !chainNames(c).some((n) => /SALE/.test(up(n))));
@@ -98,7 +98,10 @@ export const PRODUCTS = RAW.products.map((p0, i) => {
     local1: fs.existsSync(new URL(`./assets/p/${p.id}.webp`, import.meta.url)), local2: fs.existsSync(new URL(`./assets/p/${p.id}-2.webp`, import.meta.url)),
   };
 });
-export const P = new Map(PRODUCTS.map((p) => [p.id, p]));
+// the live store hides sold-out products from its category lists; a product that no list carries and that is sold out
+// stays out of listings, counts and search here too (its page is still built, at its live address)
+export const PRODUCTS = ALL_PRODUCTS.filter((p) => p.cats.length || p.inStock);
+export const P = new Map(ALL_PRODUCTS.map((p) => [p.id, p]));
 // featured order: new first, then sale, then in stock, then newest listing id
 export const featured = (list) => [...list].sort((a, b) => (b.isNew - a.isNew) || (b.gift - a.gift) || (b.inStock - a.inStock) || (b.sale - a.sale) || (b.id - a.id));
 
