@@ -190,7 +190,8 @@ XMP_AI = ('<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x=
 
 
 def generated():
-    """ChatGPT mood stills (no people, no text, no logos): resized, labelled as AI media in XMP, listed in images.json."""
+    """ChatGPT stills: resized, labelled as AI media in XMP, listed in images.json. The first set has no people; the
+    gen-act-* set (sport tiles) shows a sharp ball over a blurred, faceless player. Prompts: assets/generated/prompts.json."""
     gdir = os.path.join(PROJ, 'assets', 'generated')
     mf = os.path.join(PROJ, 'src', 'data', 'images.json')
     rep = json.load(open(mf)) if os.path.exists(mf) else {}
@@ -206,18 +207,21 @@ def generated():
             path = os.path.join(OUT, key + '.webp')
             out.save(path, 'WEBP', quality=80, method=6, xmp=XMP_AI.encode())
             rep[key] = {'file': key + '.webp', 'w': out.width, 'h': out.height, 'bytes': os.path.getsize(path), 'ai': True}
-    # og card and favicon
-    og = Image.open(os.path.join(gdir, 'gen-tennis-ball.png')).convert('RGB') if os.path.exists(os.path.join(gdir, 'gen-tennis-ball.png')) else None
-    if og:
-        w, h = og.size
-        og = og.crop((0, int(h * 0.42), w, int(h * 0.42) + int(w * 630 / 1200))).resize((1200, 630), Image.LANCZOS)
-        og.save(os.path.join(OUT, 'og.jpg'), 'JPEG', quality=84)
-    ball = Image.open(os.path.join(OUT, 'ball-mark.webp')).convert('RGBA').resize((56, 56), Image.LANCZOS)
-    fav = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    # og card from the storefront photo Icon supplied; favicon = the ICON ball on an Icon-navy rounded square
+    store = os.path.join(PROJ, 'assets', 'source', 'supplied', 'hero-store.png')
+    if os.path.exists(store):
+        im = Image.open(store).convert('RGB')
+        k = 1200 / im.width
+        r = im.resize((1200, round(im.height * k)), Image.LANCZOS)
+        top = (r.height - 630) // 2
+        r.crop((0, top, 1200, top + 630)).save(os.path.join(OUT, 'og.jpg'), quality=86, optimize=True)
     from PIL import ImageDraw
-    ImageDraw.Draw(fav).ellipse((0, 0, 63, 63), fill=(14, 26, 20, 255))
-    fav.alpha_composite(ball, (4, 4))
-    fav.save(os.path.join(OUT, 'favicon.png'))
+    fav = Image.new('RGBA', (192, 192), (0, 0, 0, 0))
+    m = Image.new('L', (192, 192), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, 191, 191), 40, fill=255)
+    fav.paste(Image.new('RGBA', (192, 192), (21, 33, 48, 255)), (0, 0), m)
+    fav.alpha_composite(Image.open(os.path.join(OUT, 'ball-mark.webp')).convert('RGBA').resize((136, 136), Image.LANCZOS), (28, 28))
+    fav.save(os.path.join(OUT, 'favicon.png'), optimize=True)
     json.dump(rep, open(mf, 'w'), indent=1)
     print('generated set:', sorted(k for k in rep if k.startswith('gen-')))
 

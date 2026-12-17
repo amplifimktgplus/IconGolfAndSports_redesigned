@@ -79,7 +79,17 @@
 .close3__h { font-weight: 800; font-size: clamp(2.6rem, 5vw, 4.6rem); line-height: .92; letter-spacing: -.02em; }
 .close3__h i { color: var(--blue); }
 .ftr__word { font-weight: 800; font-size: clamp(3rem, 15vw, 15rem); line-height: .8; letter-spacing: -.03em; background-image: linear-gradient(100deg, #23364D 0 40%, var(--blue) 50%, #23364D 60% 100%); }
-.splash__word { font-weight: 800; font-size: clamp(2.4rem, 7vw, 5rem); line-height: .9; letter-spacing: -.02em; }
+/* splash: the ICON logo assembles itself. The ball drops into the O and bounces, I, C and N rise in, GOLF & SPORTS
+   settles under them; then the curtain opens. Once per session, any input skips it */
+.splash__logo { position: relative; width: min(66vw, 400px); aspect-ratio: 800 / 397; }
+.splash__logo .sl { position: absolute; display: block; max-width: none; }
+.sl--i, .sl--c, .sl--n { opacity: 0; animation: sl-rise .7s var(--ease) forwards; }
+.sl--i { animation-delay: .52s; } .sl--c { animation-delay: .6s; } .sl--n { animation-delay: .68s; }
+.sl--o { animation: sl-drop 1.05s var(--ease-io) both .05s; }
+.sl--sub { opacity: 0; animation: sl-sub .7s var(--ease) forwards .98s; }
+@keyframes sl-rise { from { opacity: 0; transform: translateY(22%); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes sl-drop { 0% { transform: translateY(-190%) rotate(-240deg); } 50% { transform: translateY(0) rotate(0deg) scale(1.07, .91); } 64% { transform: translateY(-15%) scale(.98, 1.03); } 78% { transform: translateY(0) scale(1.03, .97); } 89% { transform: translateY(-3%); } 100% { transform: none; } }
+@keyframes sl-sub { from { opacity: 0; transform: translateY(30%); } to { opacity: 1; transform: none; } }
 
 /* brand logos */
 .logo { display: block; width: auto; height: auto; max-width: 100%; }
@@ -87,7 +97,7 @@
 .logo--white { filter: brightness(0) invert(1); }
 .logo-text { font: 700 13px/1.2 var(--f-sans); letter-spacing: .1em; text-transform: uppercase; }
 
-/* the brand band under the hero: golf and racket rows moving in opposite directions, with product counts */
+/* the brand band under the hero: golf and racket rows of logos moving in opposite directions */
 .lband { position: relative; display: grid; gap: 14px; padding: 22px 0; background: var(--night); color: var(--on-night); overflow: hidden; }
 .lband::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; z-index: 1; width: 7%; background: linear-gradient(270deg, var(--night), rgba(21, 33, 48, 0)); pointer-events: none; }
 .lband__row { position: relative; display: flex; align-items: center; min-height: 44px; }
@@ -96,10 +106,9 @@
 .lband__run { display: flex; align-items: center; width: max-content; animation: lband 90s linear infinite; }
 .lband__row--rev .lband__run { animation-name: lband-rev; animation-duration: 80s; }
 .lband:hover .lband__run, .lband:focus-within .lband__run { animation-play-state: paused; }
-.lband__item { display: inline-flex; align-items: flex-start; gap: 5px; padding-right: clamp(36px, 4vw, 60px); color: inherit; text-decoration: none; }
+.lband__item { display: inline-flex; align-items: center; padding-right: clamp(44px, 4.6vw, 72px); color: inherit; text-decoration: none; }
 .lband__item .logo { height: calc(40px * var(--s, 1)); max-width: none; opacity: .9; transition: opacity .3s; }
 .lband__item:hover .logo, .lband__item:focus-visible .logo { opacity: 1; }
-.lband__item small { font: 600 11px/1 var(--f-sans); letter-spacing: .04em; color: var(--sky); }
 @keyframes lband { to { transform: translateX(-50%); } }
 @keyframes lband-rev { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .lband__run { animation: none; } .lband__track { overflow-x: auto; } }

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { BRAND_NAMES } from './content.mjs';
 
 const RAW = JSON.parse(fs.readFileSync(new URL('./data/catalog.json', import.meta.url), 'utf8'));
+export const SPLASH = fs.existsSync(new URL('./data/splash.json', import.meta.url)) ? JSON.parse(fs.readFileSync(new URL('./data/splash.json', import.meta.url), 'utf8')) : null;
 export const LOGOS = fs.existsSync(new URL('./data/brand-logos.json', import.meta.url)) ? JSON.parse(fs.readFileSync(new URL('./data/brand-logos.json', import.meta.url), 'utf8')) : {};
 const IMGS = fs.existsSync(new URL('./data/images.json', import.meta.url)) ? JSON.parse(fs.readFileSync(new URL('./data/images.json', import.meta.url), 'utf8')) : {};
 export const CAPTURED = RAW.capturedAt;

@@ -2,7 +2,7 @@
 // bar, footer, splash, cursor), shared components (buttons, cards, crumbs, court art) and URL handling.
 // Every link is written relative to the page that carries it, so the build serves from any sub-path.
 import { SITE, CONTACT, MARKETS, STORES } from './content.mjs';
-import { IMAGES, SPORT_LIST, typesIn, BRANDS, SALE_ID, C, CAPTURED, LOGOS } from './data.mjs';
+import { IMAGES, SPORT_LIST, typesIn, BRANDS, SALE_ID, C, CAPTURED, LOGOS, SPLASH } from './data.mjs';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const peso = (n) => '\u20B1' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -48,6 +48,9 @@ export const hasImg2 = (p) => p.local2 || (p.images || []).length + (p.gallery |
 export const btn = (label, href, cls = '', icon = 'arrow') => `<a class="btn ${cls}" href="${u(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}><span>${label}</span>${icon ? ico(/^https?:/.test(href) ? 'ext' : icon, 'ico--' + (/^https?:/.test(href) ? 'ext' : icon)) : ''}</a>`;
 // brand logos: Icon's own store images, cut from their backgrounds (tools/brand_logos.py). One file per brand; CSS
 // makes it white (logo--white) or ink (logo--ink). --s evens out wide and tall marks so they read at the same weight.
+// the splash: Icon's own logo in five pieces (tools/splash_logo.py), each placed at its share of the logo box; the
+// ball comes last so it lands on top
+const splashLogo = () => (SPLASH ? ['i', 'c', 'n', 'sub', 'o'].map((n) => { const p = SPLASH.pieces[n]; return `<img class="sl sl--${n}" src="${u('/assets/img/splash-' + n + '.webp')}" alt="" width="${p.pw}" height="${p.ph}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%">`; }).join('') : '');
 export const brandSlug = (name) => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export function logo(b, cls = '', named = true) {
   const name = b && b.name ? b.name : String(b), L = LOGOS[brandSlug(name)];
@@ -218,7 +221,7 @@ ${ld}
 </head>
 <body class="${o.bodyClass || ''}">
 <a class="skip" href="#main">Skip to content</a>
-${o.splash ? `<div class="splash" data-splash hidden aria-hidden="true"><div class="splash__stage"><span class="splash__ball"></span><span class="splash__shadow"></span><span class="splash__word">${[...'GAME'].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}<span style="--i:5" class="acc">ON</span></span></div></div>` : ''}
+${o.splash ? `<div class="splash" data-splash hidden aria-hidden="true"><div class="splash__logo">${splashLogo()}</div></div>` : ''}
 <div class="promo" data-promo><div class="promo__track">
   <p class="promo__msg is-on">${esc(SITE.freeShip)}</p>
   <p class="promo__msg">Buy 1 tennis racket, get 1 free item. Valid until December 31, 2026. <a href="${u('/sports/tennis/rackets/')}">Shop rackets</a></p>

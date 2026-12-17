@@ -333,6 +333,6 @@
   if (sp && root.classList.contains('splash-on')) {
     sp.hidden = false; ss.set('icon.splash', '1');
     let gone = false; const end = () => { if (gone) return; gone = true; sp.classList.add('is-out'); setTimeout(() => { sp.hidden = true; root.classList.remove('splash-on'); }, 760); };
-    setTimeout(end, 1500); ['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach((ev) => on(W, ev, end, { once: true, passive: true }));
+    setTimeout(end, 2000); ['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach((ev) => on(W, ev, end, { once: true, passive: true }));
   }
 })(window, document);

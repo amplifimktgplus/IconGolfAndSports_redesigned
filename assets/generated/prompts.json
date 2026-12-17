@@ -1,21 +1,34 @@
 {
-  "tool": "ChatGPT image generation, in the operator's own ChatGPT account (operator approved, 17 December 2026)",
-  "style_suffix": "premium editorial sports campaign photograph, not stock photography; crisp sun-drenched late-afternoon light; deep (fairway) greens; warm golden highlights; slightly lifted matte blacks; fine film grain; shallow depth of field. Strictly no people, no hands, no arms and no body parts anywhere in the frame. No text, letters, numbers, logos or brand marks on any object or surface.",
-  "images": {
-    "gen-golf-ball": "Tall 2:3. A single pristine white golf ball on a mown fairway at golden hour, extreme low close-up, dew, long soft shadow, mowing stripes, calm upper 45% for a headline.",
-    "gen-tennis-ball": "Tall 2:3. An optic yellow tennis ball on the white baseline of a green hard court at golden hour, court-level camera, the shadow of a racket's string grid beside it.",
-    "gen-strings": "3:2. Extreme macro of a tennis racket string bed, diagonal grid, backlit gold, deep green blur behind.",
-    "gen-pickleball": "3:2. A perforated optic yellow pickleball and a blank matte black paddle beside the kitchen line of a teal-green court, golden-hour shadows.",
-    "gen-padel": "3:2. An empty outdoor padel court at golden hour through its glass back wall, one yellow ball near the glass.",
-    "gen-swim": "3:2. Looking down into a sunlit pool, golden caustics, two lane lines on a diagonal, plain clear goggles on the edge tile.",
-    "gen-tabletennis": "3:2. Low close-up across the corner of a deep green table tennis table, a white ball and a plain red-rubber bat, warm raking window light.",
-    "gen-golf-course": "3:2. A flagstick on an immaculate putting green at golden hour, long shadows, trees softly blurred behind, calm left half for a headline. No people, no text or logos, plain flag.",
-    "gen-golf-tee": "3:2. A white golf ball on a plain wooden tee in a mown tee box at sunrise, fairway out of focus behind, calm left half for a headline. No people, no text or logos."
-  },
-  "rejected": {
-    "gen-spikes": "Golf shoe sole on a dewy fairway. Rejected at review: the spike layout does not read as a real golf outsole."
-  },
-  "not_downloaded": {
-    "badminton shuttlecock": "Generated but the download did not complete; the badminton tile uses court lines and product photos instead."
-  }
+ "tool": "ChatGPT image generation, in the operator's own ChatGPT account (operator approved, 17 December 2026)",
+ "style_suffix": "premium editorial sports campaign photograph, not stock photography; crisp sun-drenched late-afternoon light; deep (fairway) greens; warm golden highlights; slightly lifted matte blacks; fine film grain; shallow depth of field. Strictly no people, no hands, no arms and no body parts anywhere in the frame. No text, letters, numbers, logos or brand marks on any object or surface.",
+ "images": {
+  "gen-golf-ball": "Tall 2:3. A single pristine white golf ball on a mown fairway at golden hour, extreme low close-up, dew, long soft shadow, mowing stripes, calm upper 45% for a headline.",
+  "gen-tennis-ball": "Tall 2:3. An optic yellow tennis ball on the white baseline of a green hard court at golden hour, court-level camera, the shadow of a racket's string grid beside it.",
+  "gen-strings": "3:2. Extreme macro of a tennis racket string bed, diagonal grid, backlit gold, deep green blur behind.",
+  "gen-pickleball": "3:2. A perforated optic yellow pickleball and a blank matte black paddle beside the kitchen line of a teal-green court, golden-hour shadows.",
+  "gen-padel": "3:2. An empty outdoor padel court at golden hour through its glass back wall, one yellow ball near the glass.",
+  "gen-swim": "3:2. Looking down into a sunlit pool, golden caustics, two lane lines on a diagonal, plain clear goggles on the edge tile.",
+  "gen-tabletennis": "3:2. Low close-up across the corner of a deep green table tennis table, a white ball and a plain red-rubber bat, warm raking window light.",
+  "gen-golf-course": "3:2. A flagstick on an immaculate putting green at golden hour, long shadows, trees softly blurred behind, calm left half for a headline. No people, no text or logos, plain flag.",
+  "gen-golf-tee": "3:2. A white golf ball on a plain wooden tee in a mown tee box at sunrise, fairway out of focus behind, calm left half for a headline. No people, no text or logos.",
+  "gen-act-golf": "Photorealistic vertical sports photograph, 2:3 portrait; high-angle shot from just above the action, fast shutter, very shallow depth of field; the ball tack-sharp and closest to the camera in the upper left third; below it the player heavily out of focus in a light blue shirt and navy shorts, face turned down and lost in the blur; natural late-afternoon sunlight, crisp true colours, warm highlights, soft shadows, slightly lifted blacks; no text, no logos, no brand marks, no watermark. Scene: a plain white golf ball flying up out of a sand bunker; the golfer below finishing a bunker shot, wedge swinging up, sand spraying; a strip of fairway grass along the top edge.",
+  "gen-act-tennis": "Photorealistic vertical sports photograph, 2:3 portrait; high-angle shot from just above the action, fast shutter, very shallow depth of field; the ball tack-sharp and closest to the camera in the upper left third; below it the player heavily out of focus in a light blue shirt and navy shorts, face turned down and lost in the blur; natural late-afternoon sunlight, crisp true colours, warm highlights, soft shadows, slightly lifted blacks; no text, no logos, no brand marks, no watermark. Scene: a bright optic-yellow tennis ball; the player below on a blue hard court with white lines, racket in the follow-through.",
+  "gen-act-pickleball": "Photorealistic vertical sports photograph, 2:3 portrait; high-angle shot from just above the action, fast shutter, very shallow depth of field; the ball tack-sharp and closest to the camera in the upper left third; below it the player heavily out of focus in a light blue shirt and navy shorts, face turned down and lost in the blur; natural late-afternoon sunlight, crisp true colours, warm highlights, soft shadows, slightly lifted blacks; no text, no logos, no brand marks, no watermark. Scene: a yellow perforated pickleball with round holes; the player below on an outdoor blue and green court, a plain solid paddle in the follow-through.",
+  "gen-act-padel": "Photorealistic vertical sports photograph, 2:3 portrait; high-angle shot from just above the action, fast shutter, very shallow depth of field; the ball tack-sharp and closest to the camera in the upper left third; below it the player heavily out of focus in a light blue shirt and navy shorts, face turned down and lost in the blur; natural late-afternoon sunlight, crisp true colours, warm highlights, soft shadows, slightly lifted blacks; no text, no logos, no brand marks, no watermark. Scene: a yellow padel ball; the player below on a blue padel court enclosed by glass walls, a plain perforated padel racket in the follow-through.",
+  "gen-act-badminton": "Photorealistic vertical sports photograph, 2:3 portrait; high-angle shot from just above the action, fast shutter, very shallow depth of field; the ball tack-sharp and closest to the camera in the upper left third; below it the player heavily out of focus in a light blue shirt and navy shorts, face turned down and lost in the blur; natural late-afternoon sunlight, crisp true colours, warm highlights, soft shadows, slightly lifted blacks; no text, no logos, no brand marks, no watermark. Scene: a white feather shuttlecock with a white cork base; a bare-headed player below on an indoor wooden court with green lines, racket raised after a smash, warm window light.",
+  "gen-act-tabletennis": "Photorealistic vertical sports photograph, 2:3 portrait; high-angle shot from just above the action, fast shutter, very shallow depth of field; the ball tack-sharp and closest to the camera in the upper left third; below it the player heavily out of focus in a light blue shirt and navy shorts, face turned down and lost in the blur; natural late-afternoon sunlight, crisp true colours, warm highlights, soft shadows, slightly lifted blacks; no text, no logos, no brand marks, no watermark. Scene: a plain white table tennis ball; a bare-headed player below leaning over a blue table with white edge lines and a net, a plain red rubber paddle in the follow-through.",
+  "gen-act-swim": "Photorealistic vertical sports photograph, 2:3 portrait; high-angle shot from just above the action, fast shutter, very shallow depth of field; the ball tack-sharp and closest to the camera in the upper left third; below it the player heavily out of focus in a light blue shirt and navy shorts, face turned down and lost in the blur; natural late-afternoon sunlight, crisp true colours, warm highlights, soft shadows, slightly lifted blacks; no text, no logos, no brand marks, no watermark. Scene: a burst of clear water droplets and a small crown of splash; a swimmer below doing freestyle in a bright blue outdoor lane next to a blue and white lane rope, plain navy cap, face down in the water."
+ },
+ "rejected": {
+  "gen-spikes": "Golf shoe sole on a dewy fairway. Rejected at review: the spike layout does not read as a real golf outsole."
+ },
+ "not_downloaded": {
+  "badminton shuttlecock": "Generated but the download did not complete; the badminton tile uses court lines and product photos instead."
+ },
+ "action_set": {
+  "date": "2026-12-17",
+  "for": "home page sport tiles (the owner asked for this vibe from a reference photo: a sharp ball over a blurred player)",
+  "style": "Photorealistic vertical sports photograph, 2:3 portrait; high-angle shot from just above the action, fast shutter, very shallow depth of field; the ball tack-sharp and closest to the camera in the upper left third; below it the player heavily out of focus in a light blue shirt and navy shorts, face turned down and lost in the blur; natural late-afternoon sunlight, crisp true colours, warm highlights, soft shadows, slightly lifted blacks; no text, no logos, no brand marks, no watermark.",
+  "note": "People appear only as blurred, faceless players; reviewed for anatomy, equipment and marks before use."
+ }
 }

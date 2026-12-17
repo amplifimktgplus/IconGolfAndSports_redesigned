@@ -18,7 +18,7 @@
 ## Added (wording to be approved by Icon)
 - Corporate and team orders, the Clubhouse journal (five buying guides), FAQ, Delivery and pick-up, Contact and About pages, all labelled as drafts where the wording is new.
 - Pick-up at a branch, shown as proposed in the bag and on product pages.
-- Seven mood photos generated for this concept (golf ball, tennis ball, racket strings, pickleball, padel, table tennis, swim): no people, no text, no logos, labelled `data-ai="generated"` and in their metadata.
+- AI images, all made with ChatGPT in the operator's account, with no text or logos, labelled `data-ai="generated"` on the page and in their metadata (prompts in assets/generated/prompts.json): seven action stills for the sport tiles (the ball sharp, a blurred and faceless player below), and the earlier mood stills used on the journal and elsewhere (no people).
 
 ## Left out
 - Checkout and payment: the bag hands over to the live store, item by item.

@@ -30,15 +30,15 @@ const BIRDS = [
 const BIRD = '<svg viewBox="0 0 24 10" aria-hidden="true" focusable="false"><path d="M1 6.5C4.5 2 8.5 2 12 6.5 15.5 2 19.5 2 23 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // the brand band under the hero: golf on one row, racket and the rest on the other, moving in opposite directions,
-// each logo with its product count. Four copies per row so the loop never shows a gap, even on a very wide screen;
+// logos only. Four copies per row so the loop never shows a gap, even on a very wide screen;
 // only the first copy is announced and focusable
 function logoBand(brands) {
   const main = (b) => { const c = {}; b.items.forEach((p) => { c[p.sport] = (c[p.sport] || 0) + 1; }); return Object.entries(c).sort((x, y) => y[1] - x[1])[0][0]; };
   const most = (x, y) => y.items.length - x.items.length;
   const golf = brands.filter((b) => main(b) === 'golf').sort(most), rest = brands.filter((b) => main(b) !== 'golf').sort(most);
   const item = (b, live) => live
-    ? `<a class="lband__item" href="${u(dirOf(b.cat.path))}">${logo(b, 'logo--white')}<small>${b.items.length}</small></a>`
-    : `<span class="lband__item">${logo(b, 'logo--white', false)}<small>${b.items.length}</small></span>`;
+    ? `<a class="lband__item" href="${u(dirOf(b.cat.path))}">${logo(b, 'logo--white')}</a>`
+    : `<span class="lband__item">${logo(b, 'logo--white', false)}</span>`;
   const run = (list) => `<div class="lband__run">${list.map((b) => item(b, true)).join('')}<span aria-hidden="true" style="display:contents">${[0, 1, 2].map(() => list.map((b) => item(b, false)).join('')).join('')}</span></div>`;
   const row = (label, list, rev) => `<div class="lband__row${rev ? ' lband__row--rev' : ''}"><span class="lband__label">${label}</span><div class="lband__track">${run(list)}</div></div>`;
   return `<section class="lband" aria-label="Brands at Icon">${row('Golf', golf)}${row('Racket &amp; more', rest, true)}</section>`;
@@ -48,7 +48,9 @@ export function homePage() {
   const brands = BRANDS.filter((b) => b.items.length);
   const sports = SPORT_LIST.filter((s) => ['golf', 'tennis', 'pickleball', 'padel', 'badminton', 'table-tennis', 'swim'].includes(s.key));
   const racket = SPORT_LIST.filter((s) => s.world === 'racket');
-  const tileImg = { golf: 'gen-golf-ball', tennis: 'gen-tennis-ball', pickleball: 'gen-pickleball', padel: 'gen-padel', 'table-tennis': 'gen-tabletennis', swim: 'gen-swim' };
+  // sport tiles: action stills (a sharp ball over a blurred player), falling back to the first mood set
+  const tileImg = { golf: pick('gen-act-golf', 'gen-golf-ball'), tennis: pick('gen-act-tennis', 'gen-tennis-ball'), pickleball: pick('gen-act-pickleball', 'gen-pickleball'),
+    padel: pick('gen-act-padel', 'gen-padel'), badminton: pick('gen-act-badminton'), 'table-tennis': pick('gen-act-tabletennis', 'gen-tabletennis'), swim: pick('gen-act-swim', 'gen-swim') };
   const newGolf = NEW.filter((p) => p.sport === 'golf').slice(0, 12), newRacket = NEW.filter((p) => p.sport !== 'golf').slice(0, 12);
   const shoesM = catBySlug(/\/MENS-GOLF-SHOES-c/), shoesW = catBySlug(/WOMENS-GOLF-SHOES-c/), poloM = catBySlug(/\/MENS-POLO-c/), poloW = catBySlug(/WOMENS-POLO-c/);
   const golfTypes = typesIn('golf').sort((a, b) => b.items.length - a.items.length).slice(0, 7);

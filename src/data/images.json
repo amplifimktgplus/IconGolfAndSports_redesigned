@@ -352,5 +352,103 @@
   "w": 1100,
   "h": 619,
   "bytes": 197090
+ },
+ "gen-act-badminton": {
+  "file": "gen-act-badminton.webp",
+  "w": 1024,
+  "h": 1536,
+  "bytes": 40852,
+  "ai": true
+ },
+ "gen-act-badminton-640": {
+  "file": "gen-act-badminton-640.webp",
+  "w": 640,
+  "h": 960,
+  "bytes": 23494,
+  "ai": true
+ },
+ "gen-act-golf": {
+  "file": "gen-act-golf.webp",
+  "w": 1024,
+  "h": 1536,
+  "bytes": 57632,
+  "ai": true
+ },
+ "gen-act-golf-640": {
+  "file": "gen-act-golf-640.webp",
+  "w": 640,
+  "h": 960,
+  "bytes": 32126,
+  "ai": true
+ },
+ "gen-act-padel": {
+  "file": "gen-act-padel.webp",
+  "w": 1024,
+  "h": 1536,
+  "bytes": 49698,
+  "ai": true
+ },
+ "gen-act-padel-640": {
+  "file": "gen-act-padel-640.webp",
+  "w": 640,
+  "h": 960,
+  "bytes": 27814,
+  "ai": true
+ },
+ "gen-act-pickleball": {
+  "file": "gen-act-pickleball.webp",
+  "w": 1024,
+  "h": 1536,
+  "bytes": 37218,
+  "ai": true
+ },
+ "gen-act-pickleball-640": {
+  "file": "gen-act-pickleball-640.webp",
+  "w": 640,
+  "h": 960,
+  "bytes": 21512,
+  "ai": true
+ },
+ "gen-act-swim": {
+  "file": "gen-act-swim.webp",
+  "w": 1024,
+  "h": 1536,
+  "bytes": 83750,
+  "ai": true
+ },
+ "gen-act-swim-640": {
+  "file": "gen-act-swim-640.webp",
+  "w": 640,
+  "h": 960,
+  "bytes": 46926,
+  "ai": true
+ },
+ "gen-act-tabletennis": {
+  "file": "gen-act-tabletennis.webp",
+  "w": 1024,
+  "h": 1536,
+  "bytes": 35560,
+  "ai": true
+ },
+ "gen-act-tabletennis-640": {
+  "file": "gen-act-tabletennis-640.webp",
+  "w": 640,
+  "h": 960,
+  "bytes": 20324,
+  "ai": true
+ },
+ "gen-act-tennis": {
+  "file": "gen-act-tennis.webp",
+  "w": 1024,
+  "h": 1536,
+  "bytes": 34356,
+  "ai": true
+ },
+ "gen-act-tennis-640": {
+  "file": "gen-act-tennis-640.webp",
+  "w": 640,
+  "h": 960,
+  "bytes": 19382,
+  "ai": true
  }
 }
