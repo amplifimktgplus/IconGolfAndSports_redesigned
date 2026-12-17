@@ -1,0 +1,57 @@
+/* fix.css: loaded last. One commented rule per integration fix. */
+
+/* the ball mark is white with open dimples: it sits on dark grounds, never on a bone disc */
+.splash__ball { background: url(../img/ball-mark.webp) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .5)); }
+.stick__ball { background: url(../img/ball-mark.webp) center / 84% no-repeat, radial-gradient(circle at 35% 30%, #24432f, #0e1a14 70%); box-shadow: inset 0 0 0 1px rgba(244, 241, 234, .18); }
+.ftr__word i { background: url(../img/ball-mark.webp) center / contain no-repeat; }
+.store__pic--mark span { background: url(../img/ball-mark.webp) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .5)); animation: turn 40s linear infinite; }
+.hero__ball.no-gl { background: url(../img/ball-mark.webp) center / contain no-repeat; border-radius: 0; }
+@keyframes turn { to { rotate: 360deg; } }
+
+/* sport tiles: a generated photo under the court lines, graded down so the lines and type stay readable */
+.game__court img.game__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.game:hover .game__court img.game__photo { scale: 1.06; transition: scale 1.4s var(--ease); }
+.game::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(14, 26, 20, .25), rgba(14, 26, 20, .82)); pointer-events: none; }
+
+/* the mega panel sits under the header wherever the promo bar has scrolled to */
+:root { --promo-vis: 0px; }
+
+/* links inside product perks and accordions read on bone */
+.pdp__perks a, .acc__body a { color: var(--fairway); font-weight: 600; }
+
+/* quick-add sheet reuses the hand-off card; its options wrap on phones */
+[data-qsheet] .handoff__card h2 { font: 800 22px/1.05 var(--f-display); text-transform: uppercase; }
+
+/* the world tags sit above the photo grade */
+.world__tag, .world__go { z-index: 2; }
+
+/* phones: the hero ball sits on the net between the stacked worlds */
+@media (max-width: 47.5em) { .hero { display: block; } .hero__copy { position: relative; } }
+
+/* the golf tile's photo keeps its ball (low in the frame) in view */
+.game[href$="sports/golf/"] img.game__photo { object-position: 50% 88%; }
+
+/* the offer's 1 + 1 scoreboard sits under its heading with air, not on it */
+.launch__score { margin-top: clamp(18px, 2.4vw, 34px); font-size: clamp(5rem, 11vw, 10rem); }
+.launch .h2 { line-height: .92; }
+
+/* bands breathe a little less: premium, not empty */
+.band { padding-block: clamp(64px, 7.5vw, 120px); }
+
+/* footer contact lines: icon and text on one line */
+.ftr__contact a { display: inline-flex; align-items: center; gap: 10px; min-height: 34px; }
+.ftr__contact .ico { width: 18px; height: 18px; color: var(--optic); }
+
+/* listing heads: the court art stays a whisper behind the title */
+.lhead__art { opacity: .22; -webkit-mask: linear-gradient(90deg, transparent 0%, #000 55%); mask: linear-gradient(90deg, transparent 0%, #000 55%); }
+
+/* hand-off list: the option sits under the name */
+.handoff__card li a { flex-wrap: wrap; align-items: baseline; }
+.handoff__card li a small { order: 3; flex-basis: 100%; font-weight: 500; font-size: 13px; color: var(--ink-text-3); }
+.handoff__card li a span { white-space: nowrap; }
+
+/* phones: the racket world's label moves to its foot, clear of the ball on the net */
+@media (max-width: 47.5em) { .world--racket .world__tag { top: auto; bottom: 50px; } .world--golf .world__go { bottom: 14px; } }
+
+/* the size-chart lightbox keeps the chart's own proportions */
+.lb img { height: auto; }

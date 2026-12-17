@@ -1,0 +1,316 @@
+{
+ "hero-golf": {
+  "file": "hero-golf.webp",
+  "w": 630,
+  "h": 660,
+  "bytes": 63248
+ },
+ "hero-golf-700": {
+  "file": "hero-golf-700.webp",
+  "w": 630,
+  "h": 660,
+  "bytes": 63248
+ },
+ "hero-racket": {
+  "file": "hero-racket.webp",
+  "w": 894,
+  "h": 813,
+  "bytes": 38918
+ },
+ "hero-racket-760": {
+  "file": "hero-racket-760.webp",
+  "w": 760,
+  "h": 691,
+  "bytes": 30840
+ },
+ "launch-spin": {
+  "file": "launch-spin.webp",
+  "w": 670,
+  "h": 500,
+  "bytes": 34560
+ },
+ "golf-bags": {
+  "file": "golf-bags.webp",
+  "w": 1080,
+  "h": 566,
+  "bytes": 116328
+ },
+ "golf-bags-700": {
+  "file": "golf-bags-700.webp",
+  "w": 700,
+  "h": 367,
+  "bytes": 50824
+ },
+ "fore-her": {
+  "file": "fore-her.webp",
+  "w": 832,
+  "h": 800,
+  "bytes": 30448
+ },
+ "fore-her-640": {
+  "file": "fore-her-640.webp",
+  "w": 640,
+  "h": 615,
+  "bytes": 21334
+ },
+ "fore-him": {
+  "file": "fore-him.webp",
+  "w": 784,
+  "h": 800,
+  "bytes": 40694
+ },
+ "fore-him-640": {
+  "file": "fore-him-640.webp",
+  "w": 640,
+  "h": 653,
+  "bytes": 29986
+ },
+ "leather": {
+  "file": "leather.webp",
+  "w": 960,
+  "h": 1000,
+  "bytes": 88338
+ },
+ "leather-600": {
+  "file": "leather-600.webp",
+  "w": 600,
+  "h": 625,
+  "bytes": 39568
+ },
+ "couple-wide": {
+  "file": "couple-wide.webp",
+  "w": 840,
+  "h": 675,
+  "bytes": 81980
+ },
+ "store-sanjuan": {
+  "file": "store-sanjuan.webp",
+  "w": 1000,
+  "h": 1014,
+  "bytes": 86228
+ },
+ "store-sanjuan-640": {
+  "file": "store-sanjuan-640.webp",
+  "w": 640,
+  "h": 649,
+  "bytes": 39052
+ },
+ "store-alabang": {
+  "file": "store-alabang.webp",
+  "w": 1100,
+  "h": 495,
+  "bytes": 80440
+ },
+ "store-alabang-640": {
+  "file": "store-alabang-640.webp",
+  "w": 640,
+  "h": 288,
+  "bytes": 32456
+ },
+ "store-qc": {
+  "file": "store-qc.webp",
+  "w": 1000,
+  "h": 800,
+  "bytes": 76482
+ },
+ "store-qc-640": {
+  "file": "store-qc-640.webp",
+  "w": 640,
+  "h": 512,
+  "bytes": 37518
+ },
+ "store-clark": {
+  "file": "store-clark.webp",
+  "w": 900,
+  "h": 896,
+  "bytes": 141326
+ },
+ "store-clark-640": {
+  "file": "store-clark-640.webp",
+  "w": 640,
+  "h": 637,
+  "bytes": 92916
+ },
+ "store-about": {
+  "file": "store-about.webp",
+  "w": 1000,
+  "h": 1000,
+  "bytes": 99044
+ },
+ "store-about-640": {
+  "file": "store-about-640.webp",
+  "w": 640,
+  "h": 640,
+  "bytes": 44766
+ },
+ "front-sanjuan": {
+  "file": "front-sanjuan.webp",
+  "w": 900,
+  "h": 643,
+  "bytes": 99064
+ },
+ "front-sanjuan-600": {
+  "file": "front-sanjuan-600.webp",
+  "w": 600,
+  "h": 428,
+  "bytes": 54954
+ },
+ "front-alabang": {
+  "file": "front-alabang.webp",
+  "w": 900,
+  "h": 643,
+  "bytes": 57486
+ },
+ "front-alabang-600": {
+  "file": "front-alabang-600.webp",
+  "w": 600,
+  "h": 428,
+  "bytes": 32916
+ },
+ "front-qc": {
+  "file": "front-qc.webp",
+  "w": 900,
+  "h": 643,
+  "bytes": 68368
+ },
+ "front-qc-600": {
+  "file": "front-qc-600.webp",
+  "w": 600,
+  "h": 428,
+  "bytes": 37412
+ },
+ "front-clark": {
+  "file": "front-clark.webp",
+  "w": 900,
+  "h": 643,
+  "bytes": 72342
+ },
+ "front-clark-600": {
+  "file": "front-clark-600.webp",
+  "w": 600,
+  "h": 428,
+  "bytes": 39322
+ },
+ "chart-1": {
+  "file": "chart-1.webp",
+  "w": 1200,
+  "h": 750,
+  "bytes": 49644
+ },
+ "chart-2": {
+  "file": "chart-2.webp",
+  "w": 1200,
+  "h": 750,
+  "bytes": 21356
+ },
+ "chart-3": {
+  "file": "chart-3.webp",
+  "w": 1200,
+  "h": 750,
+  "bytes": 36712
+ },
+ "chart-4": {
+  "file": "chart-4.webp",
+  "w": 1200,
+  "h": 750,
+  "bytes": 28792
+ },
+ "gen-golf-ball": {
+  "file": "gen-golf-ball.webp",
+  "w": 1024,
+  "h": 1536,
+  "bytes": 77812,
+  "ai": true
+ },
+ "gen-golf-ball-640": {
+  "file": "gen-golf-ball-640.webp",
+  "w": 640,
+  "h": 960,
+  "bytes": 40884,
+  "ai": true
+ },
+ "gen-padel": {
+  "file": "gen-padel.webp",
+  "w": 1536,
+  "h": 1024,
+  "bytes": 200712,
+  "ai": true
+ },
+ "gen-padel-900": {
+  "file": "gen-padel-900.webp",
+  "w": 900,
+  "h": 600,
+  "bytes": 90706,
+  "ai": true
+ },
+ "gen-pickleball": {
+  "file": "gen-pickleball.webp",
+  "w": 1536,
+  "h": 1024,
+  "bytes": 231942,
+  "ai": true
+ },
+ "gen-pickleball-900": {
+  "file": "gen-pickleball-900.webp",
+  "w": 900,
+  "h": 600,
+  "bytes": 89880,
+  "ai": true
+ },
+ "gen-strings": {
+  "file": "gen-strings.webp",
+  "w": 1536,
+  "h": 1024,
+  "bytes": 97090,
+  "ai": true
+ },
+ "gen-strings-900": {
+  "file": "gen-strings-900.webp",
+  "w": 900,
+  "h": 600,
+  "bytes": 52390,
+  "ai": true
+ },
+ "gen-swim": {
+  "file": "gen-swim.webp",
+  "w": 1536,
+  "h": 1024,
+  "bytes": 199866,
+  "ai": true
+ },
+ "gen-swim-900": {
+  "file": "gen-swim-900.webp",
+  "w": 900,
+  "h": 600,
+  "bytes": 92156,
+  "ai": true
+ },
+ "gen-tabletennis": {
+  "file": "gen-tabletennis.webp",
+  "w": 1536,
+  "h": 1024,
+  "bytes": 93868,
+  "ai": true
+ },
+ "gen-tabletennis-900": {
+  "file": "gen-tabletennis-900.webp",
+  "w": 900,
+  "h": 600,
+  "bytes": 39278,
+  "ai": true
+ },
+ "gen-tennis-ball": {
+  "file": "gen-tennis-ball.webp",
+  "w": 1024,
+  "h": 1536,
+  "bytes": 70464,
+  "ai": true
+ },
+ "gen-tennis-ball-640": {
+  "file": "gen-tennis-ball-640.webp",
+  "w": 640,
+  "h": 960,
+  "bytes": 33596,
+  "ai": true
+ }
+}

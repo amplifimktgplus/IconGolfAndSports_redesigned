@@ -1,0 +1,27 @@
+# What was kept, changed and added
+
+## Kept
+- Every product, price, sale price and badge ("NEW", "On Sale", "with Freebies") as captured on 17 December 2026, at the same addresses (`/products/<name>-p<id>`).
+- Every category at its address (`/products/<name>-c<id>`), the brand roster, the Sale section, Fore Him and Fore Her (golf shoes and polos), Golf Bags, Stand Bags, Shoes and SX Series.
+- The five branches with their addresses, hours and phone numbers; the Careers page and its apply address; the four size charts; the "Game On" tagline; the About Us text; the three customer reviews; the online orders contact details; the official Lazada, Shopee and Zalora store names; the free NCR shipping promo; the racket "Buy 1, get 1 free item" offer read from the live banner.
+- The site's own photography: brand campaign images cropped clear of their baked-in banner text, the storefront and in-store photos, the logo.
+
+## Changed
+- A total redesign: the Court & Course concept, new type (Big Shoulders Display, Instrument Serif, Inter Tight, self-hosted), a fairway-green and optic-yellow palette, court-line art, depth and motion.
+- Categories never open on a wall of sub-category tiles: every category, brand, sport and type page shows its products with prices and an add button straight away. A category with nothing under it forwards to the nearest one that has products.
+- New ways in: shop by sport and type, shop by brand A to Z, him / her, new arrivals, search with instant results, filters and sort.
+- Store hours are written with "to" instead of a dash; the phone links dial each number separately (the live links joined two numbers into one).
+- One shared photo grade (crisp, sun-drenched editorial: deep fairway greens, warm highlights, lifted blacks) on lifestyle and store photos. Product photos are untouched.
+
+## Added (wording to be approved by Icon)
+- Corporate and team orders, the Clubhouse journal (five buying guides), FAQ, Delivery and pick-up, Contact and About pages, all labelled as drafts where the wording is new.
+- Pick-up at a branch, shown as proposed in the bag and on product pages.
+- Seven mood photos generated for this concept (golf ball, tennis ball, racket strings, pickleball, padel, table tennis, swim): no people, no text, no logos, labelled `data-ai="generated"` and in their metadata.
+
+## Left out
+- Checkout and payment: the bag hands over to the live store, item by item.
+- The return policy text: the live store loads it with script, so it could not be captured; the page links to the live policy.
+- Low-resolution promotional banners with baked-in text.
+
+## For launch
+- Connect the bag to the store's checkout and payments; confirm pick-up at a branch; approve the draft pages; re-check prices and stock on the day.

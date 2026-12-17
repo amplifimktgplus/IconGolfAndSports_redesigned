@@ -1,0 +1,14 @@
+# evidence, originals and builds stay local
+audit/
+assets/source/
+assets/generated/*.png
+assets/generated/rejected/
+dist/
+src/assets/p/
+pitch-notes.md
+project.json
+presets/
+.playwright-mcp/
+.publish/
+.DS_Store
+node_modules/
