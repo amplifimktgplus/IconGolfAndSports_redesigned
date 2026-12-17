@@ -335,4 +335,88 @@
     let gone = false; const end = () => { if (gone) return; gone = true; sp.classList.add('is-out'); setTimeout(() => { sp.hidden = true; root.classList.remove('splash-on'); }, 760); };
     setTimeout(end, 2000); ['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach((ev) => on(W, ev, end, { once: true, passive: true }));
   }
+
+  // ---------------------------------------------------------------- "Game on.": each letter answers the pointer (variable proximity)
+  // A letter's weight follows its distance from the pointer: the word's own weight far away, light right under the
+  // pointer, with a smooth gaussian falloff. Archivo is variable, so this is one axis, eased every frame. The first time a
+  // word comes into view a soft sweep crosses it once, so touch screens see it too. Off under reduced motion.
+  const vps = $$('[data-vp]');
+  if (vps.length && !RM) {
+    const LIGHT = 250;
+    const items = vps.map((el) => {
+      const c = el.cloneNode(true); c.querySelectorAll('br').forEach((b) => b.replaceWith(' '));
+      const text = c.textContent.replace(/\s+/g, ' ').trim();
+      const wrap = d.createElement('span'); wrap.className = 'vp__in'; wrap.setAttribute('aria-hidden', 'true');
+      while (el.firstChild) wrap.appendChild(el.firstChild);
+      if (getComputedStyle(el).display.includes('flex')) wrap.style.display = 'contents';
+      const letters = [];
+      const walk = (node) => [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3 && n.textContent.trim()) {
+          const w = d.createElement('span'); w.className = 'vp__w';
+          for (const ch of n.textContent) { if (/\s/.test(ch)) { w.appendChild(d.createTextNode(ch)); continue; } const s = d.createElement('span'); s.className = 'vp__l'; s.textContent = ch; w.appendChild(s); letters.push(s); }
+          n.replaceWith(w);
+        } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+      });
+      walk(wrap);
+      if (!el.closest('[aria-hidden="true"]')) { const sr = d.createElement('span'); sr.className = 'sr-only'; sr.textContent = text; el.appendChild(sr); }
+      el.appendChild(wrap);
+      const base = parseFloat(getComputedStyle(el).fontWeight) || 800;
+      return { el, letters, base, cur: letters.map(() => base), seen: false, sweep: 0 };
+    });
+    let px = -1e4, py = -1e4, raf3 = 0;
+    const frame = (t) => {
+      raf3 = 0; let busy = false;
+      const live = items.map((it) => {
+        const r = it.el.getBoundingClientRect();
+        if (r.bottom < -40 || r.top > innerHeight + 40) return null;
+        const rad = (parseFloat(getComputedStyle(it.el).fontSize) || 40) * 1.7;
+        let x = px, y = py;
+        if (it.sweep) { const k = (t - it.sweep) / 1500; if (k >= 1) it.sweep = 0; else { busy = true; if (k > 0) { x = r.left - rad + (r.width + 2 * rad) * k; y = r.top + r.height / 2; } } }
+        return { it, x, y, rad, rects: it.letters.map((l) => l.getBoundingClientRect()) };
+      });
+      live.forEach((v) => {
+        if (!v) return;
+        const s2 = 2 * (v.rad / 2) * (v.rad / 2);
+        v.it.letters.forEach((l, i) => {
+          const b = v.rects[i], dx = v.x - (b.left + b.width / 2), dy = v.y - (b.top + b.height / 2);
+          const target = v.it.base - (v.it.base - LIGHT) * Math.exp(-(dx * dx + dy * dy) / s2);
+          const c = v.it.cur[i] + (target - v.it.cur[i]) * 0.2;
+          if (Math.abs(c - v.it.cur[i]) > 0.3) busy = true;
+          v.it.cur[i] = c; l.style.fontWeight = String(Math.round(c));
+        });
+      });
+      if (busy) raf3 = requestAnimationFrame(frame);
+    };
+    const kick = () => { if (!raf3) raf3 = requestAnimationFrame(frame); };
+    if (FINE) on(W, 'pointermove', (e) => { px = e.clientX; py = e.clientY; kick(); }, { passive: true });
+    on(W, 'scroll', kick, { passive: true });
+    const seenIO = new IntersectionObserver((es) => es.forEach((e) => { const it = items.find((x) => x.el === e.target); if (e.isIntersecting && it && !it.seen) { it.seen = true; it.sweep = performance.now() + 300; kick(); } }), { threshold: 0.6 });
+    items.forEach((it) => seenIO.observe(it.el));
+  }
+
+  // ---------------------------------------------------------------- the rooms: a soft light and a preview card follow the pointer
+  const rm = $('[data-rooms]');
+  if (rm && FINE && !RM) {
+    const card = $('.rm__float', rm);
+    let fx = 0, fy = 0, tx = 0, ty = 0, live = false, primed = false, raf4 = 0;
+    const step = () => {
+      raf4 = 0; const nx = fx + (tx - fx) * 0.2, ny = fy + (ty - fy) * 0.2, vx = nx - fx; fx = nx; fy = ny;
+      card.style.transform = `translate3d(${fx.toFixed(1)}px, ${fy.toFixed(1)}px, 0) rotate(${Math.max(-7, Math.min(7, vx * 0.5)).toFixed(2)}deg)`;
+      if (live || Math.abs(tx - fx) + Math.abs(ty - fy) > 1) raf4 = requestAnimationFrame(step);
+    };
+    $$('[data-room]', rm).forEach((room) => on(room, 'pointermove', (e) => { const b = room.getBoundingClientRect(); room.style.setProperty('--mx', `${Math.round(e.clientX - b.left)}px`); room.style.setProperty('--my', `${Math.round(e.clientY - b.top)}px`); }, { passive: true }));
+    on(rm, 'pointermove', (e) => {
+      const w = card.offsetWidth || 190;
+      // above and to the right of the pointer, so the row being read stays clear
+      tx = e.clientX + 24 + w > innerWidth ? e.clientX - w - 24 : e.clientX + 24; ty = e.clientY - w - 20 < 8 ? e.clientY + 28 : e.clientY - w - 20;
+      if (!primed) { fx = tx; fy = ty; primed = true; }
+      if (!raf4) raf4 = requestAnimationFrame(step);
+    }, { passive: true });
+    on(rm, 'pointerleave', () => { primed = false; });
+    $$('.rm__row[data-preview]', rm).forEach((row) => {
+      on(row, 'pointerenter', () => { card.style.backgroundImage = `url("${row.dataset.preview}")`; card.classList.add('is-on'); live = true; if (!raf4) raf4 = requestAnimationFrame(step); });
+      on(row, 'pointerleave', () => { card.classList.remove('is-on'); live = false; });
+    });
+    new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { $$('.rm__row[data-preview]', rm).forEach((r) => { const i = new Image(); i.src = r.dataset.preview; }); o.disconnect(); } }, { rootMargin: '400px' }).observe(rm);
+  }
 })(window, document);

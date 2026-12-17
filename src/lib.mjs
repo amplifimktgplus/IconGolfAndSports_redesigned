@@ -170,7 +170,7 @@ export function stickyBar(p) {
     <div class="stick__acts">${p.inStock ? `<button class="btn btn--sm" type="button" data-stick-add><span>Add to bag</span>${ico('bag')}</button>` : `<a class="btn btn--sm btn--bone" href="${u('/icon-branches/')}"><span>Ask a store</span>${ico('pin')}</a>`}</div>
     <button class="stick__x" type="button" data-stick-x aria-label="Hide this bar">${ico('close')}</button></div></aside>`;
   return `<aside class="stick" data-stick aria-label="Shop and stores" hidden><div class="stick__in">
-    <p class="stick__txt"><b>Game on.</b><small>Free NCR shipping from ${peso(SITE.freeAt)} / 5 stores</small></p>
+    <p class="stick__txt"><b data-vp>Game on.</b><small>Free NCR shipping from ${peso(SITE.freeAt)} / 5 stores</small></p>
     <div class="stick__acts"><a class="stick__ic" href="${u('/icon-branches/')}" aria-label="Find a store">${ico('pin')}<span>Stores</span></a><a class="btn btn--sm" href="${u('/products/')}"><span>Shop now</span>${ico('arrow')}</a></div>
     <button class="stick__x" type="button" data-stick-x aria-label="Hide this bar">${ico('close')}</button></div></aside>`;
 }
@@ -189,7 +189,7 @@ function footer() {
     ${col('Icon', [['About us', '/about/'], ['Stores', '/icon-branches/'], ['Careers', '/careers/'], ['Corporate &amp; team orders', '/corporate-orders/'], ['The Clubhouse journal', '/journal/']])}
   </div>
   <div class="ftr__also"><span><b>Facebook:</b> ${esc(CONTACT.facebook)}</span>${MARKETS.map((m) => `<span><b>${m.where}:</b> ${m.names.map(esc).join(', ')}</span>`).join('')}</div>
-  <p class="ftr__word" aria-hidden="true">Game<i></i>n</p>
+  <p class="ftr__word" aria-hidden="true" data-vp>Game<i></i>n</p>
   <div class="ftr__legal"><span>${esc(SITE.copyright)}</span><span class="ftr__pill">Design concept preview, not the official Icon Golf &amp; Sports website. Prices as captured on ${CAPTURED_HUMAN()}.</span></div>
 </div></footer>`;
 }

@@ -371,42 +371,42 @@
   "file": "gen-act-golf.webp",
   "w": 1024,
   "h": 1536,
-  "bytes": 57632,
+  "bytes": 57532,
   "ai": true
  },
  "gen-act-golf-640": {
   "file": "gen-act-golf-640.webp",
   "w": 640,
   "h": 960,
-  "bytes": 32126,
+  "bytes": 32098,
   "ai": true
  },
  "gen-act-padel": {
   "file": "gen-act-padel.webp",
   "w": 1024,
   "h": 1536,
-  "bytes": 49698,
+  "bytes": 45050,
   "ai": true
  },
  "gen-act-padel-640": {
   "file": "gen-act-padel-640.webp",
   "w": 640,
   "h": 960,
-  "bytes": 27814,
+  "bytes": 25816,
   "ai": true
  },
  "gen-act-pickleball": {
   "file": "gen-act-pickleball.webp",
   "w": 1024,
   "h": 1536,
-  "bytes": 37218,
+  "bytes": 37220,
   "ai": true
  },
  "gen-act-pickleball-640": {
   "file": "gen-act-pickleball-640.webp",
   "w": 640,
   "h": 960,
-  "bytes": 21512,
+  "bytes": 21442,
   "ai": true
  },
  "gen-act-swim": {
@@ -441,14 +441,14 @@
   "file": "gen-act-tennis.webp",
   "w": 1024,
   "h": 1536,
-  "bytes": 34356,
+  "bytes": 34354,
   "ai": true
  },
  "gen-act-tennis-640": {
   "file": "gen-act-tennis-640.webp",
   "w": 640,
   "h": 960,
-  "bytes": 19382,
+  "bytes": 19374,
   "ai": true
  }
 }

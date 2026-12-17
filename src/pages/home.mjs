@@ -3,7 +3,7 @@
 // customer words (proof) > journal > the ICON ball and Icon's own line (close).
 import { SITE, OFFER, STORES, VOICES, PRESS } from '../content.mjs';
 import { SPORT_LIST, BRANDS, NEW, GIFT, STATS, IMAGES, C, PRODUCTS, typesIn } from '../data.mjs';
-import { page, u, esc, ico, img, btn, card, kicker, divider, logo, SPORT_PATH, TYPE_PATH, dirOf, pimg } from '../lib.mjs';
+import { page, u, esc, ico, img, btn, card, kicker, divider, logo, peso, SPORT_PATH, TYPE_PATH, dirOf, pimg } from '../lib.mjs';
 import { GUIDES } from './journal-data.mjs';
 
 const has = (n) => !!IMAGES[n];
@@ -44,6 +44,25 @@ function logoBand(brands) {
   return `<section class="lband" aria-label="Brands at Icon">${row('Golf', golf)}${row('Racket &amp; more', rest, true)}</section>`;
 }
 
+// the two rooms, reactive: the room under the pointer opens a little wider, a soft light follows the pointer, and every
+// row previews what it holds (a card that follows the pointer on desktop, a thumbnail on touch). Each row carries its
+// count and its lowest price, so the click is an informed one
+function rooms(golfTypes, racket) {
+  const row = (name, href, items) => {
+    const prices = items.map((p) => p.price).filter((v) => v > 0);
+    const pv = items.find((p) => p.inStock && p.local1) || items.find((p) => p.local1) || items[0];
+    const src = pv ? u(pimg(pv)) : '';
+    return `<li><a class="rm__row" href="${u(href)}"${src ? ` data-preview="${src}"` : ''}><span class="rm__thumb" aria-hidden="true">${src ? `<img src="${src}" alt="" width="600" height="600" loading="lazy">` : ''}</span><span class="rm__name">${esc(name)}</span><span class="rm__meta"><b>${items.length}</b> ${items.length === 1 ? 'product' : 'products'}${prices.length ? `<span class="rm__from"> · from ${peso(Math.min(...prices))}</span>` : ''}</span>${ico('arrow')}</a></li>`;
+  };
+  const golfRows = golfTypes.map((t) => row(t.name, TYPE_PATH('golf', t.key), t.items)).join('');
+  const racketRows = racket.map((s) => row(s.name, SPORT_PATH(s.key), s.items)).join('') + typesIn('tennis').filter((t) => ['rackets', 'shoes'].includes(t.key)).map((t) => row('Tennis ' + t.name.toLowerCase(), TYPE_PATH('tennis', t.key), t.items)).join('');
+  return `<section class="rm" data-rooms aria-label="The golf room and the racket room">
+  <div class="rm__room rm__room--golf" data-room><span class="rm__light" aria-hidden="true"></span>${kicker('The golf room')}<h2 class="rm__h">Every club,<span class="it">every round.</span></h2><ul class="rm__list" role="list">${golfRows}</ul></div>
+  <div class="rm__room rm__room--racket" data-room><span class="rm__light" aria-hidden="true"></span>${kicker('The racket room')}<h2 class="rm__h">Every match,<span class="it">every rally.</span></h2><ul class="rm__list" role="list">${racketRows}</ul></div>
+  <div class="rm__float" aria-hidden="true"></div>
+</section>`;
+}
+
 export function homePage() {
   const brands = BRANDS.filter((b) => b.items.length);
   const sports = SPORT_LIST.filter((s) => ['golf', 'tennis', 'pickleball', 'padel', 'badminton', 'table-tennis', 'swim'].includes(s.key));
@@ -65,7 +84,7 @@ export function homePage() {
   </div>
   <div class="cine__copy"><div class="cine__in">
     ${kicker('Icon Golf &amp; Sports')}
-    <h1 class="cine__h" id="hero-h">Game<br>on<i>.</i></h1>
+    <h1 class="cine__h" id="hero-h" data-vp>Game<br>on<i>.</i></h1>
     <p class="cine__p">${esc(SITE.oneStop.split('. ')[0])}.</p>
     <div class="ctas">${btn('Shop golf', SPORT_PATH('golf'), 'btn--optic btn--lg')}${btn('Shop racket sports', '/sports/#racket', 'btn--clear btn--lg')}</div>
     <p class="cine__meta"><span><b data-count="${STATS.brands}">${STATS.brands}</b> brands</span><span><b data-count="${STATS.products}">${STATS.products.toLocaleString('en-PH')}</b> products</span><span><b>${STORES.length}</b> stores</span></p>
@@ -86,12 +105,7 @@ ${logoBand(brands)}
   <div role="tabpanel" id="np-b" aria-labelledby="tn-b" hidden><div class="rail">${(newRacket.length ? newRacket : PRODUCTS.filter((p) => p.sport !== 'golf').slice(0, 12)).map((p) => card(p)).join('')}</div></div>
 </div></section>
 
-<section class="rooms" aria-label="The golf room and the racket room">
-  <div class="room room--golf"><span class="courtlines" aria-hidden="true"></span>${kicker('The golf room')}<h2 class="room__h">Every club,<span class="it">every round.</span></h2>
-    <ul class="room__list" role="list">${golfTypes.map((t) => `<li><a href="${u(TYPE_PATH('golf', t.key))}">${t.name}<small>${t.items.length}</small>${ico('arrow')}</a></li>`).join('')}</ul></div>
-  <div class="room room--racket"><span class="courtlines" aria-hidden="true"></span>${kicker('The racket room')}<h2 class="room__h">Every match,<span class="it">every rally.</span></h2>
-    <ul class="room__list" role="list">${racket.map((s) => `<li><a href="${u(SPORT_PATH(s.key))}">${s.name}<small>${s.items.length}</small>${ico('arrow')}</a></li>`).join('')}${typesIn('tennis').filter((t) => ['rackets', 'shoes'].includes(t.key)).map((t) => `<li><a href="${u(TYPE_PATH('tennis', t.key))}">Tennis ${t.name.toLowerCase()}<small>${t.items.length}</small>${ico('arrow')}</a></li>`).join('')}</ul></div>
-</section>
+${rooms(golfTypes, racket)}
 
 <section class="band" aria-labelledby="fore-h"><div class="wrap">
   <div class="head">${kicker('Fore Him / Fore Her')}<h2 class="h2" id="fore-h" data-words>Shoes and polos, <span class="it">by fit.</span></h2></div>
@@ -136,7 +150,7 @@ ${divider('fairway', 'var(--paper-2)', 'var(--night)')}
 
 <section class="band close3" aria-labelledby="close-h"><span class="courtlines" aria-hidden="true"></span><div class="wrap close3__in">
   <div class="close3__ball"><canvas data-ball="golf" width="360" height="360" role="img" aria-label="The golf ball from the ICON logo, in 3D. Drag to spin it."></canvas><small>Drag to spin</small></div>
-  <div><p class="close3__q">${esc(SITE.aboutLead)}.</p><h2 class="close3__h" id="close-h">Game on<i>.</i></h2>
+  <div><p class="close3__q">${esc(SITE.aboutLead)}.</p><h2 class="close3__h" id="close-h" data-vp>Game on<i>.</i></h2>
     <div class="ctas">${btn('Shop by sport', '/sports/', 'btn--optic btn--lg')}${btn('Find a store', '/icon-branches/', 'btn--clear btn--lg', 'pin')}</div></div>
 </div></section>`;
 
