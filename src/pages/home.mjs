@@ -44,23 +44,80 @@ function logoBand(brands) {
   return `<section class="lband" aria-label="Brands at Icon">${row('Golf', golf)}${row('Racket &amp; more', rest, true)}</section>`;
 }
 
-// the two rooms, reactive: the room under the pointer opens a little wider, a soft light follows the pointer, and every
-// row previews what it holds (a card that follows the pointer on desktop, a thumbnail on touch). Each row carries its
-// count and its lowest price, so the click is an informed one
-function rooms(golfTypes, racket) {
-  const row = (name, href, items) => {
+// the two rooms: one data set, three treatments (see /options/rooms/). Each row: name, link, count, price range and up
+// to six products with local photos (in stock first), so every treatment previews real products
+function roomData() {
+  const mk = (name, href, items) => {
     const prices = items.map((p) => p.price).filter((v) => v > 0);
-    const pv = items.find((p) => p.inStock && p.local1) || items.find((p) => p.local1) || items[0];
-    const src = pv ? u(pimg(pv)) : '';
-    return `<li><a class="rm__row" href="${u(href)}"${src ? ` data-preview="${src}"` : ''}><span class="rm__thumb" aria-hidden="true">${src ? `<img src="${src}" alt="" width="600" height="600" loading="lazy">` : ''}</span><span class="rm__name">${esc(name)}</span><span class="rm__meta"><b>${items.length}</b> ${items.length === 1 ? 'product' : 'products'}${prices.length ? `<span class="rm__from"> · from ${peso(Math.min(...prices))}</span>` : ''}</span>${ico('arrow')}</a></li>`;
+    const picks = items.filter((p) => p.local1).sort((a, b) => Number(b.inStock) - Number(a.inStock)).slice(0, 6);
+    return { name, href, items, n: items.length, from: prices.length ? Math.min(...prices) : null, to: prices.length ? Math.max(...prices) : null, picks: picks.length ? picks : items.slice(0, 1) };
   };
-  const golfRows = golfTypes.map((t) => row(t.name, TYPE_PATH('golf', t.key), t.items)).join('');
-  const racketRows = racket.map((s) => row(s.name, SPORT_PATH(s.key), s.items)).join('') + typesIn('tennis').filter((t) => ['rackets', 'shoes'].includes(t.key)).map((t) => row('Tennis ' + t.name.toLowerCase(), TYPE_PATH('tennis', t.key), t.items)).join('');
+  const golfTypes = typesIn('golf').sort((a, b) => b.items.length - a.items.length).slice(0, 7);
+  const racket = SPORT_LIST.filter((s) => s.world === 'racket');
+  return {
+    golf: golfTypes.map((t) => mk(t.name, TYPE_PATH('golf', t.key), t.items)),
+    racket: racket.map((s) => mk(s.name, SPORT_PATH(s.key), s.items)).concat(typesIn('tennis').filter((t) => ['rackets', 'shoes'].includes(t.key)).map((t) => mk('Tennis ' + t.name.toLowerCase(), TYPE_PATH('tennis', t.key), t.items))),
+  };
+}
+const GOLF_H = 'Every club,<span class="it">every round.</span>', RACKET_H = 'Every match,<span class="it">every rally.</span>';
+const products = (n) => `${n} ${n === 1 ? 'product' : 'products'}`;
+
+// option 1, follow card (live on the home page): the room under the pointer opens a little wider, a soft light follows
+// the pointer, and a card above the pointer previews a product from the row; thumbnails on touch
+function roomsFollow(D) {
+  const row = (r) => { const src = u(pimg(r.picks[0])); return `<li><a class="rm__row" href="${u(r.href)}" data-preview="${src}"><span class="rm__thumb" aria-hidden="true"><img src="${src}" alt="" width="600" height="600" loading="lazy"></span><span class="rm__name">${esc(r.name)}</span><span class="rm__meta"><b>${r.n}</b> ${r.n === 1 ? 'product' : 'products'}${r.from ? `<span class="rm__from"> · from ${peso(r.from)}</span>` : ''}</span>${ico('arrow')}</a></li>`; };
   return `<section class="rm" data-rooms aria-label="The golf room and the racket room">
-  <div class="rm__room rm__room--golf" data-room><span class="rm__light" aria-hidden="true"></span>${kicker('The golf room')}<h2 class="rm__h">Every club,<span class="it">every round.</span></h2><ul class="rm__list" role="list">${golfRows}</ul></div>
-  <div class="rm__room rm__room--racket" data-room><span class="rm__light" aria-hidden="true"></span>${kicker('The racket room')}<h2 class="rm__h">Every match,<span class="it">every rally.</span></h2><ul class="rm__list" role="list">${racketRows}</ul></div>
+  <div class="rm__room rm__room--golf" data-room><span class="rm__light" aria-hidden="true"></span>${kicker('The golf room')}<h2 class="rm__h">${GOLF_H}</h2><ul class="rm__list" role="list">${D.golf.map(row).join('')}</ul></div>
+  <div class="rm__room rm__room--racket" data-room><span class="rm__light" aria-hidden="true"></span>${kicker('The racket room')}<h2 class="rm__h">${RACKET_H}</h2><ul class="rm__list" role="list">${D.racket.map(row).join('')}</ul></div>
   <div class="rm__float" aria-hidden="true"></div>
 </section>`;
+}
+
+// option 2, showcase: one room at a time behind a Golf / Racket switch that recolours the section; the row under the
+// pointer or keyboard focus fills a large panel (a product, the count and price range, three picks, a shop button)
+function roomsShowcase(D) {
+  const card = (r, i) => {
+    const [a, ...more] = r.picks;
+    return `<figure class="rs__card${i ? '' : ' is-on'}"${i ? ' inert' : ''}><div class="rs__img"><img src="${u(pimg(a))}" alt="${esc(a.name)}" width="600" height="600" loading="lazy"></div>
+      <figcaption><p class="rs__kick">${esc(r.name)}</p><p class="rs__big">${r.n} <small>${r.n === 1 ? 'product' : 'products'}</small></p>${r.from ? `<p class="rs__range">${r.from === r.to ? peso(r.from) : `${peso(r.from)} to ${peso(r.to)}`}</p>` : ''}
+      <div class="rs__picks">${more.slice(0, 3).map((p) => `<a href="${u(dirOf(p.path))}"><img src="${u(pimg(p))}" alt="" width="600" height="600" loading="lazy"><span>${esc(p.brand || '')}</span><b>${peso(p.price)}</b></a>`).join('')}</div>
+      ${btn('Shop ' + r.name.toLowerCase(), r.href, 'btn--optic')}</figcaption></figure>`;
+  };
+  const room = (key, h, rows) => `<div class="wrap rs__room" id="rs-${key}" role="tabpanel" aria-labelledby="rs-t-${key}"${key === 'racket' ? ' hidden' : ''}>
+    <div class="rs__list"><h2 class="rs__h">${h}</h2><ul class="rs__rows" role="list">${rows.map((r, i) => `<li><a class="rs__row${i ? '' : ' is-on'}" href="${u(r.href)}"><span class="rs__name">${esc(r.name)}</span><span class="rs__n">${products(r.n)}</span>${ico('arrow')}</a></li>`).join('')}</ul></div>
+    <div class="rs__panel">${rows.map(card).join('')}</div>
+  </div>`;
+  return `<section class="rs" data-showcase data-world="golf" aria-label="Shop by room">
+  <div class="wrap rs__bar"><p class="kicker">Shop by room</p><div class="rs__tabs" role="tablist" aria-label="Choose a room"><button type="button" role="tab" id="rs-t-golf" aria-controls="rs-golf" aria-selected="true">The golf room</button><button type="button" role="tab" id="rs-t-racket" aria-controls="rs-racket" aria-selected="false" tabindex="-1">The racket room</button></div></div>
+  ${room('golf', GOLF_H, D.golf)}
+  ${room('racket', RACKET_H, D.racket)}
+</section>`;
+}
+
+// option 3, rolling rows: both rooms side by side; the row under the pointer (or keyboard focus) opens and a strip of
+// its products, with prices, rolls through it; on touch the strip shows still under each row
+function roomsRolling(D) {
+  const row = (r) => {
+    const strip = r.picks.slice(0, 6).map((p) => `<span class="rr__pick"><img src="${u(pimg(p))}" alt="" width="600" height="600" loading="lazy"><b>${peso(p.price)}</b></span>`).join('');
+    return `<li><a class="rr__row" href="${u(r.href)}"><span class="rr__name">${esc(r.name)}</span><span class="rr__meta"><b>${r.n}</b>${r.from ? ` · from ${peso(r.from)}` : ''}</span>${ico('arrow')}<span class="rr__strip" aria-hidden="true"><span class="rr__run">${strip}${strip}${strip}</span></span></a></li>`;
+  };
+  const room = (cls, k, h, rows) => `<div class="rr__room rr__room--${cls}">${kicker(k)}<h2 class="rr__h">${h}</h2><ul class="rr__list" role="list">${rows.map(row).join('')}</ul></div>`;
+  return `<section class="rr" aria-label="The golf room and the racket room">${room('golf', 'The golf room', GOLF_H, D.golf)}${room('racket', 'The racket room', RACKET_H, D.racket)}</section>`;
+}
+
+// the options page for the rooms section: unlinked, noindex like every page of the preview
+export function roomsOptionsPage() {
+  const D = roomData();
+  const label = (n, name, note) => `<div class="opt"><div class="wrap"><p class="opt__n">Option ${n}</p><h2 class="opt__name">${name}</h2><p class="opt__note">${note}</p></div></div>`;
+  const body = `
+<section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">The two rooms, <span class="it">three ways.</span></h1><p class="lede">Each one is live: hover the rows, use the keyboard, or open this page on a phone. Option 1 is on the home page today.</p></div></section>
+${label(1, 'Follow card', 'The room under the pointer opens a little wider and a soft light follows the pointer. A card above the pointer previews a product from the row. Each row shows its count and lowest price; on a phone, a thumbnail.')}
+${roomsFollow(D)}
+${label(2, 'Showcase', 'One room at a time, with a golf and racket switch that recolours the section. The row under the pointer or the keyboard fills a large panel: a product, the count and price range, three picks with prices, and a shop button.')}
+${roomsShowcase(D)}
+${label(3, 'Rolling rows', 'Both rooms side by side, kept calm until you point at a row: it opens and a strip of its products, with prices, rolls through it. On a phone, the strip sits still under each row.')}
+${roomsRolling(D)}`;
+  return page({ title: 'Rooms section options', desc: 'Three live options for the rooms section on the Icon Golf & Sports home page.', body });
 }
 
 export function homePage() {
@@ -105,7 +162,7 @@ ${logoBand(brands)}
   <div role="tabpanel" id="np-b" aria-labelledby="tn-b" hidden><div class="rail">${(newRacket.length ? newRacket : PRODUCTS.filter((p) => p.sport !== 'golf').slice(0, 12)).map((p) => card(p)).join('')}</div></div>
 </div></section>
 
-${rooms(golfTypes, racket)}
+${roomsFollow(roomData())}
 
 <section class="band" aria-labelledby="fore-h"><div class="wrap">
   <div class="head">${kicker('Fore Him / Fore Her')}<h2 class="h2" id="fore-h" data-words>Shoes and polos, <span class="it">by fit.</span></h2></div>

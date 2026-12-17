@@ -419,4 +419,16 @@
     });
     new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { $$('.rm__row[data-preview]', rm).forEach((r) => { const i = new Image(); i.src = r.dataset.preview; }); o.disconnect(); } }, { rootMargin: '400px' }).observe(rm);
   }
+
+  // ---------------------------------------------------------------- rooms option 2 (showcase): the panel follows the row under the
+  // pointer or keyboard focus; the room switch recolours the whole section
+  $$('[data-showcase]').forEach((sc) => {
+    $$('.rs__room', sc).forEach((room) => {
+      const rows = $$('.rs__row', room), cards = $$('.rs__card', room);
+      const show = (i) => { rows.forEach((r, k) => r.classList.toggle('is-on', k === i)); cards.forEach((c, k) => { c.classList.toggle('is-on', k === i); c.inert = k !== i; }); };
+      rows.forEach((r, i) => { on(r, 'pointerenter', () => show(i)); on(r, 'focus', () => show(i)); });
+    });
+    const sync = () => { const sel = $('[role="tab"][aria-selected="true"]', sc); if (sel) sc.dataset.world = sel.id.replace('rs-t-', ''); };
+    $$('[role="tab"]', sc).forEach((t) => { on(t, 'click', sync); on(t, 'keyup', sync); });
+  });
 })(window, document);
