@@ -1,0 +1,321 @@
+/* site.js: chrome and motion for every page. No framework, no dependency.
+   Every URL is read from the page (html[data-root] + root-relative paths), never hard-coded, so the same build
+   works under any sub-path. Everything that moves is off under reduced motion and the page reads without script. */
+(function (W, d) {
+  'use strict';
+  const root = d.documentElement;
+  const ROOT = root.dataset.root || './';
+  const RM = W.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FINE = W.matchMedia('(pointer: fine)').matches;
+  const $ = (s, c = d) => c.querySelector(s);
+  const $$ = (s, c = d) => Array.from(c.querySelectorAll(s));
+  const on = (el, ev, fn, o) => el && el.addEventListener(ev, fn, o);
+  const ls = { get: (k, f) => { try { const v = localStorage.getItem(k); return v == null ? f : JSON.parse(v); } catch (e) { return f; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
+  const ss = { get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
+  const url = (p) => (/^(https?:|mailto:|tel:|#)/.test(p) ? p : ROOT + p.replace(/^\//, ''));
+  const peso = (n) => '\u20B1' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const FREE = Number(root.dataset.free || 3500);
+  W.ICON = { $, $$, url, peso, esc, ls, RM, FINE };
+
+  // ---------------------------------------------------------------- promo rotator (pauses on hover and in a hidden tab)
+  const msgs = $$('.promo__msg');
+  if (msgs.length > 1 && !RM) {
+    let i = 0, hold = false;
+    on($('.promo'), 'mouseenter', () => { hold = true; }); on($('.promo'), 'mouseleave', () => { hold = false; });
+    setInterval(() => {
+      if (hold || d.hidden) return;
+      const a = msgs[i]; i = (i + 1) % msgs.length; const b = msgs[i];
+      a.classList.add('is-out'); a.classList.remove('is-on'); b.classList.remove('is-out'); b.classList.add('is-on');
+      setTimeout(() => a.classList.remove('is-out'), 700);
+      if (b.scrollWidth > b.clientWidth + 4) { b.classList.add('is-long'); b.style.setProperty('--w', b.scrollWidth + 'px'); }
+    }, 5200);
+  }
+
+  // ---------------------------------------------------------------- header, mega panels, scrim
+  const hdr = $('[data-hdr]');
+  const scrim = d.createElement('div'); scrim.className = 'scrim'; d.body.appendChild(scrim);
+  let megaOpen = null, megaT = 0;
+  function setMega(btn, open) {
+    const panel = btn && d.getElementById(btn.getAttribute('aria-controls'));
+    if (!panel) return;
+    if (open) {
+      if (megaOpen && megaOpen !== btn) setMega(megaOpen, false);
+      const pv = Math.max(0, ($('.promo') || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom);
+      root.style.setProperty('--promo-vis', pv + 'px');
+      panel.hidden = false; requestAnimationFrame(() => panel.classList.add('is-open'));
+      btn.setAttribute('aria-expanded', 'true'); megaOpen = btn; scrim.classList.add('is-on'); hdr && hdr.classList.add('is-solid');
+    } else {
+      panel.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false');
+      setTimeout(() => { if (btn.getAttribute('aria-expanded') === 'false') panel.hidden = true; }, 300);
+      if (megaOpen === btn) { megaOpen = null; scrim.classList.remove('is-on'); }
+    }
+  }
+  $$('[data-mega]').forEach((btn) => {
+    const panel = d.getElementById(btn.getAttribute('aria-controls'));
+    on(btn, 'click', () => setMega(btn, btn.getAttribute('aria-expanded') !== 'true'));
+    if (FINE) {
+      const li = btn.closest('li');
+      on(li, 'mouseenter', () => { clearTimeout(megaT); megaT = setTimeout(() => setMega(btn, true), megaOpen ? 0 : 140); });
+      on(li, 'mouseleave', () => { clearTimeout(megaT); megaT = setTimeout(() => setMega(btn, false), 180); });
+      on(panel, 'mouseenter', () => clearTimeout(megaT));
+    }
+  });
+  on(scrim, 'click', () => megaOpen && setMega(megaOpen, false));
+  on(d, 'keydown', (e) => { if (e.key === 'Escape') { if (megaOpen) { const b = megaOpen; setMega(b, false); b.focus(); } closeSheets(); } });
+  const q = new URLSearchParams(location.search);
+  if (q.get('mega')) { const b = $(`[data-mega="${q.get('mega')}"]`); if (b) setTimeout(() => setMega(b, true), 400); }
+
+  // ---------------------------------------------------------------- drawer (phones and tablets)
+  const burger = $('[data-burger]'), drawer = $('#drawer');
+  function setDrawer(open) {
+    if (!drawer) return;
+    drawer.hidden = !open; burger && burger.setAttribute('aria-expanded', String(open));
+    root.classList.toggle('drawer-open', open); evalBar();
+    if (open) { const f = $('a, button, input', drawer); f && f.focus(); } else burger && burger.focus();
+  }
+  on(burger, 'click', () => setDrawer(drawer.hidden));
+  $$('[data-drawer-close]').forEach((b) => on(b, 'click', () => setDrawer(false)));
+  on(drawer, 'click', (e) => { if (e.target.closest('a')) setDrawer(false); });
+  on(W, 'resize', () => { if (W.innerWidth > 1180 && drawer && !drawer.hidden) setDrawer(false); }, { passive: true });
+
+  // ---------------------------------------------------------------- sheets: search, bag drawer, quick add
+  const sheets = [];
+  function openSheet(el, focusSel) {
+    if (!el) return; el.hidden = false; root.classList.add('sheet-open');
+    requestAnimationFrame(() => el.classList.add('is-open')); sheets.push(el); evalBar();
+    const f = $(focusSel || 'input, button, a', el); f && setTimeout(() => f.focus(), 60);
+  }
+  function closeSheet(el) {
+    if (!el || el.hidden) return; el.classList.remove('is-open');
+    const done = () => { el.hidden = true; }; el.classList.contains('bagd') ? setTimeout(done, 450) : done();
+    const i = sheets.indexOf(el); if (i > -1) sheets.splice(i, 1);
+    if (!sheets.length) root.classList.remove('sheet-open'); evalBar();
+  }
+  function closeSheets() { [...sheets].forEach(closeSheet); }
+  W.ICON.openSheet = openSheet; W.ICON.closeSheet = closeSheet;
+
+  // search: the index loads on first open (assets/search.json), results as you type
+  const search = $('[data-search]');
+  let idx = null, idxP = null;
+  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9/.]+/g, ' ').trim();
+  function loadIdx() { if (!idxP) idxP = fetch(url(search.dataset.src)).then((r) => r.json()).then((j) => { idx = j.map((x) => ({ ...x, h: norm([x.n, x.b, x.s, x.t].join(' ')) })); return idx; }).catch(() => (idx = [])); return idxP; }
+  function find(term, limit) {
+    const t = norm(term).split(' ').filter(Boolean); if (!t.length || !idx) return [];
+    const out = [];
+    for (const x of idx) { let ok = true, score = 0; for (const w of t) { const k = x.h.indexOf(w); if (k < 0) { ok = false; break; } score += k === 0 || x.h[k - 1] === ' ' ? 2 : 1; } if (ok) out.push([score, x]); }
+    out.sort((a, b) => b[0] - a[0]); return out.slice(0, limit).map((o) => o[1]);
+  }
+  W.ICON.find = find; W.ICON.loadIdx = loadIdx;
+  if (search) {
+    const inp = $('input', search), res = $('[data-search-res]', search), hint = $('[data-search-hint]', search), all = $('[data-search-all]', search);
+    $$('[data-search-open]').forEach((b) => on(b, 'click', () => { openSheet(search, 'input'); loadIdx(); }));
+    on($('[data-search-x]', search), 'click', () => closeSheet(search));
+    on(search, 'click', (e) => { if (e.target === search) closeSheet(search); });
+    const render = () => {
+      const v = inp.value.trim();
+      if (!v) { res.innerHTML = ''; hint.textContent = hint.dataset.idle; all.hidden = true; return; }
+      const r = find(v, 12);
+      hint.textContent = r.length ? `Top matches for \u201C${v}\u201D` : `No products match \u201C${v}\u201D yet. Try a brand or a sport.`;
+      res.innerHTML = r.map((x) => `<a class="search__item" href="${url(x.u)}"><img src="${url(x.i)}" alt="" width="64" height="64" loading="lazy"><span><b>${esc(x.n)}</b><span>${peso(x.p)}</span></span></a>`).join('');
+      all.hidden = !r.length; all.href = url(all.dataset.base) + '?q=' + encodeURIComponent(v);
+    };
+    let tt = 0; on(inp, 'input', () => { clearTimeout(tt); tt = setTimeout(() => loadIdx().then(render), 90); });
+    on($('form', search), 'submit', (e) => { e.preventDefault(); const v = inp.value.trim(); if (v) location.href = url(all.dataset.base) + '?q=' + encodeURIComponent(v); });
+  }
+  $$('[data-search-form]').forEach((f) => on(f, 'submit', (e) => { e.preventDefault(); const v = $('input', f).value.trim(); if (v) location.href = url(f.dataset.searchForm) + '?q=' + encodeURIComponent(v); }));
+
+  // ---------------------------------------------------------------- the bag (localStorage, shared by every page)
+  const KEY = 'icon.bag.v1';
+  const bag = { items: ls.get(KEY, []) };
+  const count = () => bag.items.reduce((s, x) => s + x.q, 0);
+  const total = () => bag.items.reduce((s, x) => s + x.q * x.p, 0);
+  function save() { ls.set(KEY, bag.items); paintCount(); renderDrawer(); d.dispatchEvent(new CustomEvent('bag:change')); }
+  function paintCount(bump) {
+    $$('[data-bag-count]').forEach((el) => { const n = count(); el.textContent = n; el.classList.toggle('has', n > 0); if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } });
+    $$('[data-bag-open]').forEach((b) => b.setAttribute('aria-label', `Bag, ${count()} item${count() === 1 ? '' : 's'}`));
+  }
+  function add(item, from) {
+    const k = item.id + '|' + (item.o || '');
+    const hit = bag.items.find((x) => x.k === k);
+    if (hit) hit.q = Math.min(99, hit.q + (item.q || 1)); else bag.items.push({ ...item, k, q: item.q || 1 });
+    save(); paintCount(true); toss(from);
+    const bd = $('[data-bagd]'); if (bd && !$('[data-bagpage]')) openSheet(bd, '[data-bagd-x]');
+  }
+  function setQty(k, q) { const x = bag.items.find((i) => i.k === k); if (!x) return; if (q <= 0) bag.items = bag.items.filter((i) => i.k !== k); else x.q = Math.min(99, q); save(); }
+  W.ICON.bag = { get items() { return bag.items; }, add, setQty, total, count, FREE };
+  // a ball tossed from the button to the bag
+  function toss(from) {
+    if (RM || !from) return; const to = $$('[data-bag-open]').find((b) => b.offsetParent); if (!to) return;
+    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    const ball = d.createElement('i'); ball.setAttribute('aria-hidden', 'true');
+    ball.style.cssText = `position:fixed;z-index:200;left:${a.left + a.width / 2 - 9}px;top:${a.top + a.height / 2 - 9}px;width:18px;height:18px;border-radius:50%;background:#DFFF4F;box-shadow:inset -3px -4px 6px rgba(14,26,20,.35);pointer-events:none`;
+    d.body.appendChild(ball);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    ball.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx * .5}px,${Math.min(dy, 0) - 120}px) scale(1.2)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.5)` }], { duration: 700, easing: 'cubic-bezier(.45,0,.25,1)' }).onfinish = () => ball.remove();
+  }
+  function lineHTML(x) {
+    return `<div class="line" data-k="${esc(x.k)}"><a href="${url(x.u)}"><img src="${url(x.i)}" alt="" width="76" height="76" loading="lazy"></a><div><a class="line__name" href="${url(x.u)}">${esc(x.n)}</a>${x.o ? `<p class="line__opt">${esc(x.o)}</p>` : ''}<div class="qty"><button type="button" data-q="-1" aria-label="One less">\u2212</button><output aria-live="polite">${x.q}</output><button type="button" data-q="1" aria-label="One more">+</button></div><div><button class="line__rm" type="button" data-rm>Remove</button></div></div><p class="line__price">${peso(x.p * x.q)}</p></div>`;
+  }
+  function shipHTML() {
+    const t = total(), left = Math.max(0, FREE - t), p = Math.min(100, (t / FREE) * 100);
+    return `${left > 0 ? `Add <b>${peso(left)}</b> more for free shipping within NCR.` : '<b>Free shipping within NCR</b> unlocked on this order.'}<div class="meter${left > 0 ? '' : ' is-full'}" style="--p:${p}%"><i></i></div>`;
+  }
+  W.ICON.lineHTML = lineHTML; W.ICON.shipHTML = shipHTML;
+  function renderDrawer() {
+    const bd = $('[data-bagd]'); if (!bd) return;
+    const list = $('[data-bagd-list]', bd), foot = $('[data-bagd-foot]', bd), ship = $('[data-bagd-ship]', bd);
+    if (!bag.items.length) { list.innerHTML = $('template[data-bag-empty]', bd).innerHTML; foot.hidden = true; ship.hidden = true; return; }
+    list.innerHTML = bag.items.map(lineHTML).join(''); foot.hidden = false; ship.hidden = false;
+    ship.innerHTML = shipHTML(); $('[data-bagd-total]', bd).textContent = peso(total());
+  }
+  on(d, 'click', (e) => {
+    const qb = e.target.closest('[data-q]'), rm = e.target.closest('[data-rm]');
+    if (qb || rm) { const ln = e.target.closest('[data-k]'); const x = bag.items.find((i) => i.k === ln.dataset.k); if (!x) return; setQty(x.k, rm ? 0 : x.q + Number(qb.dataset.q)); }
+  });
+  $$('[data-bag-open]').forEach((b) => on(b, 'click', () => { const bd = $('[data-bagd]'); if ($('[data-bagpage]')) { location.hash = ''; return; } renderDrawer(); openSheet(bd, '[data-bagd-x]'); }));
+  const bd0 = $('[data-bagd]');
+  if (bd0) { on($('[data-bagd-x]', bd0), 'click', () => closeSheet(bd0)); on(W, 'storage', (e) => { if (e.key === KEY) { bag.items = ls.get(KEY, []); paintCount(); renderDrawer(); d.dispatchEvent(new CustomEvent('bag:change')); } }); }
+  paintCount(); renderDrawer();
+
+  // quick add: products without options go straight in; the rest open a small sheet to pick
+  const qs = $('[data-qsheet]');
+  function quick(btn) {
+    const p = JSON.parse(btn.dataset.quick);
+    if (!p.opts || !p.opts.length) { add({ id: p.id, n: p.n, b: p.b, p: p.p, i: p.i, u: p.u, live: p.live }, btn); btn.classList.add('is-done'); setTimeout(() => btn.classList.remove('is-done'), 1400); return; }
+    $('[data-qsheet-name]', qs).textContent = p.n; $('[data-qsheet-price]', qs).textContent = peso(p.p);
+    const img = $('[data-qsheet-img]', qs); img.src = url(p.i); img.alt = '';
+    $('[data-qsheet-opts]', qs).innerHTML = p.opts.map((o, j) => `<fieldset class="opt"><legend>${esc(o.n)}</legend><div class="opt__vals">${o.v.map((v, k) => `<label class="opt__v"><input type="radio" name="qo${j}" value="${esc(v)}"${o.v.length === 1 && k === 0 ? ' checked' : ''}><span>${esc(v)}</span></label>`).join('')}</div></fieldset>`).join('');
+    qs._p = p; qs._btn = btn; openSheet(qs, 'input');
+  }
+  on(d, 'click', (e) => { const b = e.target.closest('[data-quick]'); if (b) { e.preventDefault(); quick(b); } });
+  if (qs) {
+    on($('[data-qsheet-x]', qs), 'click', () => closeSheet(qs));
+    on(qs, 'click', (e) => { if (e.target === qs) closeSheet(qs); });
+    on($('form', qs), 'submit', (e) => {
+      e.preventDefault(); const p = qs._p; const sets = $$('fieldset', qs); let miss = false;
+      const o = sets.map((f) => { const c = $('input:checked', f); f.classList.toggle('is-missing', !c); if (!c) miss = true; return c ? `${$('legend', f).textContent}: ${c.value}` : ''; });
+      if (miss) return;
+      add({ id: p.id, n: p.n, b: p.b, p: p.p, i: p.i, u: p.u, live: p.live, o: o.join(', ') }, qs._btn); closeSheet(qs);
+    });
+  }
+
+  // ---------------------------------------------------------------- sticky bar (past the hero, gone at the footer, while typing or with a sheet open; x hides it for the session)
+  const bar = $('[data-stick]'), ftr = $('[data-ftr]');
+  let footerIn = false, typing = false, barOff = ss.get('icon.bar') === 'off', barWant = false;
+  function evalBar() {
+    if (!bar || barOff) return;
+    const onNow = W.scrollY > W.innerHeight * 0.72 && !footerIn && !typing && (!drawer || drawer.hidden) && !sheets.length && !$('.filters.is-open');
+    barWant = onNow;
+    if (onNow) { bar.hidden = false; requestAnimationFrame(() => { if (barWant) bar.classList.add('is-on'); }); root.style.setProperty('--bottom-stack', (bar.offsetHeight || 76) + 'px'); }
+    else { bar.classList.remove('is-on'); root.style.setProperty('--bottom-stack', '0px'); }
+  }
+  W.ICON.evalBar = evalBar;
+  if (bar) {
+    bar.hidden = false;
+    on($('[data-stick-x]', bar), 'click', () => { barOff = true; ss.set('icon.bar', 'off'); bar.classList.remove('is-on'); root.style.setProperty('--bottom-stack', '0px'); });
+    if (ftr && 'IntersectionObserver' in W) new IntersectionObserver((en) => { footerIn = en[0].isIntersecting; evalBar(); }, { rootMargin: '0px 0px -25% 0px' }).observe(ftr);
+    on(d, 'focusin', (e) => { if (e.target.matches('input, textarea, select')) { typing = true; evalBar(); } });
+    on(d, 'focusout', (e) => { if (e.target.matches('input, textarea, select')) { typing = false; setTimeout(evalBar, 140); } });
+  }
+
+  // ---------------------------------------------------------------- reveal, split words, counters, dividers
+  $$('[data-words]').forEach((el) => {
+    let i = 0; const frag = d.createDocumentFragment();
+    el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+    [...el.childNodes].forEach((n) => {
+      if (n.nodeType === 3) n.textContent.split(/(\s+)/).forEach((t) => { if (!t) return; if (/^\s+$/.test(t)) { frag.appendChild(d.createTextNode(' ')); return; } const w = d.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true'); w.innerHTML = `<span style="--i:${i++}">${esc(t)}</span>`; frag.appendChild(w); });
+      else { const w = d.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true'); const s = d.createElement('span'); s.style.setProperty('--i', i++); s.appendChild(n.cloneNode(true)); w.appendChild(s); frag.appendChild(w); }
+    });
+    el.textContent = ''; el.appendChild(frag); el.classList.add('words');
+  });
+  function countUp(el) {
+    const to = Number(el.dataset.count); if (RM || !to) { el.textContent = to.toLocaleString('en-PH'); return; }
+    const t0 = performance.now(), dur = 1200;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString('en-PH'); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  const revealEls = $$('[data-reveal], .words, [data-count], .divider');
+  if ('IntersectionObserver' in W && !RM) {
+    const io = new IntersectionObserver((en) => en.forEach((x) => { if (!x.isIntersecting) return; x.target.classList.add('is-in'); if (x.target.dataset.count) countUp(x.target); io.unobserve(x.target); }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    revealEls.forEach((el) => io.observe(el));
+    setTimeout(() => root.classList.add('reveal-all'), 3500);
+  } else { root.classList.add('reveal-all'); revealEls.forEach((el) => { el.classList.add('is-in'); if (el.dataset.count) el.textContent = Number(el.dataset.count).toLocaleString('en-PH'); }); }
+  $$('.divider path.draw, .divider line.draw').forEach((p) => { try { p.style.setProperty('--len', Math.ceil(p.getTotalLength())); } catch (e) { /* not rendered */ } });
+
+  // ---------------------------------------------------------------- tabs and rails
+  $$('[role="tablist"]').forEach((tl) => {
+    const tabs = $$('[role="tab"]', tl);
+    const pick = (t) => { tabs.forEach((x) => { const sel = x === t; x.setAttribute('aria-selected', String(sel)); x.tabIndex = sel ? 0 : -1; const p = d.getElementById(x.getAttribute('aria-controls')); if (p) p.hidden = !sel; }); };
+    tabs.forEach((t, i) => { on(t, 'click', () => pick(t)); on(t, 'keydown', (e) => { const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (k) { const n = tabs[(i + k + tabs.length) % tabs.length]; n.focus(); pick(n); } }); });
+  });
+  $$('[data-rail-nav]').forEach((nav) => { const rail = d.getElementById(nav.dataset.railNav); $$('button', nav).forEach((b) => on(b, 'click', () => rail && rail.scrollBy({ left: Number(b.dataset.dir) * rail.clientWidth * .8, behavior: RM ? 'auto' : 'smooth' }))); });
+
+  // ---------------------------------------------------------------- store status, worked out in Manila time from the hours on record
+  const dayFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false });
+  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const hm = (m) => { const h = Math.floor(m / 60), mm = m % 60, ap = h >= 12 ? 'PM' : 'AM', h12 = ((h + 11) % 12) + 1; return mm ? `${h12}:${String(mm).padStart(2, '0')} ${ap}` : `${h12} ${ap}`; };
+  function storeStatus(hours) {
+    const parts = Object.fromEntries(dayFmt.formatToParts(new Date()).map((p) => [p.type, p.value]));
+    const day = DAYS.indexOf(parts.weekday), now = (Number(parts.hour) % 24) * 60 + Number(parts.minute);
+    const today = hours[day];
+    if (today && now >= today[0] && now < today[1]) return { open: true, text: `Open now, until ${hm(today[1])}`, day };
+    for (let k = 0; k < 8; k++) { const dd = (day + k) % 7, h = hours[dd]; if (h && (k > 0 || now < h[0])) return { open: false, text: `Closed, opens ${k === 0 ? 'today' : k === 1 ? 'tomorrow' : DAYS[dd]} ${hm(h[0])}`, day }; }
+    return { open: false, text: 'Closed', day };
+  }
+  $$('[data-hours]').forEach((el) => { const h = JSON.parse(el.dataset.hours); const s = storeStatus(h); el.textContent = s.text; el.classList.toggle('is-open', s.open); el.hidden = false; const tbl = el.closest('[data-store]') && $(`[data-day="${s.day}"]`, el.closest('[data-store]')); if (tbl) tbl.classList.add('is-today'); });
+
+  // ---------------------------------------------------------------- pointer: tilt + glint, key light, magnetic buttons, cursor
+  if (FINE && !RM) {
+    $$('[data-tilt]').forEach((el) => {
+      const max = Number(el.dataset.tilt) || 6;
+      on(el, 'pointermove', (e) => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; el.style.setProperty('--ry', ((x - .5) * max).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * max).toFixed(2) + 'deg'); el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--my', (y * 100).toFixed(1) + '%'); });
+      on(el, 'pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+    });
+    $$('[data-spot]').forEach((el) => on(el, 'pointermove', (e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--lx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); el.style.setProperty('--ly', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); }));
+    $$('.btn').forEach((b) => {
+      on(b, 'pointermove', (e) => { const r = b.getBoundingClientRect(); b.style.setProperty('--bx', (e.clientX - r.left) + 'px'); b.style.setProperty('--by', (e.clientY - r.top) + 'px'); if (b.classList.contains('btn--lg')) b.style.transform = `translate(${((e.clientX - r.left) / r.width - .5) * 8}px, ${((e.clientY - r.top) / r.height - .5) * 6}px)`; });
+      on(b, 'pointerleave', () => { b.style.transform = ''; });
+    });
+    const cur = $('[data-cursor]');
+    if (cur) {
+      root.classList.add('has-cursor'); let x = -100, y = -100, cx = -100, cy = -100, raf = 0;
+      const loop = () => { cx += (x - cx) * .22; cy += (y - cy) * .22; cur.style.transform = `translate(${cx}px, ${cy}px)`; raf = Math.abs(x - cx) + Math.abs(y - cy) > .3 ? requestAnimationFrame(loop) : 0; };
+      on(d, 'pointermove', (e) => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(loop); const t = e.target.closest('[data-cursor-label], a, button, label, select, input'); const lab = t && t.closest('[data-cursor-label]'); cur.classList.toggle('is-label', !!lab); cur.classList.toggle('is-link', !!t && !lab); $('span', cur).textContent = lab ? lab.dataset.cursorLabel : ''; }, { passive: true });
+      on(d, 'pointerleave', () => { x = y = -100; });
+    }
+  }
+
+  // ---------------------------------------------------------------- scroll loop: header state, sticky bar, parallax
+  const depthEls = (!RM && W.innerWidth > 760) ? $$('[data-depth]') : [];
+  const inView = new Set();
+  if (depthEls.length && 'IntersectionObserver' in W) { const io = new IntersectionObserver((en) => en.forEach((x) => (x.isIntersecting ? inView.add(x.target) : inView.delete(x.target))), { rootMargin: '20% 0px' }); depthEls.forEach((el) => io.observe(el)); }
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false; const y = W.scrollY, vh = W.innerHeight;
+      hdr && hdr.classList.toggle('is-solid', y > 24 || !!megaOpen);
+      evalBar();
+      inView.forEach((el) => { const r = el.getBoundingClientRect(); const k = (r.top + r.height / 2 - vh / 2) / vh; el.style.transform = `translate3d(0, ${(-k * Number(el.dataset.depth) * 100).toFixed(1)}px, 0)`; });
+    });
+  }
+  on(W, 'scroll', onScroll, { passive: true }); onScroll();
+
+  // ---------------------------------------------------------------- hero: two worlds, the ball changes skin with the side you lean to
+  const hero = $('[data-hero]');
+  if (hero) {
+    const setSide = (s) => { hero.dataset.side = s || ''; const c = $('canvas[data-ball]', hero); const b = c && W.TBall && W.TBall.all.get(c); if (b) b.skin(s === 'racket' ? 'tennis' : 'golf'); };
+    $$('[data-world]', hero).forEach((w) => { on(w, 'pointerenter', () => FINE && setSide(w.dataset.world)); on(w, 'focus', () => setSide(w.dataset.world)); });
+    on($('[data-worlds]', hero), 'pointerleave', () => setSide(''));
+    if (!FINE && !RM) { let s = 0; setInterval(() => { if (d.hidden) return; s = 1 - s; const c = $('canvas[data-ball]', hero); const b = c && W.TBall && W.TBall.all.get(c); if (b) b.skin(s ? 'tennis' : 'golf'); }, 4200); }
+  }
+
+  // ---------------------------------------------------------------- splash: once per session, any input skips it
+  const sp = $('[data-splash]');
+  if (sp && root.classList.contains('splash-on')) {
+    sp.hidden = false; ss.set('icon.splash', '1');
+    let gone = false; const end = () => { if (gone) return; gone = true; sp.classList.add('is-out'); setTimeout(() => { sp.hidden = true; root.classList.remove('splash-on'); }, 760); };
+    setTimeout(end, 1500); ['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach((ev) => on(W, ev, end, { once: true, passive: true }));
+  }
+})(window, document);
