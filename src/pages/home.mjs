@@ -312,7 +312,7 @@ ${offerCurrent()}
   <div class="stores">${STORES.map((s, i) => storeCard(s, { i })).join('')}</div>
 </div></section>
 
-${voicesCurrent()}
+${voicesSpot()}
 
 <section class="band band--grey" aria-labelledby="journal-h"><div class="wrap">
   <div class="head head--split"><div>${kicker('The Clubhouse journal')}<h2 class="h2" id="journal-h" data-words>Know your <span class="it">gear.</span></h2></div><a class="link" href="${u('/journal/')}">All guides ${ico('arrow')}</a></div>
