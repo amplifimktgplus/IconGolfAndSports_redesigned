@@ -858,5 +858,19 @@
   "h": 420,
   "bytes": 21958,
   "ai": false
+ },
+ "promo-x-purestrike": {
+  "file": "promo-x-purestrike.webp",
+  "w": 380,
+  "h": 940,
+  "bytes": 57706,
+  "ai": false
+ },
+ "promo-x-purestrike-600": {
+  "file": "promo-x-purestrike-600.webp",
+  "w": 243,
+  "h": 600,
+  "bytes": 60112,
+  "ai": false
  }
 }

@@ -332,12 +332,27 @@ function promoReel() {
       ${chips(['Flag lock up to 350 yards', 'OLED display', 'IP54 weather resistant'])}
       <div class="pslide__cta">${btn('Shop Blue Tees', brandHref('BLUE TEES GOLF'), 'btn--white')}</div></div>
     <div class="pslide__vis">${pic('promo-bluetees', 'pslide__photo', '(max-width: 760px) 86vw, 40vw', 'The Blue Tees Series 4 Ultra rangefinder and its case, in a black golf bag')}</div>` });
-  S.push({ tone: 'light', mod: 'strike', label: 'Babolat Pure Strike', html: `
-    <div class="pslide__copy">${kick(['Babolat'], 'Pure Strike', false)}
+  // order: dark and light grounds take turns (the Babolat slide went dark on 18 Dec 2026)
+  if (table) S.push({ tone: 'light', mod: 'table', label: 'Rocket table tennis table', html: `
+    <div class="pslide__copy">${kick(['Rocket'], 'Table tennis', false)}
+      <h3 class="pslide__h">Serve. Smash. <span class="it">Score.</span></h3>
+      <p class="pslide__p">The ${esc(table.name)}, ${peso(table.price)}.</p>
+      <div class="pslide__cta">${btn('Buy now', dirOf(table.path))}</div></div>
+    <div class="pslide__vis">${pic('promo-p-rockettable', 'pslide__table', '(max-width: 760px) 86vw, 40vw', table.name)}</div>` });
+  // Pure Strike on a lit stage: the racket cut out of its studio white (tools/promo_images.py cutout), floating in a red
+  // light over a court line, under haze and grain (the owner: "more dramatic/cinematic, white bg looks very empty")
+  S.push({ tone: 'dark', mod: 'strike', label: 'Babolat Pure Strike', html: `
+    <div class="pslide__copy">${kick(['Babolat'], 'Pure Strike', true)}
       <h3 class="pslide__h">Dictate <span class="it">the game.</span></h3>
       <p class="pslide__p">Babolat Pure Strike tennis rackets${strikes.length ? `, from ${peso(Math.min(...strikes.map((p) => p.price)))}` : ''}.</p>
-      <div class="pslide__cta">${btn('Shop Babolat', brandHref('BABOLAT'))}</div></div>
-    <div class="pslide__vis">${pic('promo-p-purestrike', 'pslide__hero', '(max-width: 760px) 60vw, 24vw', ps ? ps.name : '')}</div>` });
+      <div class="pslide__cta">${btn('Shop Babolat', brandHref('BABOLAT'), 'btn--white')}</div></div>
+    <div class="pslide__vis pslide__stage"><span class="pslide__glow" aria-hidden="true"></span><span class="pslide__line" aria-hidden="true"></span>${pic('promo-x-purestrike', 'pslide__hero', '(max-width: 760px) 40vw, 16vw', ps ? ps.name : '')}</div>` });
+  if (bags.length) S.push({ tone: 'navy', mod: 'sale', label: '40% off golf bags', html: `
+    <div class="pslide__copy">${kick(['G/FORE'], 'Golf bags', true)}
+      <h3 class="pslide__h pslide__h--big">40% <span class="it">off.</span></h3>
+      <p class="pslide__p">Select styles. Don't miss out.</p>
+      <div class="pslide__cta">${btn('Shop golf bags', TYPE_PATH('golf', 'bags'), 'btn--white')}</div></div>
+    <div class="pslide__vis pslide__bags">${bags.map(([p, im], i) => `<a class="pslide__bag" href="${u(dirOf(p.path))}" style="--i:${i}">${pic(im, '', '(max-width: 760px) 26vw, 11vw', p.name)}<span class="pslide__bagp"><b>${peso(p.price)}</b><s>${peso(p.compare)}</s></span></a>`).join('')}</div>` });
   S.push({ tone: 'dark', mod: 'l6', label: 'Voice Caddie L6', html: `
     <div class="pslide__copy">${kick(['Voice Caddie'], 'Laser rangefinder', true)}
       <h3 class="pslide__h">L6. <span class="it">Fast, durable.</span></h3>
@@ -345,18 +360,6 @@ function promoReel() {
       ${chips(['Spot Measuring', 'Pin Tracer', 'Colour OLED display'])}
       <div class="pslide__cta">${btn('Shop Voice Caddie', brandHref('VOICE CADDIE'), 'btn--white')}</div></div>
     <div class="pslide__vis">${pic('promo-l6', 'pslide__photo', '(max-width: 760px) 86vw, 36vw', 'Two Voice Caddie L6 laser rangefinders, black and silver')}</div>` });
-  if (table) S.push({ tone: 'light', mod: 'table', label: 'Rocket table tennis table', html: `
-    <div class="pslide__copy">${kick(['Rocket'], 'Table tennis', false)}
-      <h3 class="pslide__h">Serve. Smash. <span class="it">Score.</span></h3>
-      <p class="pslide__p">The ${esc(table.name)}, ${peso(table.price)}.</p>
-      <div class="pslide__cta">${btn('Buy now', dirOf(table.path))}</div></div>
-    <div class="pslide__vis">${pic('promo-p-rockettable', 'pslide__table', '(max-width: 760px) 86vw, 40vw', table.name)}</div>` });
-  if (bags.length) S.push({ tone: 'navy', mod: 'sale', label: '40% off golf bags', html: `
-    <div class="pslide__copy">${kick(['G/FORE'], 'Golf bags', true)}
-      <h3 class="pslide__h pslide__h--big">40% <span class="it">off.</span></h3>
-      <p class="pslide__p">Select styles. Don't miss out.</p>
-      <div class="pslide__cta">${btn('Shop golf bags', TYPE_PATH('golf', 'bags'), 'btn--white')}</div></div>
-    <div class="pslide__vis pslide__bags">${bags.map(([p, im], i) => `<a class="pslide__bag" href="${u(dirOf(p.path))}" style="--i:${i}">${pic(im, '', '(max-width: 760px) 26vw, 11vw', p.name)}<span class="pslide__bagp"><b>${peso(p.price)}</b><s>${peso(p.compare)}</s></span></a>`).join('')}</div>` });
   const n = S.length, two = (i) => String(i).padStart(2, '0');
   return `<section class="band reel" aria-labelledby="reel-h" data-reel>
   <div class="wrap"><div class="head head--split"><div>${kicker('On now')}<h2 class="h2" id="reel-h" data-words>The latest <span class="it">at Icon.</span></h2></div>
@@ -368,19 +371,14 @@ function promoReel() {
 </section>`;
 }
 // Icon's first slide, "Free delivery for website orders above PHP 3,500. Valid for NCR customers only. Order now!",
-// as a band of its own: the threshold drawn as a meter that fills to the goal as it comes into view
+// as a slim marquee (the owner, 18 Dec 2026: "this doesn't have to be this big, it can be an animated marquee"). The
+// whole strip is one link; the moving words are hidden from screen readers, which read the link's own name instead.
 function shipBand() {
-  const goal = SITE.freeAt, ticks = [0, 1000, 2000, 3000, goal];
-  return `<section class="ship" aria-labelledby="ship-h"><div class="wrap ship__in">
-  <div class="ship__copy">${kicker('Delivery')}<h2 class="ship__h" id="ship-h">Free <span class="it">delivery.</span></h2>
-    <p class="ship__p">On website orders above <b>${peso(goal)}</b>. Valid for NCR (Metro Manila) customers only.</p>
-    <div class="ship__cta">${btn('Order now', '/sports/', 'btn--white')}</div></div>
-  <div class="ship__meter" data-reveal aria-hidden="true">
-    <div class="ship__track"><span class="ship__fill"></span><span class="ship__ball"></span></div>
-    <ol class="ship__ticks">${ticks.map((t, i) => `<li style="--t:${(t / goal).toFixed(4)};--i:${i}"${t === goal ? ' class="is-goal"' : ''}>${peso(t)}</li>`).join('')}</ol>
-    <p class="ship__goal">${ico('truck')}<span>Free delivery</span>${ico('check')}</p>
-  </div>
-</div></section>`;
+  const item = `<span class="shipq__i">${ico('truck')}<b>Free delivery</b><span>On website orders above <em>${peso(SITE.freeAt)}</em></span><span>NCR (Metro Manila) only</span><span class="shipq__go">Order now ${ico('arrow')}</span></span>`;
+  const half = `<span class="shipq__half">${item.repeat(4)}</span>`;
+  return `<a class="shipq" href="${u('/sports/')}" aria-label="Free delivery on website orders above ${peso(SITE.freeAt)}, for NCR (Metro Manila) customers only. Order now.">
+  <span class="shipq__run" aria-hidden="true">${half}${half}</span>
+</a>`;
 }
 
 export function homePage() {
