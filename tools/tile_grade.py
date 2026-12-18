@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """tools/tile_grade.py: the sport tiles, cropped to the tile's 4:5 and given ONE grade, so the row reads as a set.
 
-Sources: the photos the operator supplied (assets/source/supplied/tiles/) and, where none is in use, the earlier AI stills
-(assets/generated/gen-act-*.png). Every image gets the same steps with the same numbers:
+Sources (since 18 Dec 2026): seven real gear photos from Pexels (assets/source/stock-tiles/), one per sport, given ONE
+cinematic grade (cinematic() below). The EXTRAS keep the gentler house grade (grade()), whose steps are:
   1. contrast and exposure pulled most of the way toward a common range (black point, white point, middle grey),
   2. a partial grey-world balance (casts from indoor lights and blue courts eased, not erased),
   3. one gentle S-curve with lifted blacks and a soft highlight roll-off,
@@ -26,18 +26,19 @@ SUP = os.path.join(PROJ, 'assets', 'source', 'supplied', 'tiles')
 OUT = os.path.join(PROJ, 'src', 'assets', 'img')
 
 # sport: (source file, crop box as fractions x0, y0, x1, y1 of the source, AI still?)
-# Golf is the operator's photo and sets the look; the other six are AI stills made in the operator's ChatGPT to match
-# it (17 Dec 2026, prompts in assets/generated/prompts.json): one athlete from behind, head to mid-thigh, golden side
-# light. Their 2:3 frames lose the bottom (and a little headroom) to make 4:5; badminton keeps the top for the shuttle.
+# 18 Dec 2026: the owner asked for tiles like Titleist's selector cards: a different gear close-up per sport, one look,
+# real photographs (the AI gear stills "all look fake"). Seven Pexels photos (Pexels licence; credits in REFORGE.md),
+# each cropped to 4:5 on its gear, then given the one cinematic grade below.
 GEN = os.path.join(PROJ, 'assets', 'generated')
+STOCK = os.path.join(PROJ, 'assets', 'source', 'stock-tiles')
 TILES = {
-    'golf': (os.path.join(SUP, 'golf.png'), (140 / 1254, 0, 1143 / 1254, 1), False),
-    'tennis': (os.path.join(GEN, 'gen-tile-tennis.png'), (0, 0.05, 1, 0.8833), True),
-    'badminton': (os.path.join(GEN, 'gen-tile-badminton.png'), (0, 0, 1, 0.8333), True),
-    'pickleball': (os.path.join(GEN, 'gen-tile-pickleball.png'), (0, 0.05, 1, 0.8833), True),
-    'padel': (os.path.join(GEN, 'gen-tile-padel.png'), (0, 0.05, 1, 0.8833), True),
-    'tabletennis': (os.path.join(GEN, 'gen-tile-tabletennis.png'), (0, 0.05, 1, 0.8833), True),
-    'swim': (os.path.join(GEN, 'gen-tile-swim.png'), (0, 0.05, 1, 0.8833), True),
+    'golf': (os.path.join(STOCK, 'pexels-6572957.jpg'), (0.3533, 0, 0.8867, 1), False),        # ball on a tee, low sun
+    'tennis': (os.path.join(STOCK, 'pexels-5739121.jpg'), (0, 0, 1, 0.8333), False),           # racket and ball on clay
+    'pickleball': (os.path.join(STOCK, 'pexels-17299530.jpg'), (0.356, 0, 0.844, 1), False),   # paddle against the net
+    'padel': (os.path.join(STOCK, 'pexels-40775999.jpg'), (0, 0.0836, 1, 0.9166), False),      # balls, net and shadows
+    'badminton': (os.path.join(STOCK, 'pexels-12058678.jpg'), (0, 0.25, 1, 0.9423), False),    # shuttle on a wood deck
+    'tabletennis': (os.path.join(STOCK, 'pexels-976873.jpg'), (0.2333, 0, 0.7667, 1), False),  # bat and ball, bokeh
+    'swim': (os.path.join(STOCK, 'pexels-8028456.jpg'), (0, 0.08, 1, 0.9133), False),          # goggles and cap
 }
 W, H = 800, 1000
 # other photos the operator supplied, given the same grade: name: (source, crop box as fractions, [(w, h), ...])
@@ -91,6 +92,43 @@ def grade(im):
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
 
 
+def cinematic(im, seed=0):
+    """the tiles' grade: the same exposure evening as grade(), then a moodier film look: a deeper S-curve with matte
+    blacks and a rolled highlight, a teal-and-amber split, greens eased toward olive, a soft warm halation on the
+    brightest areas, a vignette and a fine grain. Same numbers for every tile, so the row reads as one set."""
+    a = np.asarray(im.convert('RGB'), dtype=np.float32) / 255
+    L = lum(a)
+    lo, hi = np.percentile(L, 1), np.percentile(L, 99.5)
+    lo2, hi2 = lo + (0.02 - lo) * 0.7, hi + (0.97 - hi) * 0.7
+    a = np.clip((a - lo) / max(hi - lo, 1e-3), 0, 1) * (hi2 - lo2) + lo2
+    med = float(np.median(lum(a)))
+    target = med + (0.36 - med) * 0.75
+    g = np.clip(np.log(max(target, 1e-3)) / np.log(max(med, 1e-3)), 0.75, 1.6)
+    a = np.clip(a, 0, 1) ** g
+    mean = a.reshape(-1, 3).mean(0)
+    a = np.clip(a * (1 + 0.4 * (mean.mean() / np.maximum(mean, 1e-3) - 1)), 0, 1)
+    k = 2.2
+    a = 0.045 + (0.5 + 0.5 * np.tanh(k * (a - 0.5)) / np.tanh(k * 0.5)) * (0.94 - 0.045)
+    L = lum(a)[..., None]
+    a = a + (1 - smooth(0.0, 0.6, L)) * np.array([-0.035, 0.012, 0.05], dtype=np.float32) + smooth(0.45, 1.0, L) * np.array([0.05, 0.022, -0.038], dtype=np.float32)
+    r, gr, b = a[..., 0], a[..., 1], a[..., 2]
+    green = np.clip((gr - np.maximum(r, b)) * 4, 0, 1)[..., None]
+    a = a * (1 - 0.35 * green) + (lum(a)[..., None] * np.array([1.02, 1.0, 0.86], dtype=np.float32)) * 0.35 * green
+    L = lum(a)[..., None]
+    a = L + (a - L) * 0.84
+    hi_mask = smooth(0.62, 0.95, lum(a))
+    glow = np.asarray(Image.fromarray((np.clip(a * hi_mask[..., None], 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(max(a.shape[:2]) / 60)), dtype=np.float32) / 255
+    a = 1 - (1 - a) * (1 - glow * np.array([0.28, 0.2, 0.12], dtype=np.float32))
+    h, w = a.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    rr = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2) / np.sqrt(2)
+    a = a * (1 - 0.24 * smooth(0.35, 1.0, rr))[..., None]
+    rng = np.random.default_rng(4000 + seed)
+    L = lum(a)
+    a = a + (rng.normal(0, 0.008, (h, w)).astype(np.float32) * (1 - np.clip(np.abs(L - 0.5) * 1.3, 0, 0.85)))[..., None]
+    return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
+
+
 def main():
     data_path = os.path.join(PROJ, 'src', 'data', 'images.json')
     data = json.load(open(data_path))
@@ -107,11 +145,11 @@ def main():
         elif cw / ch < 0.8:
             nh = round(cw / 0.8); crop = crop.crop((0, (ch - nh) // 2, cw, (ch - nh) // 2 + nh))
         before.append(crop.resize((240, 300), Image.LANCZOS))
-        g = grade(crop)
+        g = cinematic(crop, len(before))
         for size, key in (((W, H), f'tile-{sport}'), ((480, 600), f'tile-{sport}-480')):
             o = g.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.2, percent=55, threshold=2))
             p = os.path.join(OUT, key + '.webp')
-            o.save(p, 'WEBP', quality=82, method=6)
+            o.save(p, 'WEBP', quality=74, method=6)  # textured courts and wood weigh a lot at 82; 74 holds the look
             data[key] = {'file': key + '.webp', 'w': size[0], 'h': size[1], 'bytes': os.path.getsize(p), 'ai': ai}
         after.append(g.resize((240, 300), Image.LANCZOS))
     for name, (src, (fx0, fy0, fx1, fy1), sizes) in EXTRAS.items():
