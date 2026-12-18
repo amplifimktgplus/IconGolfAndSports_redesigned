@@ -740,4 +740,65 @@
       on(el, 'pointerleave', () => { TILT.forEach((p) => el.style.removeProperty(p)); el.classList.remove('is-tilt'); });
     });
   }
+
+  // ---------------------------------------------------------------- the promo reel (home, 18 Dec 2026)
+  // A sideways track of slides that snaps. The bars show where you are; while the reel is in view the current bar
+  // fills and the next slide comes in when it is full. Pointing at the slides or focusing inside them holds the bar;
+  // the first sideways swipe, drag, arrow or bar click hands control to the visitor, and it stops moving on its own.
+  // The pause button stops and restarts it. With reduced motion it never moves on its own.
+  $$('[data-reel]').forEach((reel) => {
+    const track = $('[data-reel-track]', reel), slides = track ? $$('.pslide', track) : [];
+    if (!slides.length) return;
+    const bars = $$('.reel__bars button', reel), num = $('[data-reel-n]', reel), play = $('[data-reel-play]', reel);
+    let cur = 0, raf = 0, lock = 0;
+    const mark = (i) => {
+      if (i === cur && slides[i].classList.contains('is-on')) return;
+      cur = i;
+      slides.forEach((s, k) => s.classList.toggle('is-on', k === i));
+      bars.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      if (num) num.textContent = String(i + 1).padStart(2, '0');
+    };
+    const pad = () => parseFloat(W.getComputedStyle(track).paddingLeft) || 0;
+    const nearest = () => {
+      const x = track.scrollLeft + pad(); let best = 0, gap = Infinity;
+      slides.forEach((s, k) => { const g = Math.abs(s.offsetLeft - x); if (g < gap) { gap = g; best = k; } });
+      return best;
+    };
+    const go = (i) => {
+      i = (i + slides.length) % slides.length;
+      lock = Date.now() + 900;
+      track.scrollTo({ left: slides[i].offsetLeft - pad(), behavior: RM ? 'auto' : 'smooth' });
+      mark(i);
+    };
+    on(track, 'scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (Date.now() > lock) mark(nearest()); }); }, { passive: true });
+    const setPlay = (running) => {
+      reel.classList.toggle('is-auto', running);
+      if (play) { play.setAttribute('aria-pressed', String(!running)); play.setAttribute('aria-label', running ? 'Pause the slides' : 'Play the slides'); }
+    };
+    const takeover = () => { if (reel.classList.contains('is-auto')) setPlay(false); };
+    setPlay(!RM);
+    bars.forEach((b, k) => {
+      on(b, 'click', () => { takeover(); go(k); });
+      on($('i', b), 'animationend', () => { if (reel.classList.contains('is-auto') && k === cur) go(cur + 1); });
+    });
+    on($('[data-reel-prev]', reel), 'click', () => { takeover(); go(cur - 1); });
+    on($('[data-reel-next]', reel), 'click', () => { takeover(); go(cur + 1); });
+    on(play, 'click', () => setPlay(!reel.classList.contains('is-auto')));
+    on(track, 'keydown', (e) => {
+      if (e.target !== track || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      e.preventDefault(); takeover(); go(cur + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    on(track, 'pointerdown', takeover);
+    on(track, 'touchstart', takeover, { passive: true });
+    on(track, 'wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) takeover(); }, { passive: true });
+    // what holds the bar (it carries on from where it was when the hold ends)
+    const held = new Set();
+    const hold = (k, v) => { if (v) held.add(k); else held.delete(k); reel.classList.toggle('is-held', held.size > 0); };
+    on(track, 'pointerenter', (e) => { if (e.pointerType === 'mouse') hold('hover', true); });
+    on(track, 'pointerleave', () => hold('hover', false));
+    on(track, 'focusin', () => hold('focus', true));
+    on(track, 'focusout', (e) => { if (!track.contains(e.relatedTarget)) hold('focus', false); });
+    on(d, 'visibilitychange', () => hold('tab', d.hidden));
+    if ('IntersectionObserver' in W) new IntersectionObserver((en) => hold('view', !en[0].isIntersecting), { threshold: 0.35 }).observe(track);
+  });
 })(window, document);
