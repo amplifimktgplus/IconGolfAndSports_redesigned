@@ -705,20 +705,6 @@
   "bytes": 24608,
   "ai": false
  },
- "promo-newarrivals": {
-  "file": "promo-newarrivals.webp",
-  "w": 620,
-  "h": 795,
-  "bytes": 35956,
-  "ai": false
- },
- "promo-newarrivals-420": {
-  "file": "promo-newarrivals-420.webp",
-  "w": 420,
-  "h": 538,
-  "bytes": 19750,
-  "ai": false
- },
  "promo-bluetees": {
   "file": "promo-bluetees.webp",
   "w": 930,
@@ -733,130 +719,130 @@
   "bytes": 33832,
   "ai": false
  },
- "promo-l6": {
-  "file": "promo-l6.webp",
-  "w": 1000,
-  "h": 1033,
-  "bytes": 22086,
+ "promo-ph-arrivals": {
+  "file": "promo-ph-arrivals.webp",
+  "w": 2080,
+  "h": 1600,
+  "bytes": 38718,
   "ai": false
  },
- "promo-l6-600": {
-  "file": "promo-l6-600.webp",
-  "w": 600,
-  "h": 620,
-  "bytes": 12344,
+ "promo-ph-arrivals-1200": {
+  "file": "promo-ph-arrivals-1200.webp",
+  "w": 1200,
+  "h": 923,
+  "bytes": 17306,
   "ai": false
  },
- "promo-x-purestrike": {
-  "file": "promo-x-purestrike.webp",
-  "w": 380,
-  "h": 940,
-  "bytes": 57706,
+ "promo-ph-offer": {
+  "file": "promo-ph-offer.webp",
+  "w": 2400,
+  "h": 1600,
+  "bytes": 43010,
   "ai": false
  },
- "promo-x-purestrike-600": {
-  "file": "promo-x-purestrike-600.webp",
-  "w": 243,
-  "h": 600,
-  "bytes": 60112,
+ "promo-ph-offer-1200": {
+  "file": "promo-ph-offer-1200.webp",
+  "w": 1200,
+  "h": 800,
+  "bytes": 11826,
   "ai": false
  },
- "promo-x-fx500": {
-  "file": "promo-x-fx500.webp",
-  "w": 354,
-  "h": 853,
-  "bytes": 63752,
+ "promo-ph-table": {
+  "file": "promo-ph-table.webp",
+  "w": 2080,
+  "h": 1733,
+  "bytes": 62468,
   "ai": false
  },
- "promo-x-fx500-540": {
-  "file": "promo-x-fx500-540.webp",
-  "w": 224,
-  "h": 540,
-  "bytes": 57408,
+ "promo-ph-table-1200": {
+  "file": "promo-ph-table-1200.webp",
+  "w": 1200,
+  "h": 1000,
+  "bytes": 16828,
   "ai": false
  },
- "promo-x-puredrive": {
-  "file": "promo-x-puredrive.webp",
-  "w": 314,
-  "h": 754,
-  "bytes": 46534,
+ "promo-ph-strike": {
+  "file": "promo-ph-strike.webp",
+  "w": 1800,
+  "h": 1350,
+  "bytes": 407164,
   "ai": false
  },
- "promo-x-puredrive-540": {
-  "file": "promo-x-puredrive-540.webp",
-  "w": 225,
-  "h": 540,
-  "bytes": 53972,
+ "promo-ph-strike-1200": {
+  "file": "promo-ph-strike-1200.webp",
+  "w": 1200,
+  "h": 900,
+  "bytes": 195850,
   "ai": false
  },
- "promo-x-aoballs": {
-  "file": "promo-x-aoballs.webp",
-  "w": 253,
-  "h": 683,
-  "bytes": 16554,
+ "promo-ph-sale": {
+  "file": "promo-ph-sale.webp",
+  "w": 2400,
+  "h": 1600,
+  "bytes": 192194,
   "ai": false
  },
- "promo-x-aoballs-420": {
-  "file": "promo-x-aoballs-420.webp",
-  "w": 156,
-  "h": 420,
-  "bytes": 12568,
+ "promo-ph-sale-1200": {
+  "file": "promo-ph-sale-1200.webp",
+  "w": 1200,
+  "h": 800,
+  "bytes": 59810,
   "ai": false
  },
- "promo-x-rockettable": {
-  "file": "promo-x-rockettable.webp",
-  "w": 892,
-  "h": 615,
-  "bytes": 59142,
+ "promo-ph-l6": {
+  "file": "promo-ph-l6.webp",
+  "w": 2400,
+  "h": 1600,
+  "bytes": 231768,
   "ai": false
  },
- "promo-x-rockettable-560": {
-  "file": "promo-x-rockettable-560.webp",
-  "w": 560,
-  "h": 386,
-  "bytes": 41248,
+ "promo-ph-l6-1200": {
+  "file": "promo-ph-l6-1200.webp",
+  "w": 1200,
+  "h": 800,
+  "bytes": 74782,
   "ai": false
  },
- "promo-x-gfore-twilight": {
-  "file": "promo-x-gfore-twilight.webp",
-  "w": 630,
-  "h": 739,
-  "bytes": 74558,
+ "promo-ph-arrivals-760": {
+  "file": "promo-ph-arrivals-760.webp",
+  "w": 760,
+  "h": 585,
+  "bytes": 9486,
   "ai": false
  },
- "promo-x-gfore-twilight-460": {
-  "file": "promo-x-gfore-twilight-460.webp",
-  "w": 392,
-  "h": 460,
-  "bytes": 43566,
+ "promo-ph-offer-760": {
+  "file": "promo-ph-offer-760.webp",
+  "w": 760,
+  "h": 507,
+  "bytes": 5608,
   "ai": false
  },
- "promo-x-gfore-blue": {
-  "file": "promo-x-gfore-blue.webp",
-  "w": 606,
-  "h": 736,
-  "bytes": 104164,
+ "promo-ph-table-760": {
+  "file": "promo-ph-table-760.webp",
+  "w": 760,
+  "h": 633,
+  "bytes": 8034,
   "ai": false
  },
- "promo-x-gfore-blue-460": {
-  "file": "promo-x-gfore-blue-460.webp",
-  "w": 379,
-  "h": 460,
-  "bytes": 60050,
+ "promo-ph-strike-760": {
+  "file": "promo-ph-strike-760.webp",
+  "w": 760,
+  "h": 570,
+  "bytes": 74910,
   "ai": false
  },
- "promo-x-gfore-stone": {
-  "file": "promo-x-gfore-stone.webp",
-  "w": 611,
-  "h": 731,
-  "bytes": 88428,
+ "promo-ph-sale-760": {
+  "file": "promo-ph-sale-760.webp",
+  "w": 760,
+  "h": 507,
+  "bytes": 26234,
   "ai": false
  },
- "promo-x-gfore-stone-460": {
-  "file": "promo-x-gfore-stone-460.webp",
-  "w": 384,
-  "h": 460,
-  "bytes": 51788,
+ "promo-ph-l6-760": {
+  "file": "promo-ph-l6-760.webp",
+  "w": 760,
+  "h": 507,
+  "bytes": 34446,
   "ai": false
  }
 }

@@ -9,6 +9,7 @@ word, button and badge behind, and writes it at two sizes. Product photos on whi
 
   python3 -I tools/promo_images.py
 """
+import importlib.util
 import json
 import os
 from collections import deque
@@ -22,12 +23,24 @@ OUT = os.path.join(PROJ, 'src', 'assets', 'img')
 
 # name: (source, crop box as fractions x0, y0, x1, y1, [widths])
 CUTS = {
-    # slide 1, NEW ARRIVALS: the two Rocket Fuel rackets and shuttles under the stadium light, no lettering
-    'promo-newarrivals': (os.path.join(LIVE, 'slide1-xohKY2Q.webp'), (0.565, 0, 0.955, 1), [620, 420]),
-    # slide 4, BLUE TEES SERIES 4 ULTRA: the rangefinder and its case in the bag, right of the lettered panel
+    # slide 4, BLUE TEES SERIES 4 ULTRA: the rangefinder and its case in the bag, right of the lettered panel. The owner
+    # held this slide up as the model for all of them (18 Dec 2026): one real photograph across the card.
     'promo-bluetees': (os.path.join(LIVE, 'slide4-ZGobiVB.webp'), (0.535, 0, 1, 1), [930, 560]),
-    # slide 6, VOICE CADDIE L6: the two L6 renders and the flare between them, clear of the lettering and badges
-    'promo-l6': (os.path.join(LIVE, 'slide6-ZhbHlQx.webp'), (0.291, 0.01, 0.705, 0.865), [1000, 600]),
+}
+# the other slides' photographs, after the cut-outs on lit stages "failed so hard" (the products were small catalogue
+# photos blown up past their size, soft on a Retina screen): real photos from Pexels at 2,600 px
+# (assets/source/stock-banners/, credits in REFORGE.md), mirrored and cropped so the subject sits right of the words,
+# and given the tiles' cinematic grade (tools/tile_grade.py cinematic). name: (file, mirror?, crop box, [widths])
+BANNERS = os.path.join(PROJ, 'assets', 'source', 'stock-banners')
+# textured grounds (clay, grass, sky) weigh a lot under the grain: these hold their look at a lower WebP quality
+QUALITY = {'promo-ph-strike': 50, 'promo-ph-l6': 58, 'promo-ph-sale': 60}
+PHOTOS = {
+    'promo-ph-arrivals': ('pexels-7438726.jpg', False, (0, 0.08, 0.8, 0.96), [2400, 1200, 760]),   # three shuttlecocks on a dark floor
+    'promo-ph-offer': ('pexels-19765457.jpg', True, (0, 0, 1, 1), [2400, 1200, 760]),             # tennis balls on a navy court
+    'promo-ph-table': ('pexels-569986.jpg', False, (0, 0, 0.8, 1), [2400, 1200, 760]),            # an orange ball on a blue table
+    'promo-ph-strike': ('pexels-5730305.jpg', True, (0, 0.25, 1, 0.75), [1800, 1200, 760]),       # a racket's shadow striking a ball on clay
+    'promo-ph-sale': ('pexels-919335.jpg', False, (0, 0, 1, 1), [2400, 1200, 760]),               # a golf course at sunset
+    'promo-ph-l6': ('pexels-6230537.jpg', False, (0, 0, 1, 1), [2400, 1200, 760]),                # a links course, the flag far off
 }
 # catalogue product photos at their full 1000 px (the main photo of each product, assets/source/promo-products/all/,
 # fetched from the store's image server), trimmed to the product and kept on their white ground, so they sit on the
@@ -40,16 +53,7 @@ PRODUCTS = {}  # retired 18 Dec 2026: every slide is dark now and uses the cut-o
 # "more dramatic/cinematic", 18 Dec 2026): name: (file, [max sides]); saved as WebP with an alpha channel
 # name: (file, crop box as fractions, [max sides]). Every slide went dark on 18 Dec 2026, its picture filling the
 # whole card ("banner graphics ... should utilize entire card space"), so every product photo is cut out.
-CUTOUTS = {
-    'promo-x-purestrike': ('782578001-5392467613.jpg', (0, 0, 1, 1), [1000, 600]),   # Babolat Pure Strike 100 Gen4 (2025)
-    'promo-x-fx500': ('801586616-5445783508.jpg', (0, 0, 1, 1), [900, 540]),         # Dunlop FX 500 (2026)
-    'promo-x-puredrive': ('725149751-5824788486.jpg', (0, 0, 1, 1), [800, 540]),     # Babolat Pure Drive Gen 11 (2025)
-    'promo-x-aoballs': ('799539121-5423084633.jpg', (0, 0, 1, 1), [700, 420]),       # Dunlop Australian Open, 3 pet
-    'promo-x-rockettable': ('217898031-1527150210.jpg', (0, 0.27, 1, 1), [900, 560]),  # Rocket 15 mm table, below its printed logo
-    'promo-x-gfore-twilight': ('496435964-3253431495.jpg', (0, 0, 1, 1), [740, 460]),
-    'promo-x-gfore-blue': ('560043925-3644445408.jpg', (0, 0, 1, 1), [740, 460]),
-    'promo-x-gfore-stone': ('560037621-3644445422.jpg', (0, 0, 1, 1), [740, 460]),
-}
+CUTOUTS = {}  # retired 18 Dec 2026 with the lit stages; cutout() stays for the next time a product needs its white taken out
 
 
 def cutout(im):
@@ -155,7 +159,29 @@ def main():
             o.save(p, 'WEBP', quality=86, method=6)
             data[key] = {'file': key + '.webp', 'w': size[0], 'h': size[1], 'bytes': os.path.getsize(p), 'ai': False}
         print(name, c.size, '->', sides, '(cut out)')
+    spec = importlib.util.spec_from_file_location('tile_grade', os.path.join(PROJ, 'tools', 'tile_grade.py'))
+    tg = importlib.util.module_from_spec(spec); spec.loader.exec_module(tg)
+    for i, (name, (file, mirror, (fx0, fy0, fx1, fy1), widths)) in enumerate(PHOTOS.items()):
+        im = Image.open(os.path.join(BANNERS, file)).convert('RGB')
+        if mirror:
+            im = im.transpose(Image.FLIP_LEFT_RIGHT)
+        w, h = im.size
+        g = tg.cinematic(im.crop((round(fx0 * w), round(fy0 * h), round(fx1 * w), round(fy1 * h))), 60 + i)
+        for j, tw in enumerate(widths):
+            tw = min(tw, g.width)
+            key = name if j == 0 else f'{name}-{tw}'
+            size = (tw, round(g.height * tw / g.width))
+            o = g if g.size == size else g.resize(size, Image.LANCZOS)
+            p = os.path.join(OUT, key + '.webp')
+            o.save(p, 'WEBP', quality=QUALITY.get(name, 68), method=6)
+            data[key] = {'file': key + '.webp', 'w': size[0], 'h': size[1], 'bytes': os.path.getsize(p), 'ai': False}
+        print(name, g.size, '->', widths)
     data.pop('promo-rocket-table', None)
+    # retired with the lit stages: the cut-outs and the crops of Icon's other slides
+    for k in [k for k in data if k.startswith('promo-x-') or k.startswith('promo-newarrivals') or k.startswith('promo-l6')]:
+        f = os.path.join(OUT, data.pop(k)['file'])
+        if os.path.exists(f):
+            os.remove(f)
     for k in [k for k in data if k.startswith('promo-p-')]:  # the light slides' photos on white, retired
         f = os.path.join(OUT, data.pop(k)['file'])
         if os.path.exists(f):

@@ -1,9 +1,8 @@
 /* ================================================================ the promo reel and free delivery (18 Dec 2026)
-   Icon's slider banners, remade in code (home.mjs promoReel / shipBand, site.js). Every slide is one picture across
-   the whole card: a lit stage (a key light, a court line, sometimes a giant outlined figure), the product set on its
-   right (cut out of its studio white, or the photography cut from Icon's own slides), and the words over the stage's
-   dark left side, kept readable by a shade. Grain over everything. The reel loops, keeps the slide in view centred,
-   and moves on by itself until the visitor takes over. */
+   Icon's slider banners, remade in code (home.mjs promoReel / shipBand, site.js). Every slide is one real photograph
+   across the whole card with the words over its dark left side, kept readable by a shade; grain over everything. (Lit
+   stages with cut-out products came before; at full card size the small catalogue photos went soft, and they were
+   dropped.) The reel loops, keeps the slide in view centred, and moves on by itself until the visitor takes over. */
 
 .reel { padding-bottom: clamp(40px, 5vw, 72px); overflow: hidden; }
 .reel__nav { display: flex; align-items: center; gap: 10px; }
@@ -68,63 +67,20 @@
 .pslide__more:hover { opacity: 1; text-decoration: underline; text-underline-offset: .35em; }
 .pslide__more .ico { width: 15px; height: 15px; }
 
-/* the stage */
-.pslide__glow { position: absolute; left: 70%; top: 46%; width: 74%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, var(--glow), transparent 72%); animation: stage-breathe 8s ease-in-out infinite; }
-.pslide__line { position: absolute; left: 34%; right: -12%; bottom: 13%; height: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .55) 30%, rgba(255, 255, 255, .55) 70%, rgba(255, 255, 255, 0)); box-shadow: 0 0 22px rgba(255, 255, 255, .25); transform: rotate(-7deg); }
-.pslide__big { position: absolute; right: 2%; top: 50%; translate: 0 -50%; font: 800 clamp(11rem, 28vw, 25rem)/.8 var(--f-display); font-stretch: 125%; letter-spacing: -.03em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .1); pointer-events: none; }
-.pslide__cut { position: absolute; width: auto; filter: drop-shadow(0 34px 28px rgba(0, 0, 0, .62)); }
-.pslide__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s var(--ease); }
-.pslide__floor { position: absolute; left: 50%; bottom: 6%; width: 82%; height: 15%; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .75), rgba(0, 0, 0, 0)); }
-.pslide:hover .pslide__photo { scale: 1.03; }
-@keyframes stage-breathe { 50% { opacity: .78; scale: .95; } }
-
-/* new arrivals: the rackets under the stadium light, the old banner's repeated words drifting behind them */
-.pslide--arrivals { --ground: #000000; --glow: rgba(255, 255, 255, .14); }
-.pslide--arrivals .pslide__glow { left: 68%; top: 2%; width: 84%; }
-.pslide--arrivals .pslide__photo { top: -6%; height: 112%; object-fit: contain; object-position: 62% 50%; mix-blend-mode: screen; -webkit-mask: radial-gradient(62% 74% at 62% 50%, #000 58%, transparent 100%); mask: radial-gradient(62% 74% at 62% 50%, #000 58%, transparent 100%); }
-.pslide__echo { position: absolute; left: 0; top: 50%; display: flex; width: max-content; margin: 0; translate: 0 -50%; pointer-events: none; animation: promo-echo 52s linear infinite; }
-.pslide__echo span { padding-right: .4em; font: 800 clamp(5rem, 12vw, 11rem)/1 var(--f-display); font-stretch: 125%; text-transform: uppercase; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .08); }
-@keyframes promo-echo { to { transform: translateX(-50%); } }
-/* the racket offer: a Dunlop and a Babolat crossed in a blue light, the AO can in front, "1+1" behind */
-.pslide--offer { --ground: #060A11; --glow: rgba(62, 135, 198, .55); }
-.pslide--offer .pslide__glow { left: 72%; top: 44%; width: 78%; }
-.pslide--offer .pslide__racket { top: 53%; left: 50%; height: 100%; transition: transform .8s var(--ease); }
-.pslide--offer .pslide__racket--a { transform: translate(-82%, -52%) rotate(-16deg); }
-.pslide--offer .pslide__racket--b { transform: translate(-18%, -52%) rotate(16deg); }
-.pslide--offer:hover .pslide__racket--a { transform: translate(-86%, -53%) rotate(-19deg); }
-.pslide--offer:hover .pslide__racket--b { transform: translate(-14%, -53%) rotate(19deg); }
-.pslide--offer .pslide__can { left: 50%; bottom: 4%; height: 40%; transform: translateX(-50%); }
-/* Blue Tees: the photograph across two thirds of the card */
+/* every slide's picture: one real photograph across the whole card (the owner held up the Blue Tees slide as the model,
+   18 Dec 2026), cropped per slide so the subject sits right of the words; on phones it fills the square on top */
+.pslide__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); transition: scale 1.4s var(--ease); }
+.pslide__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 1.4s var(--ease); }
+.pslide:hover :is(.pslide__bg, .pslide__photo) { scale: 1.03; }
+.pslide--arrivals { --ground: #0B0C0E; --pos: 50% 40%; --pos-m: 58% 50%; }
+.pslide--offer { --ground: #0C1020; --pos: 50% 62%; --pos-m: 66% 50%; }
 .pslide--bluetees { --ground: #090A0D; }
 .pslide--bluetees .pslide__set { width: 78%; }
 .pslide--bluetees .pslide__photo { object-position: 50% 56%; -webkit-mask: linear-gradient(90deg, transparent, #000 30%); mask: linear-gradient(90deg, transparent, #000 30%); }
-/* the Rocket table under a cool top light, on its own shadow */
-.pslide--table { --ground: #070A10; --glow: rgba(110, 160, 220, .42); }
-.pslide--table .pslide__glow { left: 70%; top: 26%; width: 86%; }
-.pslide--table .pslide__table { left: 50%; top: 50%; width: 96%; transform: translate(-50%, -47%); }
-.pslide--table .pslide__line { bottom: 9%; transform: rotate(-4deg); }
-/* Pure Strike: one racket, large and diagonal, floating in a red key light over a court line */
-.pslide--strike { --ground: #0C0B10; --glow: rgba(228, 44, 56, .62); background: radial-gradient(120% 95% at 80% 10%, #22090E 0%, #0C0B10 52%, #060709 100%); }
-.pslide--strike .pslide__glow { left: 72%; top: 38%; width: 80%; }
-.pslide--strike .pslide__line { bottom: 15%; transform: rotate(-8deg); }
-.pslide--strike .pslide__hero { top: 50%; left: 50%; height: 132%; filter: drop-shadow(0 36px 28px rgba(0, 0, 0, .65)) drop-shadow(0 0 24px rgba(228, 44, 56, .3)); transform: translate(-50%, -50%) rotate(-34deg); animation: strike-float 7s ease-in-out infinite; transition: transform 1s var(--ease); }
-.pslide--strike:hover .pslide__hero { transform: translate(-50%, -52%) rotate(-31deg); }
-@keyframes strike-float { 50% { translate: 0 -12px; } }
-/* the sale: the three G/FORE bags actually at 40% off, standing in a sky light, "40%" behind, each with its price */
-.pslide--sale { --ground: var(--night); --glow: rgba(109, 164, 212, .34); --shade: 54%; }
-.pslide--sale .pslide__glow { left: 72%; top: 40%; width: 80%; }
-.pslide--sale .pslide__line { bottom: 9%; transform: rotate(-3deg); }
-.pslide__bag { position: absolute; bottom: 6%; left: calc(25% + var(--i) * 28%); display: flex; flex-direction: column; align-items: center; gap: 10px; height: 82%; translate: -50% 0; color: #FFFFFF; text-decoration: none; transition: translate .5s var(--ease); }
-.pslide__bag:nth-child(2) { z-index: 1; height: 88%; }
-.pslide__bag .pslide__cut { position: relative; flex: 1; min-height: 0; height: auto; max-height: 100%; }
-.pslide__bag:hover { translate: -50% -8px; }
-.pslide__bagp { display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 11px; border-radius: var(--r); background: #FFFFFF; color: var(--ink); font-size: 12.5px; white-space: nowrap; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .6); }
-.pslide__bagp b { font: 700 14px/1 var(--f-sans); }
-.pslide__bagp s { color: var(--ink-3); }
-/* Voice Caddie L6: the renders lifted off their black, in a red light */
-.pslide--l6 { --ground: #050506; --glow: rgba(200, 32, 44, .34); }
-.pslide--l6 .pslide__glow { left: 72%; top: 52%; width: 82%; }
-.pslide--l6 .pslide__photo { top: -4%; height: 108%; object-fit: contain; mix-blend-mode: screen; -webkit-mask: radial-gradient(closest-side, #000 74%, transparent); mask: radial-gradient(closest-side, #000 74%, transparent); }
+.pslide--table { --ground: #071029; --pos: 50% 52%; --pos-m: 72% 50%; }
+.pslide--strike { --ground: #140B07; --pos: 50% 4%; --pos-m: 56% 40%; }
+.pslide--sale { --ground: var(--night); --pos: 50% 62%; --pos-m: 50% 50%; }
+.pslide--l6 { --ground: #0B100C; --pos: 50% 58%; --pos-m: 60% 50%; }
 
 /* a slide coming into place: the words rise in turn, the picture settles (not on the quiet jump the loop makes) */
 @keyframes promo-rise { from { opacity: 0; transform: translateY(14px); } }
@@ -134,8 +90,7 @@
 .pslide.is-on:not(.is-quiet) .pslide__copy > :nth-child(3) { animation-delay: .12s; }
 .pslide.is-on:not(.is-quiet) .pslide__copy > :nth-child(4) { animation-delay: .18s; }
 .pslide.is-on:not(.is-quiet) .pslide__copy > :nth-child(5) { animation-delay: .24s; }
-.pslide.is-on:not(.is-quiet) :is(.pslide__photo, .pslide__racket, .pslide__can, .pslide__table, .pslide__bag) { animation: promo-settle 1.6s var(--ease) backwards; }
-.pslide--strike.is-on:not(.is-quiet) .pslide__hero { animation: promo-settle 1.6s var(--ease) backwards, strike-float 7s ease-in-out infinite; }
+.pslide.is-on:not(.is-quiet) :is(.pslide__bg, .pslide__photo) { animation: promo-settle 1.6s var(--ease) backwards; }
 
 /* ---------------------------------------------------------------- free delivery: a slim marquee (18 Dec 2026)
    In Icon blue, so it reads as its own strip between the grey arrivals and the navy rooms. One link across the page; the
@@ -166,20 +121,8 @@
   .pslide::before { inset: auto 0 0 0; width: auto; --shade: auto; height: 64%; background: linear-gradient(0deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 90%, transparent) 58%, transparent 100%); }
   .pslide__vis { position: relative; inset: auto; flex: none; aspect-ratio: 1 / 1; }
   .pslide__set, .pslide--bluetees .pslide__set { inset: 0; width: auto; }
-  .pslide__glow, .pslide--arrivals .pslide__glow, .pslide--offer .pslide__glow, .pslide--table .pslide__glow, .pslide--strike .pslide__glow, .pslide--sale .pslide__glow, .pslide--l6 .pslide__glow { left: 50%; top: 44%; width: 116%; }
-  .pslide--arrivals .pslide__glow { top: 0; }
-  .pslide__big { right: 50%; translate: 50% -50%; font-size: clamp(8rem, 44vw, 12rem); }
-  .pslide__line { left: -12%; }
+  .pslide__bg { object-position: var(--pos-m, 50% 50%); }
   .pslide--bluetees .pslide__photo { -webkit-mask: linear-gradient(0deg, transparent, #000 26%); mask: linear-gradient(0deg, transparent, #000 26%); }
-  .pslide--arrivals .pslide__photo { object-position: 50% 50%; }
-  .pslide__echo { display: none; }
-  .pslide--offer .pslide__racket { top: 48%; height: 90%; }
-  .pslide--offer .pslide__can { bottom: 7%; height: 32%; }
-  .pslide--strike .pslide__hero { top: 46%; height: 100%; }
-  .pslide__bag { left: calc(19% + var(--i) * 31%); bottom: 11%; height: 70%; }
-  .pslide__bag:nth-child(2) { height: 76%; }
-  .pslide__bagp { flex-direction: column; align-items: center; padding: 5px 7px; gap: 2px; font-size: 10.5px; }
-  .pslide__bagp b { font-size: 12px; }
   .pslide__copy { width: auto; margin-top: -3%; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 20px 26px; text-align: center; }
   .pslide__k, .pslide__chips, .pslide__cta { justify-content: center; }
   .pslide__h { font-size: clamp(1.8rem, 8.4vw, 2.5rem); }
@@ -195,7 +138,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pslide.is-on .pslide__copy > *, .pslide.is-on :is(.pslide__photo, .pslide__racket, .pslide__can, .pslide__table, .pslide__bag, .pslide__hero), .pslide__echo, .pslide__glow, .pslide--strike .pslide__hero { animation: none !important; }
-  .pslide__photo, .pslide__racket, .pslide__hero, .pslide__bag { transition: none; }
+  .pslide.is-on .pslide__copy > *, .pslide.is-on :is(.pslide__bg, .pslide__photo) { animation: none !important; }
+  .pslide__bg, .pslide__photo { transition: none; }
   .shipq__run { animation: none; }
 }
