@@ -9,8 +9,9 @@ cinematic grade (cinematic() below). The EXTRAS keep the gentler house grade (gr
   4. the house split-tone: shadows toward Icon navy, highlights a touch warm,
   5. saturation eased, most on the loudest colours,
   6. one light sharpening at output size.
-Writes src/assets/img/tile-<sport>.webp (800 x 1000) and tile-<sport>-480.webp, plus the EXTRAS (other supplied photos,
-graded the same), and records them in images.json
+Writes src/assets/img/tile-<sport>.webp (800 x 1000) and tile-<sport>-480.webp, the menus' feature photos
+(menu-<name>.webp, 800 x 600, and -480; same cinematic grade; audit/review/menu-graded.jpg), plus the EXTRAS (other
+supplied photos, graded the same), and records them in images.json
 (ai: true only for the AI stills). audit/review/tiles-graded.jpg shows before and after.
 
   python3 -I tools/tile_grade.py
@@ -41,6 +42,16 @@ TILES = {
     'swim': (os.path.join(STOCK, 'pexels-8028456.jpg'), (0, 0.08, 1, 0.9133), False),          # goggles and cap
 }
 W, H = 800, 1000
+# the menus' feature photos (the 4:3 picture in the Golf, Racket and More drop-downs), same grade as the tiles and a
+# different photo from every tile; they replaced the last two AI stills on the site (18 Dec 2026).
+# name: (source, crop box as fractions; trimmed to exactly 4:3 from the centre)
+STOCK_MENU = os.path.join(PROJ, 'assets', 'source', 'stock-menu')
+MENU = {
+    'menu-golf': (os.path.join(STOCK_MENU, 'pexels-11789585.jpg'), (0.0555, 0, 0.9445, 1)),   # ball by the cup, flagstick
+    'menu-racket': (os.path.join(STOCK_MENU, 'pexels-20186417.jpg'), (0.08, 0, 0.97, 1)),     # ball on a navy court line
+    'menu-more': (os.path.join(STOCK_MENU, 'pexels-8688138.jpg'), (0, 0, 1, 1)),             # lane rope in pool water
+}
+MENU_SIZES = [(800, 600), (480, 360)]  # shown at ~320 css px: 800 covers 2x screens
 # other photos the operator supplied, given the same grade: name: (source, crop box as fractions, [(w, h), ...])
 EXTRAS = {
     'fore-polos': (os.path.join(PROJ, 'assets', 'source', 'supplied', 'fore-polos.png'), (0, 30 / 1086, 1, 1025 / 1086), [(1440, 990), (800, 550)]),
@@ -152,6 +163,27 @@ def main():
             o.save(p, 'WEBP', quality=74, method=6)  # textured courts and wood weigh a lot at 82; 74 holds the look
             data[key] = {'file': key + '.webp', 'w': size[0], 'h': size[1], 'bytes': os.path.getsize(p), 'ai': ai}
         after.append(g.resize((240, 300), Image.LANCZOS))
+    mb, ma = [], []
+    for i, (name, (src, (fx0, fy0, fx1, fy1))) in enumerate(MENU.items()):
+        im = Image.open(src).convert('RGB'); w, h = im.size
+        crop = im.crop((round(fx0 * w), round(fy0 * h), round(fx1 * w), round(fy1 * h)))
+        cw, ch = crop.size
+        if cw / ch > 4 / 3:
+            nw = round(ch * 4 / 3); crop = crop.crop(((cw - nw) // 2, 0, (cw - nw) // 2 + nw, ch))
+        elif cw / ch < 4 / 3:
+            nh = round(cw * 3 / 4); crop = crop.crop((0, (ch - nh) // 2, cw, (ch - nh) // 2 + nh))
+        g = cinematic(crop, 20 + i)
+        mb.append(crop.resize((320, 240), Image.LANCZOS)); ma.append(g.resize((320, 240), Image.LANCZOS))
+        for j, size in enumerate(MENU_SIZES):
+            key = name if j == 0 else f'{name}-{size[0]}'
+            o = g.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.2, percent=55, threshold=2))
+            p = os.path.join(OUT, key + '.webp')
+            o.save(p, 'WEBP', quality=66, method=6)  # grass and water texture: 66 holds the look at menu size
+            data[key] = {'file': key + '.webp', 'w': size[0], 'h': size[1], 'bytes': os.path.getsize(p), 'ai': False}
+    ms = Image.new('RGB', (328 * len(ma) - 8, 488), (255, 255, 255))
+    for i, (b, a) in enumerate(zip(mb, ma)):
+        ms.paste(b, (i * 328, 0)); ms.paste(a, (i * 328, 248))
+    ms.save(os.path.join(PROJ, 'audit', 'review', 'menu-graded.jpg'), quality=85)
     for name, (src, (fx0, fy0, fx1, fy1), sizes) in EXTRAS.items():
         im = Image.open(src).convert('RGB'); w, h = im.size
         g = grade(im.crop((round(fx0 * w), round(fy0 * h), round(fx1 * w), round(fy1 * h))))
@@ -175,7 +207,7 @@ def main():
     for i, (b, a) in enumerate(zip(before, after)):
         sheet.paste(b, (i * 248, 0)); sheet.paste(a, (i * 248, 308))
     sheet.save(os.path.join(PROJ, 'audit', 'review', 'tiles-graded.jpg'), quality=82)
-    print('graded:', ', '.join(TILES))
+    print('graded:', ', '.join(TILES), '| menus:', ', '.join(MENU))
 
 
 if __name__ == '__main__':

@@ -109,6 +109,7 @@ const sport = (k) => SPORT_LIST.find((s) => s.key === k);
 export const SALE_PATH = () => (C.get(SALE_ID) ? dirOf(C.get(SALE_ID).path) : '/shop/sale/');
 const GOLF_GROUPS = [['Clubs', ['drivers', 'fairway-woods', 'utility', 'irons', 'wedges', 'putters']], ['Bags & balls', ['bags', 'balls', 'headcovers']], ['Wear', ['shoes', 'apparel', 'gloves']], ['Gear', ['tech', 'training', 'accessories']]];
 function typeLinks(s, keys) { const ts = typesIn(s); return (keys ? keys.map((k) => ts.find((t) => t.key === k)).filter(Boolean) : ts).map((t) => `<li><a href="${u(TYPE_PATH(s, t.key))}">${t.name}<small>${t.items.length}</small></a></li>`).join(''); }
+// the drop-downs' feature photos: real Pexels photos in the tiles' cinematic grade (tools/tile_grade.py MENU, 18 Dec 2026)
 function feat(name, href, title, sub, ai) { return `<a class="mega__feat" href="${u(href)}">${img(name, '', { sizes: '320px', ai })}<b>${title}</b><span>${sub}</span></a>`; }
 function megaPanels() {
   const golf = sport('golf');
@@ -117,9 +118,9 @@ function megaPanels() {
   const racketCount = rk.reduce((n, s) => n + s.items.length, 0);
   const col = (h, list) => `<div class="mega__col"><h3>${h}</h3><ul>${list}</ul></div>`;
   return `
-<div class="mega" id="mega-golf" hidden><div class="mega__in wrap--wide">${golf ? GOLF_GROUPS.map(([h, keys]) => { const l = typeLinks('golf', keys); return l ? col(h, l) : ''; }).join('') : ''}${feat('gen-golf-ball', SPORT_PATH('golf'), 'Shop all golf', `${golf ? golf.items.length : 0} products`, true)}</div></div>
-<div class="mega" id="mega-racket" hidden><div class="mega__in wrap--wide">${rk.slice(0, 4).map((s) => col(s.name, typeLinks(s.key) + `<li><a href="${u(SPORT_PATH(s.key))}"><b>All ${s.name.toLowerCase()}</b><small>${s.items.length}</small></a></li>`)).join('')}${feat('gen-tennis-ball', '/sports/tennis/', 'The racket room', `${racketCount} products for tennis, pickleball, padel, badminton and table tennis`, true)}</div></div>
-<div class="mega" id="mega-more" hidden><div class="mega__in wrap--wide">${[...rk.slice(4), ...more].map((s) => col(s.name, typeLinks(s.key) + `<li><a href="${u(SPORT_PATH(s.key))}"><b>All</b><small>${s.items.length}</small></a></li>`)).join('')}${feat('tile-swim', SPORT_PATH('swim'), 'Swim, table tennis and more', `${[...rk.slice(4), ...more].reduce((n, s) => n + s.items.length, 0)} products for the pool, the table, team sports and recovery`, !!(IMAGES['tile-swim'] && IMAGES['tile-swim'].ai))}</div></div>
+<div class="mega" id="mega-golf" hidden><div class="mega__in wrap--wide">${golf ? GOLF_GROUPS.map(([h, keys]) => { const l = typeLinks('golf', keys); return l ? col(h, l) : ''; }).join('') : ''}${feat('menu-golf', SPORT_PATH('golf'), 'Shop all golf', `${golf ? golf.items.length : 0} products`)}</div></div>
+<div class="mega" id="mega-racket" hidden><div class="mega__in wrap--wide">${rk.slice(0, 4).map((s) => col(s.name, typeLinks(s.key) + `<li><a href="${u(SPORT_PATH(s.key))}"><b>All ${s.name.toLowerCase()}</b><small>${s.items.length}</small></a></li>`)).join('')}${feat('menu-racket', '/sports/tennis/', 'The racket room', `${racketCount} products for tennis, pickleball, padel, badminton and table tennis`)}</div></div>
+<div class="mega" id="mega-more" hidden><div class="mega__in wrap--wide">${[...rk.slice(4), ...more].map((s) => col(s.name, typeLinks(s.key) + `<li><a href="${u(SPORT_PATH(s.key))}"><b>All</b><small>${s.items.length}</small></a></li>`)).join('')}${feat('menu-more', SPORT_PATH('swim'), 'Swim, table tennis and more', `${[...rk.slice(4), ...more].reduce((n, s) => n + s.items.length, 0)} products for the pool, the table, team sports and recovery`)}</div></div>
 <div class="mega" id="mega-brands" hidden><div class="mega__in wrap--wide"><div class="mega__brands">${BRANDS.filter((b) => b.items.length).map((b) => `<a href="${u(dirOf(b.cat.path))}">${esc(b.name)}<small>${b.items.length}</small></a>`).join('')}<a href="${u('/brands/')}">All brands<small>A to Z</small></a></div></div></div>`;
 }
 function navList() {

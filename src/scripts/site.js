@@ -681,4 +681,63 @@
     on(W, 'resize', update);
     update();
   });
+
+  // ---------------------------------------------------------------- the hover lab (/options/hover/, 18 Dec 2026)
+  // The switch dresses the whole page in one hover style: html[data-hv] = 1 Sweep, 2 Kinetic, 3 Court lines (none =
+  // the site as it is), kept in the address (#sweep, #kinetic, #court) so a link opens on one. It wraps labels for the
+  // rolling text (the copy hidden from screen readers), and runs Kinetic's pointer work only while Kinetic is on, on a
+  // real pointer, with motion allowed.
+  const hvSwitch = $('[data-hvswitch]');
+  if (hvSwitch) {
+    const names = ['current', 'sweep', 'kinetic', 'court'];
+    let notes = []; try { notes = JSON.parse(hvSwitch.dataset.notes || '[]'); } catch (e) { notes = []; }
+    const note = $('[data-hvnote]', hvSwitch);
+    const set = (n, keep) => {
+      n = Math.max(0, Math.min(3, n | 0));
+      if (n) root.dataset.hv = String(n); else delete root.dataset.hv;
+      $$('button[data-n]', hvSwitch).forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === n)));
+      if (note && notes[n]) note.textContent = notes[n];
+      if (keep) history.replaceState(null, '', n ? '#' + names[n] : location.pathname + location.search);
+    };
+    $$('button[data-n]', hvSwitch).forEach((b) => on(b, 'click', () => set(Number(b.dataset.n), true)));
+    set(Math.max(0, names.indexOf(location.hash.slice(1))), false);
+    $$('.btn > span:first-child, .link, .nav__btn, .nav__link, .chip').forEach((el) => {
+      const t = Array.from(el.childNodes).find((c) => c.nodeType === 3 && c.textContent.trim());
+      if (!t) return;
+      const s = d.createElement('span'), a = d.createElement('span');
+      s.className = 'hv-r'; a.textContent = t.textContent.trim();
+      const b = a.cloneNode(true); b.setAttribute('aria-hidden', 'true');
+      s.append(a, b);
+      const lead = t.textContent.match(/^\s*/)[0], trail = t.textContent.match(/\s*$/)[0];
+      t.replaceWith(...[lead ? d.createTextNode(lead) : null, s, trail ? d.createTextNode(trail) : null].filter(Boolean));
+    });
+    const HOVER = W.matchMedia('(hover: hover) and (pointer: fine)');
+    const live = () => root.dataset.hv === '2' && HOVER.matches && !RM;
+    const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+    $$('.btn, .chip, .hdr__ic').forEach((el) => {
+      on(el, 'pointermove', (e) => {
+        if (!live()) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--hmx', clamp((e.clientX - r.left - r.width / 2) * 0.25, 8).toFixed(1) + 'px');
+        el.style.setProperty('--hmy', clamp((e.clientY - r.top - r.height / 2) * 0.35, 5).toFixed(1) + 'px');
+        el.classList.add('is-mag');
+      });
+      on(el, 'pointerleave', () => { el.style.removeProperty('--hmx'); el.style.removeProperty('--hmy'); el.classList.remove('is-mag'); });
+    });
+    const TILT = ['--hrx', '--hry', '--hgx', '--hgy', '--hpx', '--hpy'];
+    $$('.card__media, .sport__pic, .post__pic, .mega__feat').forEach((el) => {
+      on(el, 'pointermove', (e) => {
+        if (!live()) return;
+        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.style.setProperty('--hry', ((x - 0.5) * 12).toFixed(2) + 'deg');
+        el.style.setProperty('--hrx', ((0.5 - y) * 12).toFixed(2) + 'deg');
+        el.style.setProperty('--hgx', (x * 100).toFixed(1) + '%');
+        el.style.setProperty('--hgy', (y * 100).toFixed(1) + '%');
+        el.style.setProperty('--hpx', ((x - 0.5) * -10).toFixed(1) + 'px');
+        el.style.setProperty('--hpy', ((y - 0.5) * -10).toFixed(1) + 'px');
+        el.classList.add('is-tilt');
+      });
+      on(el, 'pointerleave', () => { TILT.forEach((p) => el.style.removeProperty(p)); el.classList.remove('is-tilt'); });
+    });
+  }
 })(window, document);

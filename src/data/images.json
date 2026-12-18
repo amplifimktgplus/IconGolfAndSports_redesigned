@@ -662,5 +662,47 @@
   "w": 900,
   "h": 601,
   "bytes": 275374
+ },
+ "menu-golf": {
+  "file": "menu-golf.webp",
+  "w": 800,
+  "h": 600,
+  "bytes": 139424,
+  "ai": false
+ },
+ "menu-racket": {
+  "file": "menu-racket.webp",
+  "w": 800,
+  "h": 600,
+  "bytes": 21848,
+  "ai": false
+ },
+ "menu-more": {
+  "file": "menu-more.webp",
+  "w": 800,
+  "h": 600,
+  "bytes": 44252,
+  "ai": false
+ },
+ "menu-golf-480": {
+  "file": "menu-golf-480.webp",
+  "w": 480,
+  "h": 360,
+  "bytes": 58964,
+  "ai": false
+ },
+ "menu-racket-480": {
+  "file": "menu-racket-480.webp",
+  "w": 480,
+  "h": 360,
+  "bytes": 6436,
+  "ai": false
+ },
+ "menu-more-480": {
+  "file": "menu-more-480.webp",
+  "w": 480,
+  "h": 360,
+  "bytes": 24608,
+  "ai": false
  }
 }

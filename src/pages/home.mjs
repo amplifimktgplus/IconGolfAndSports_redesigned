@@ -3,7 +3,7 @@
 // customer words (proof) > journal > the ICON ball and Icon's own line (close).
 import { SITE, OFFER, STORES, VOICES, PRESS } from '../content.mjs';
 import { SPORT_LIST, BRANDS, NEW, GIFT, STATS, IMAGES, C, PRODUCTS, typesIn } from '../data.mjs';
-import { page, u, esc, ico, img, btn, card, kicker, divider, logo, peso, SPORT_PATH, TYPE_PATH, dirOf, pimg } from '../lib.mjs';
+import { page, u, esc, ico, img, btn, card, kicker, divider, logo, peso, SPORT_PATH, TYPE_PATH, dirOf, pimg, court } from '../lib.mjs';
 import { GUIDES } from './journal-data.mjs';
 
 const has = (n) => !!IMAGES[n];
@@ -246,6 +246,51 @@ ${voicesBoard()}
 ${label('Option 4', 'Scroll story', 'The section holds still while you scroll through it, and the reviews light up word by word as you go. Each reviewer comes forward as their review completes, under a slow light in Icon blue. Scroll on and the page carries on.')}
 ${voicesStory()}`;
   return page({ title: 'Reviews section options', desc: 'Five live options for the reviews section on the Icon Golf & Sports home page.', body });
+}
+
+// ---------------------------------------------------------------- hover options (/options/hover/, 18 Dec 2026)
+// The owner asked for the site to "feel more alive, maybe hover animations". One bench of the site's real pieces
+// (buttons, links, chips, sport tiles, product cards, journal cards, and the header's menus) and a switch that dresses
+// the whole page in one hover style (styles/hover-options.css, scoped under html[data-hv]; site.js). "Current" is the
+// site as it is. The owner picks one, and that one then becomes the site's.
+const HV_NOTES = [
+  'The site as it is now: colours change, photos zoom gently, underlines come and go.',
+  'Colour sweeps through buttons and chips, lines draw in and out, cards lift on a blue rule, arrows go out and come back.',
+  'Things answer the pointer: buttons and chips lean toward it, labels roll over, photos and cards tilt under a moving glint.',
+  'A court line draws itself around what you point at, links get a rolling ball, and each sport tile draws its own court over the photo.',
+];
+export function hoverOptionsPage() {
+  const tileKey = { golf: 'tile-golf', tennis: 'tile-tennis', pickleball: 'tile-pickleball', padel: 'tile-padel', badminton: 'tile-badminton', 'table-tennis': 'tile-tabletennis', swim: 'tile-swim' };
+  const sports = SPORT_LIST.filter((s) => tileKey[s.key] && has(tileKey[s.key]));
+  // the court drawn whole (the helper crops to fill; here it sits inside the tile, turned upright by the CSS)
+  const courtArt = (k) => court(k).replace('xMidYMid slice', 'xMidYMid meet');
+  const pool = NEW.length >= 8 ? NEW : PRODUCTS;
+  const cards = [...pool.filter((p) => p.sport === 'golf').slice(0, 4), ...pool.filter((p) => p.sport !== 'golf').slice(0, 4)];
+  const chips = typesIn('golf').sort((a, b) => b.items.length - a.items.length).slice(0, 5);
+  const seg = ['Current', 'Sweep', 'Kinetic', 'Court lines'].map((n, i) => `<button type="button" data-n="${i}" aria-pressed="${i ? 'false' : 'true'}">${i ? `<b>${i}</b>` : ''}${n}</button>`).join('');
+  const h = (t) => `<p class="hvb__h">${t}</p>`;
+  const body = `
+<section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">Hover, <span class="it">four ways.</span></h1><p class="lede">The site's own pieces on one page, and a switch that dresses the whole page in one hover style: Current is the site as it is now, then three options. Everything here takes the style, the menus in the header included. A phone has no hover, so there each style shows a press instead; open this page on a computer to see the hovers.</p></div></section>
+<div class="hvbar" data-hvswitch data-notes="${esc(JSON.stringify(HV_NOTES))}"><div class="hvbar__seg" role="group" aria-label="Hover style">${seg}</div><p class="hvbar__note" data-hvnote aria-live="polite">${HV_NOTES[0]}</p></div>
+<section class="band hvb" aria-label="Buttons, links and chips"><div class="wrap">
+  ${h('Buttons, links and chips')}
+  <div class="hvb__row">${btn('Shop golf', SPORT_PATH('golf'))}${btn('Find a store', '/icon-branches/', 'btn--ghost')}${btn('Shop the offer', '/sports/tennis/', 'btn--optic')}<a class="link" href="${u('/sports/')}">Every sport ${ico('arrow')}</a></div>
+  <div class="hvb__row hvb__chips">${chips.map((t) => `<a class="chip" href="${u(TYPE_PATH('golf', t.key))}">${esc(t.name)}<small>${t.items.length}</small></a>`).join('')}</div>
+  <div class="hvb__dark">${btn('Shop now', '/shop/new-arrivals/', 'btn--white')}${btn('Our stores', '/icon-branches/', 'btn--clear')}</div>
+</div></section>
+<section class="band hvb" aria-label="Shop by sport"><div class="wrap">
+  ${h('Shop by sport')}
+  <div class="sports">${sports.map((s, i) => `<a class="sport" href="${u(SPORT_PATH(s.key))}" data-reveal style="--i:${i}"><span class="sport__pic" data-tilt="5">${img(tileKey[s.key], '', { sizes: '(max-width: 760px) 44vw, 14vw' })}<span class="sport__court" aria-hidden="true">${courtArt(s.key)}</span></span><span class="sport__label"><span>${esc(s.name)}</span><small>${s.items.length}</small></span></a>`).join('')}</div>
+</div></section>
+<section class="band band--grey hvb" aria-label="Product cards"><div class="wrap">
+  ${h('Product cards')}
+  <div class="rail">${cards.map((p) => card(p)).join('')}</div>
+</div></section>
+<section class="band hvb" aria-label="Journal cards"><div class="wrap">
+  ${h('The journal')}
+  <div class="posts">${GUIDES.slice(0, 3).map((g, i) => `<a class="post" href="${u('/journal/' + g.slug + '/')}" data-reveal style="--i:${i}"><div class="post__pic">${img(pick(g.img, g.fallback), '', { sizes: '(max-width: 900px) 100vw, 33vw', ai: (g.img || '').startsWith('gen-') && has(g.img) })}</div><div class="post__body"><span class="post__k">${esc(g.kicker)}</span><h3 class="post__t">${esc(g.title)}</h3><p class="post__d">${esc(g.dek)}</p></div></a>`).join('')}</div>
+</div></section>`;
+  return page({ title: 'Hover options', desc: 'Four live hover styles for the Icon Golf & Sports site: the current one and three options.', body });
 }
 
 export function homePage() {
