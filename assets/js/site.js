@@ -758,16 +758,17 @@
       bars.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
       if (num) num.textContent = String(i + 1).padStart(2, '0');
     };
-    const pad = () => parseFloat(W.getComputedStyle(track).paddingLeft) || 0;
+    // the slide in view is the one whose middle is nearest the middle of the track (slides snap to the centre)
+    const mid = (s) => s.offsetLeft + s.offsetWidth / 2;
     const nearest = () => {
-      const x = track.scrollLeft + pad(); let best = 0, gap = Infinity;
-      slides.forEach((s, k) => { const g = Math.abs(s.offsetLeft - x); if (g < gap) { gap = g; best = k; } });
+      const x = track.scrollLeft + track.clientWidth / 2; let best = 0, gap = Infinity;
+      slides.forEach((s, k) => { const g = Math.abs(mid(s) - x); if (g < gap) { gap = g; best = k; } });
       return best;
     };
     const go = (i) => {
       i = (i + slides.length) % slides.length;
       lock = Date.now() + 900;
-      track.scrollTo({ left: slides[i].offsetLeft - pad(), behavior: RM ? 'auto' : 'smooth' });
+      track.scrollTo({ left: mid(slides[i]) - track.clientWidth / 2, behavior: RM ? 'auto' : 'smooth' });
       mark(i);
     };
     on(track, 'scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (Date.now() > lock) mark(nearest()); }); }, { passive: true });
