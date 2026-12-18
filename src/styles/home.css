@@ -68,8 +68,9 @@
 .fore__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
 .fore__panel:hover .fore__pic img { transform: scale(1.03); }
 .fore__h { font: 600 clamp(1.3rem, 2vw, 1.8rem)/1.1 var(--f-sans); text-transform: uppercase; letter-spacing: .02em; }
+.fore__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; }
 .fore__links { display: flex; flex-wrap: wrap; gap: 8px; }
-@media (max-width: 47.5em) { .fore { grid-template-columns: 1fr; } .fore__panel { text-align: center; justify-items: center; } .fore__links { justify-content: center; } }
+@media (max-width: 47.5em) { .fore { grid-template-columns: 1fr; } .fore__panel { text-align: center; justify-items: center; } .fore__bar { flex-direction: column; } .fore__links { justify-content: center; } }
 
 /* the racket offer: the one dark band */
 .offer { display: grid; grid-template-columns: 1.1fr 1fr; min-height: clamp(420px, 44vw, 600px); background: var(--night); color: var(--on-night); }
