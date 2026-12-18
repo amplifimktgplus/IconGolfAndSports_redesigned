@@ -704,5 +704,159 @@
   "h": 360,
   "bytes": 24608,
   "ai": false
+ },
+ "promo-newarrivals": {
+  "file": "promo-newarrivals.webp",
+  "w": 620,
+  "h": 795,
+  "bytes": 35956,
+  "ai": false
+ },
+ "promo-newarrivals-420": {
+  "file": "promo-newarrivals-420.webp",
+  "w": 420,
+  "h": 538,
+  "bytes": 19750,
+  "ai": false
+ },
+ "promo-bluetees": {
+  "file": "promo-bluetees.webp",
+  "w": 930,
+  "h": 1000,
+  "bytes": 66842,
+  "ai": false
+ },
+ "promo-bluetees-560": {
+  "file": "promo-bluetees-560.webp",
+  "w": 560,
+  "h": 602,
+  "bytes": 33832,
+  "ai": false
+ },
+ "promo-l6": {
+  "file": "promo-l6.webp",
+  "w": 1000,
+  "h": 1033,
+  "bytes": 22086,
+  "ai": false
+ },
+ "promo-l6-600": {
+  "file": "promo-l6-600.webp",
+  "w": 600,
+  "h": 620,
+  "bytes": 12344,
+  "ai": false
+ },
+ "promo-p-fx500": {
+  "file": "promo-p-fx500.webp",
+  "w": 398,
+  "h": 900,
+  "bytes": 24756,
+  "ai": false
+ },
+ "promo-p-fx500-520": {
+  "file": "promo-p-fx500-520.webp",
+  "w": 230,
+  "h": 520,
+  "bytes": 12506,
+  "ai": false
+ },
+ "promo-p-puredrive": {
+  "file": "promo-p-puredrive.webp",
+  "w": 358,
+  "h": 800,
+  "bytes": 16570,
+  "ai": false
+ },
+ "promo-p-puredrive-520": {
+  "file": "promo-p-puredrive-520.webp",
+  "w": 233,
+  "h": 520,
+  "bytes": 10424,
+  "ai": false
+ },
+ "promo-p-aoballs": {
+  "file": "promo-p-aoballs.webp",
+  "w": 242,
+  "h": 600,
+  "bytes": 10180,
+  "ai": false
+ },
+ "promo-p-aoballs-360": {
+  "file": "promo-p-aoballs-360.webp",
+  "w": 145,
+  "h": 360,
+  "bytes": 6042,
+  "ai": false
+ },
+ "promo-p-purestrike": {
+  "file": "promo-p-purestrike.webp",
+  "w": 435,
+  "h": 1000,
+  "bytes": 18310,
+  "ai": false
+ },
+ "promo-p-purestrike-600": {
+  "file": "promo-p-purestrike-600.webp",
+  "w": 261,
+  "h": 600,
+  "bytes": 11104,
+  "ai": false
+ },
+ "promo-p-rockettable": {
+  "file": "promo-p-rockettable.webp",
+  "w": 942,
+  "h": 618,
+  "bytes": 36400,
+  "ai": false
+ },
+ "promo-p-rockettable-600": {
+  "file": "promo-p-rockettable-600.webp",
+  "w": 600,
+  "h": 394,
+  "bytes": 20328,
+  "ai": false
+ },
+ "promo-p-gfore-twilight": {
+  "file": "promo-p-gfore-twilight.webp",
+  "w": 603,
+  "h": 700,
+  "bytes": 44032,
+  "ai": false
+ },
+ "promo-p-gfore-twilight-420": {
+  "file": "promo-p-gfore-twilight-420.webp",
+  "w": 362,
+  "h": 420,
+  "bytes": 16728,
+  "ai": false
+ },
+ "promo-p-gfore-blue": {
+  "file": "promo-p-gfore-blue.webp",
+  "w": 582,
+  "h": 700,
+  "bytes": 65058,
+  "ai": false
+ },
+ "promo-p-gfore-blue-420": {
+  "file": "promo-p-gfore-blue-420.webp",
+  "w": 349,
+  "h": 420,
+  "bytes": 25202,
+  "ai": false
+ },
+ "promo-p-gfore-stone": {
+  "file": "promo-p-gfore-stone.webp",
+  "w": 591,
+  "h": 700,
+  "bytes": 54648,
+  "ai": false
+ },
+ "promo-p-gfore-stone-420": {
+  "file": "promo-p-gfore-stone-420.webp",
+  "w": 355,
+  "h": 420,
+  "bytes": 21958,
+  "ai": false
  }
 }

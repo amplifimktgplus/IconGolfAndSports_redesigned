@@ -24,14 +24,24 @@ export const CONTACT = {
   mobile: { label: '0993 785 8255', tel: ['+639937858255'] },
   email: 'onlineorders@asiatraderscorp.com',
   facebook: 'Icon Golf & Sports',
+  // the live site names the page but does not link it; this is the "Icon Golf & Sports" page found by web search
+  // (18 Dec 2026), whose listing gives icongolfandsports.ph as its website
+  facebookUrl: 'https://www.facebook.com/icongolfph',
   instagram: { handle: '@icongolfandsports', url: 'https://www.instagram.com/icongolfandsports/' },
 };
 
-// home page marketplace list (verbatim names; the live site links none of them, so neither do we)
+// home page marketplace list: the names verbatim (the live site links none of them). The owner asked for them to
+// become icons that open each account (18 Dec 2026). Addresses: Lazada's three found by web search (the stores' own
+// page titles); Shopee icongolfandsports from the handle the site names. Shopee's Babolat and Dunlop stores and the
+// Zalora store could not be confirmed, so until Icon supplies their addresses they open that marketplace's search for
+// the store's name (search: true).
 export const MARKETS = [
-  { where: 'Lazada', names: ['ICON GOLF & SPORTS', 'Babolat Philippines', 'Dunlop Sport Ph'] },
-  { where: 'Shopee', names: ['icongolfandsports', 'Babolat Philippines', 'Dunlop Sports Ph'] },
-  { where: 'Zalora', names: ['ICON GOLF & SPORTS'] },
+  { where: 'Lazada', key: 'lazada', names: ['ICON GOLF & SPORTS', 'Babolat Philippines', 'Dunlop Sport Ph'],
+    urls: ['https://www.lazada.com.ph/shop/icon-golf-sports/', 'https://www.lazada.com.ph/shop/babolat-philippines/', 'https://www.lazada.com.ph/shop/dunlop-sport/'], search: [false, false, false] },
+  { where: 'Shopee', key: 'shopee', names: ['icongolfandsports', 'Babolat Philippines', 'Dunlop Sports Ph'],
+    urls: ['https://shopee.ph/icongolfandsports', 'https://shopee.ph/search?keyword=babolat%20philippines', 'https://shopee.ph/search?keyword=dunlop%20sports%20ph'], search: [false, true, true] },
+  { where: 'Zalora', key: 'zalora', names: ['ICON GOLF & SPORTS'],
+    urls: ['https://www.zalora.com.ph/search?q=icon%20golf%20sports'], search: [true] },
 ];
 
 // home page reviews (verbatim, names masked as on the live site)

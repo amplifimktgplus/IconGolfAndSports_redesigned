@@ -293,6 +293,96 @@ export function hoverOptionsPage() {
   return page({ title: 'Hover options', desc: 'Four live hover styles for the Icon Golf & Sports site: the current one and three options.', body });
 }
 
+// ---------------------------------------------------------------- the promo reel and free delivery (18 Dec 2026)
+// The owner asked for the live site's slider banners to be remade ("those look really cheap"): seven slides in one
+// system (styles/promos.css, site.js), every word read off the live slides (audit/raw/index.html and the owner's
+// screenshots) or the catalogue, every picture a catalogue product photo or the photography cut out of Icon's own
+// slides, with no baked-in lettering (tools/promo_images.py). The Blue Tees Series 4 Ultra and the Voice Caddie L6 are
+// not in the captured catalogue, so their buttons open the brand's page. Icon's free-delivery slide is its own band.
+const byId = (id) => PRODUCTS.find((p) => String(p.id) === String(id));
+const brandHref = (key) => { const b = BRANDS.find((x) => x.key === key); return b && b.cat ? dirOf(b.cat.path) : '/brands/'; };
+function promoReel() {
+  const pic = (name, cls, sizes, alt = '') => (has(name) ? img(name, alt, { sizes, cls }) : '');
+  const chips = (l) => `<ul class="pslide__chips">${l.map((t) => `<li>${t}</li>`).join('')}</ul>`;
+  const kick = (brands, label, dark) => `<p class="pslide__k">${brands.map((b) => logo(b, dark ? 'logo--white' : 'logo--ink')).join('')}<span>${label}</span></p>`;
+  const fx = byId(801586616), pd = byId(725149751), ao = byId(799539121), ps = byId(782578001), table = byId(217898031);
+  const bags = [[496435964, 'promo-p-gfore-twilight'], [560043925, 'promo-p-gfore-blue'], [560037621, 'promo-p-gfore-stone']].map(([id, im]) => [byId(id), im]).filter(([p]) => p && p.compare);
+  const strikes = PRODUCTS.filter((p) => /pure strike/i.test(p.name) && /racket/i.test(p.name) && p.inStock);
+  const sets = PRODUCTS.filter((p) => p.brand === 'Rocket' && p.sport === 'badminton' && p.inStock);
+  const setPrice = sets.length && sets.every((p) => p.price === sets[0].price) ? `${peso(sets[0].price)} each` : sets.length ? `from ${peso(Math.min(...sets.map((p) => p.price)))}` : '';
+  const S = [];
+  S.push({ tone: 'dark', mod: 'arrivals', label: 'New arrivals', html: `
+    <div class="pslide__copy">${kick(['Rocket'], 'Badminton', true)}
+      <h3 class="pslide__h">New <span class="it">arrivals.</span></h3>
+      <p class="pslide__p">See the latest in sports equipment${setPrice ? `, like the Rocket Fuel badminton racket sets at ${setPrice}` : ''}.</p>
+      <div class="pslide__cta">${btn('Shop now', brandHref('ROCKET'), 'btn--white')}<a class="pslide__more" href="${u('/shop/new-arrivals/')}">All new arrivals ${ico('arrow')}</a></div></div>
+    <div class="pslide__vis">${pic('promo-newarrivals', 'pslide__photo', '(max-width: 760px) 86vw, 34vw', 'An orange and a yellow Rocket Fuel badminton racket with two shuttlecocks, under a spotlight')}</div>
+    <p class="pslide__echo" aria-hidden="true"><span>New arrivals &middot; New arrivals &middot; New arrivals &middot; New arrivals &middot; </span><span>New arrivals &middot; New arrivals &middot; New arrivals &middot; New arrivals &middot; </span></p>` });
+  S.push({ tone: 'light', mod: 'offer', label: OFFER.title, html: `
+    <div class="pslide__copy">${kick(['Dunlop', 'Babolat'], 'Racket offer', false)}
+      <h3 class="pslide__h">Buy 1 racket, <span class="it">get 1 free item.</span></h3>
+      <dl class="pslide__deal">${OFFER.lines.map((l) => `<div><dt>${esc(l.brand)}</dt><dd>${esc(l.get)}</dd></div>`).join('')}</dl>
+      <p class="pslide__fine">On regular-priced Dunlop and Babolat tennis rackets. ${esc(OFFER.valid)}.</p>
+      <div class="pslide__cta">${btn('Shop tennis rackets', TYPE_PATH('tennis', 'rackets'))}</div></div>
+    <div class="pslide__vis pslide__duo">${pic('promo-p-fx500', 'pslide__racket pslide__racket--a', '(max-width: 760px) 30vw, 13vw', fx ? fx.name : '')}${pic('promo-p-puredrive', 'pslide__racket pslide__racket--b', '(max-width: 760px) 30vw, 13vw', pd ? pd.name : '')}${pic('promo-p-aoballs', 'pslide__can', '(max-width: 760px) 14vw, 6vw', ao ? ao.name : '')}</div>` });
+  S.push({ tone: 'dark', mod: 'bluetees', label: 'Blue Tees Series 4 Ultra', html: `
+    <div class="pslide__copy">${kick(['Blue Tees Golf'], 'Laser rangefinder', true)}
+      <h3 class="pslide__h">Series 4 <span class="it">Ultra.</span></h3>
+      <p class="pslide__p">The high-end, premium laser rangefinder from Blue Tees, with its most advanced technology to date.</p>
+      ${chips(['Flag lock up to 350 yards', 'OLED display', 'IP54 weather resistant'])}
+      <div class="pslide__cta">${btn('Shop Blue Tees', brandHref('BLUE TEES GOLF'), 'btn--white')}</div></div>
+    <div class="pslide__vis">${pic('promo-bluetees', 'pslide__photo', '(max-width: 760px) 86vw, 40vw', 'The Blue Tees Series 4 Ultra rangefinder and its case, in a black golf bag')}</div>` });
+  S.push({ tone: 'light', mod: 'strike', label: 'Babolat Pure Strike', html: `
+    <div class="pslide__copy">${kick(['Babolat'], 'Pure Strike', false)}
+      <h3 class="pslide__h">Dictate <span class="it">the game.</span></h3>
+      <p class="pslide__p">Babolat Pure Strike tennis rackets${strikes.length ? `, from ${peso(Math.min(...strikes.map((p) => p.price)))}` : ''}.</p>
+      <div class="pslide__cta">${btn('Shop Babolat', brandHref('BABOLAT'))}</div></div>
+    <div class="pslide__vis">${pic('promo-p-purestrike', 'pslide__hero', '(max-width: 760px) 60vw, 24vw', ps ? ps.name : '')}</div>` });
+  S.push({ tone: 'dark', mod: 'l6', label: 'Voice Caddie L6', html: `
+    <div class="pslide__copy">${kick(['Voice Caddie'], 'Laser rangefinder', true)}
+      <h3 class="pslide__h">L6. <span class="it">Fast, durable.</span></h3>
+      <p class="pslide__p">Advanced pin filtration, and fast, accurate measuring with Spot Measuring and Pin Tracer.</p>
+      ${chips(['Spot Measuring', 'Pin Tracer', 'Colour OLED display'])}
+      <div class="pslide__cta">${btn('Shop Voice Caddie', brandHref('VOICE CADDIE'), 'btn--white')}</div></div>
+    <div class="pslide__vis">${pic('promo-l6', 'pslide__photo', '(max-width: 760px) 86vw, 36vw', 'Two Voice Caddie L6 laser rangefinders, black and silver')}</div>` });
+  if (table) S.push({ tone: 'light', mod: 'table', label: 'Rocket table tennis table', html: `
+    <div class="pslide__copy">${kick(['Rocket'], 'Table tennis', false)}
+      <h3 class="pslide__h">Serve. Smash. <span class="it">Score.</span></h3>
+      <p class="pslide__p">The ${esc(table.name)}, ${peso(table.price)}.</p>
+      <div class="pslide__cta">${btn('Buy now', dirOf(table.path))}</div></div>
+    <div class="pslide__vis">${pic('promo-p-rockettable', 'pslide__table', '(max-width: 760px) 86vw, 40vw', table.name)}</div>` });
+  if (bags.length) S.push({ tone: 'navy', mod: 'sale', label: '40% off golf bags', html: `
+    <div class="pslide__copy">${kick(['G/FORE'], 'Golf bags', true)}
+      <h3 class="pslide__h pslide__h--big">40% <span class="it">off.</span></h3>
+      <p class="pslide__p">Select styles. Don't miss out.</p>
+      <div class="pslide__cta">${btn('Shop golf bags', TYPE_PATH('golf', 'bags'), 'btn--white')}</div></div>
+    <div class="pslide__vis pslide__bags">${bags.map(([p, im], i) => `<a class="pslide__bag" href="${u(dirOf(p.path))}" style="--i:${i}">${pic(im, '', '(max-width: 760px) 26vw, 11vw', p.name)}<span class="pslide__bagp"><b>${peso(p.price)}</b><s>${peso(p.compare)}</s></span></a>`).join('')}</div>` });
+  const n = S.length, two = (i) => String(i).padStart(2, '0');
+  return `<section class="band reel" aria-labelledby="reel-h" data-reel>
+  <div class="wrap"><div class="head head--split"><div>${kicker('On now')}<h2 class="h2" id="reel-h" data-words>The latest <span class="it">at Icon.</span></h2></div>
+    <div class="reel__nav"><span class="reel__count" aria-hidden="true"><b data-reel-n>01</b> / ${two(n)}</span><button class="reel__play" type="button" data-reel-play aria-pressed="false" aria-label="Pause the slides"></button><button class="reel__btn reel__btn--prev" type="button" data-reel-prev aria-label="Previous slide">${ico('arrow')}</button><button class="reel__btn" type="button" data-reel-next aria-label="Next slide">${ico('arrow')}</button></div></div></div>
+  <div class="reel__track" data-reel-track tabindex="0" role="region" aria-roledescription="carousel" aria-label="Offers and new gear">
+    ${S.map((s, i) => `<article class="pslide pslide--${s.tone} pslide--${s.mod}${i ? '' : ' is-on'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${esc(s.label)}">${s.html}</article>`).join('\n    ')}
+  </div>
+  <div class="wrap"><div class="reel__bars">${S.map((s, i) => `<button type="button" aria-label="Slide ${i + 1} of ${n}: ${esc(s.label)}"${i ? '' : ' aria-current="true"'}><i></i></button>`).join('')}</div></div>
+</section>`;
+}
+// Icon's first slide, "Free delivery for website orders above PHP 3,500. Valid for NCR customers only. Order now!",
+// as a band of its own: the threshold drawn as a meter that fills to the goal as it comes into view
+function shipBand() {
+  const goal = SITE.freeAt, ticks = [0, 1000, 2000, 3000, goal];
+  return `<section class="ship" aria-labelledby="ship-h"><div class="wrap ship__in">
+  <div class="ship__copy">${kicker('Delivery')}<h2 class="ship__h" id="ship-h">Free <span class="it">delivery.</span></h2>
+    <p class="ship__p">On website orders above <b>${peso(goal)}</b>. Valid for NCR (Metro Manila) customers only.</p>
+    <div class="ship__cta">${btn('Order now', '/sports/', 'btn--white')}</div></div>
+  <div class="ship__meter" data-reveal aria-hidden="true">
+    <div class="ship__track"><span class="ship__fill"></span><span class="ship__ball"></span></div>
+    <ol class="ship__ticks">${ticks.map((t, i) => `<li style="--t:${(t / goal).toFixed(4)};--i:${i}"${t === goal ? ' class="is-goal"' : ''}>${peso(t)}</li>`).join('')}</ol>
+    <p class="ship__goal">${ico('truck')}<span>Free delivery</span>${ico('check')}</p>
+  </div>
+</div></section>`;
+}
+
 export function homePage() {
   const brands = BRANDS.filter((b) => b.items.length);
   const sports = SPORT_LIST.filter((s) => ['golf', 'tennis', 'pickleball', 'padel', 'badminton', 'table-tennis', 'swim'].includes(s.key));
@@ -323,6 +413,8 @@ export function homePage() {
 
 ${logoBand(brands)}
 
+${promoReel()}
+
 <section class="band" aria-labelledby="sports-h"><div class="wrap">
   <div class="head head--split"><div>${kicker('Shop by sport')}<h2 class="h2" id="sports-h" data-words>Pick your <span class="it">game.</span></h2></div><a class="link" href="${u('/sports/')}">Every sport ${ico('arrow')}</a></div>
   <div class="sports">${sports.map((s, i) => { const p = s.items.find((x) => x.inStock) || s.items[0]; return `<a class="sport" href="${u(SPORT_PATH(s.key))}" data-reveal style="--i:${i}"><span class="sport__pic" data-tilt="5">${has(tileImg[s.key]) ? img(tileImg[s.key], '', { sizes: '(max-width: 760px) 44vw, 14vw', ai: !!IMAGES[tileImg[s.key]].ai }) : `<img class="is-product" src="${u(pimg(p))}" alt="" width="600" height="600" loading="lazy">`}</span><span class="sport__label"><span>${esc(s.name)}</span><small>${s.items.length}</small></span></a>`; }).join('')}</div>
@@ -334,6 +426,8 @@ ${logoBand(brands)}
   <div role="tabpanel" id="np-a" aria-labelledby="tn-a"><div class="rail">${(newGolf.length ? newGolf : PRODUCTS.filter((p) => p.sport === 'golf').slice(0, 12)).map((p) => card(p)).join('')}</div></div>
   <div role="tabpanel" id="np-b" aria-labelledby="tn-b" hidden><div class="rail">${(newRacket.length ? newRacket : PRODUCTS.filter((p) => p.sport !== 'golf').slice(0, 12)).map((p) => card(p)).join('')}</div></div>
 </div></section>
+
+${shipBand()}
 
 ${roomsShowcase(roomData())}
 

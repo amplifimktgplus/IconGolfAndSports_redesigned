@@ -1,0 +1,175 @@
+/* ================================================================ the promo reel and free delivery (18 Dec 2026)
+   Icon's slider banners, remade in code (home.mjs promoReel / shipBand, site.js). One system for every slide: a copy
+   column (brand logo, one headline in the house type, one line, chips, one button) beside a picture with no lettering
+   in it, on one of three grounds (black for the photographed products, light grey for the catalogue photos, navy for
+   the sale). The reel scrolls sideways, snaps, and moves on by itself until the visitor takes over. */
+
+.reel { padding-bottom: clamp(40px, 5vw, 72px); overflow: hidden; }
+.reel__nav { display: flex; align-items: center; gap: 10px; }
+.reel__count { margin-right: 8px; font: 600 12px/1 var(--f-sans); letter-spacing: .14em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.reel__count b { font-weight: 700; color: var(--ink); }
+.reel__btn, .reel__play { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); transition: background-color .3s var(--ease), color .3s var(--ease), box-shadow .3s var(--ease); }
+.reel__btn:hover, .reel__play:hover { background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); }
+.reel__btn .ico { width: 18px; height: 18px; transition: transform .35s var(--ease); }
+.reel__btn--prev .ico { transform: scaleX(-1); }
+.reel__btn:hover .ico { transform: translateX(2px); }
+.reel__btn--prev:hover .ico { transform: scaleX(-1) translateX(2px); }
+/* pause: two bars; paused: a triangle */
+.reel__play::before, .reel__play::after { content: ""; position: absolute; top: 17px; width: 3px; height: 14px; border-radius: 1px; background: currentColor; }
+.reel__play::before { left: 19px; } .reel__play::after { left: 26px; }
+.reel__play[aria-pressed="true"]::before { left: 20px; width: 0; height: 0; border-radius: 0; background: none; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; }
+.reel__play[aria-pressed="true"]::after { content: none; }
+
+.reel__track { --pad: max(var(--gutter), (100% - var(--wrap)) / 2); position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: min(1180px, 84%); gap: clamp(12px, 1.4vw, 20px); padding-inline: var(--pad); scroll-padding-inline: var(--pad); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
+.reel__track::-webkit-scrollbar { display: none; }
+.reel__track:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); }
+.reel__bars { display: flex; gap: 6px; margin-top: 20px; }
+.reel__bars button { position: relative; flex: 1; max-width: 84px; height: 20px; padding: 0; background: none; }
+.reel__bars button::before, .reel__bars i { content: ""; position: absolute; left: 0; top: 9px; height: 2px; border-radius: 2px; }
+.reel__bars button::before { right: 0; background: var(--line-2); transition: background-color .3s; }
+.reel__bars button:hover::before { background: var(--ink-3); }
+.reel__bars i { width: 0; background: var(--ink); }
+.reel__bars [aria-current="true"] i { width: 100%; }
+.reel.is-auto .reel__bars [aria-current="true"] i { width: 0; animation: reel-fill var(--reel-t, 7s) linear forwards; }
+.reel.is-auto.is-held .reel__bars [aria-current="true"] i { animation-play-state: paused; }
+@keyframes reel-fill { to { width: 100%; } }
+
+/* ---------------------------------------------------------------- one slide */
+.pslide { position: relative; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); min-height: clamp(440px, 38vw, 560px); border-radius: var(--r); overflow: hidden; isolation: isolate; scroll-snap-align: start; }
+.pslide--dark { background: #08090B; color: #FFFFFF; }
+.pslide--navy { background: var(--night); color: #FFFFFF; }
+.pslide--light { background: var(--paper-2); color: var(--ink); }
+.pslide__copy { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; padding: clamp(28px, 3.6vw, 56px); }
+.pslide__k { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0; font: 600 11.5px/1 var(--f-sans); letter-spacing: .16em; text-transform: uppercase; }
+.pslide__k .logo { height: calc(28px * var(--s, 1)); width: auto; max-width: 150px; }
+.pslide__k span { padding-left: 16px; box-shadow: inset 1px 0 0 currentColor; opacity: .78; }
+.pslide__h { margin: 0; font: 800 clamp(2rem, 3.2vw, 3.5rem)/.94 var(--f-display); font-stretch: 112%; letter-spacing: -.005em; text-transform: uppercase; text-wrap: balance; }
+.pslide__h .it { display: block; }
+.pslide--dark .pslide__h .it, .pslide--navy .pslide__h .it { color: var(--sky); }
+.pslide__h--big { font-size: clamp(3.6rem, 7.4vw, 7.4rem); font-stretch: 125%; line-height: .86; }
+.pslide__h--big .it { display: inline; }
+.pslide__p { margin: 0; max-width: 40ch; font-size: clamp(.95rem, 1.05vw, 1.05rem); line-height: 1.5; opacity: .84; }
+.pslide__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pslide__chips li { padding: 9px 12px; border-radius: var(--r); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); font: 600 11px/1 var(--f-sans); letter-spacing: .1em; text-transform: uppercase; }
+.pslide--light .pslide__chips li { box-shadow: inset 0 0 0 1px var(--line-2); }
+.pslide__deal { display: grid; gap: 0; width: min(100%, 440px); margin: 2px 0 0; }
+.pslide__deal div { display: grid; grid-template-columns: 90px 1fr; gap: 16px; align-items: baseline; padding: 12px 0; box-shadow: inset 0 -1px 0 var(--line-2); }
+.pslide__deal div:first-child { box-shadow: inset 0 1px 0 var(--line-2), inset 0 -1px 0 var(--line-2); }
+.pslide__deal dt { font: 700 12px/1.2 var(--f-sans); letter-spacing: .14em; text-transform: uppercase; }
+.pslide__deal dd { margin: 0; font-size: 15px; }
+.pslide__deal dd::before { content: "Free: "; color: var(--blue-ink); font-weight: 600; }
+.pslide__fine { margin: 0; font-size: 12.5px; line-height: 1.45; opacity: .7; }
+.pslide__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 6px; }
+.pslide__more { display: inline-flex; align-items: center; gap: 8px; color: inherit; font: 600 12px/1 var(--f-sans); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; opacity: .86; }
+.pslide__more:hover { opacity: 1; text-decoration: underline; text-underline-offset: .35em; }
+.pslide__more .ico { width: 15px; height: 15px; }
+
+.pslide__vis { position: relative; min-height: 100%; }
+/* only the dark slides lift the picture over the drifting echo; on the light ones it must not open a layer of its own,
+   or the product photos could not multiply into the grey ground */
+.pslide--dark .pslide__vis { z-index: 1; }
+.pslide__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 24%); mask: linear-gradient(90deg, transparent, #000 24%); transition: scale 1.2s var(--ease); }
+.pslide:hover .pslide__photo { scale: 1.03; }
+.pslide--arrivals { background: #000000; }
+.pslide--arrivals .pslide__photo { object-fit: contain; object-position: 88% 50%; }
+.pslide--bluetees { background: #090A0D; }
+.pslide--bluetees .pslide__photo { object-position: 50% 58%; }
+.pslide--l6 { background: #050506; }
+.pslide--l6 .pslide__photo { object-fit: contain; object-position: 62% 50%; -webkit-mask: radial-gradient(closest-side, #000 72%, transparent); mask: radial-gradient(closest-side, #000 72%, transparent); }
+/* the outlined echo of the old banner's repeated NEW ARRIVALS, drifting under the copy, never over the photo */
+.pslide__echo { position: absolute; left: 0; bottom: clamp(12px, 2vw, 26px); z-index: 0; display: flex; width: max-content; margin: 0; pointer-events: none; animation: promo-echo 46s linear infinite; }
+.pslide__echo span { padding-right: .4em; font: 800 clamp(2.8rem, 6vw, 6rem)/1 var(--f-display); font-stretch: 125%; text-transform: uppercase; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .08); }
+@keyframes promo-echo { to { transform: translateX(-50%); } }
+/* the racket offer: the two rackets crossed, the AO can in front */
+.pslide__duo img { position: absolute; mix-blend-mode: multiply; }
+.pslide__racket { top: 50%; left: 50%; height: 84%; width: auto; transition: transform .8s var(--ease); }
+.pslide__racket--a { transform: translate(-82%, -52%) rotate(-15deg); }
+.pslide__racket--b { transform: translate(-18%, -52%) rotate(15deg); }
+.pslide:hover .pslide__racket--a { transform: translate(-86%, -53%) rotate(-18deg); }
+.pslide:hover .pslide__racket--b { transform: translate(-14%, -53%) rotate(18deg); }
+.pslide__can { left: 50%; bottom: 6%; height: 30%; width: auto; transform: translateX(-50%); }
+/* Pure Strike: one racket, large and diagonal, running off the slide */
+.pslide__hero { position: absolute; top: 50%; left: 52%; height: 128%; width: auto; mix-blend-mode: multiply; transform: translate(-50%, -50%) rotate(-34deg); transition: transform 1s var(--ease); }
+.pslide:hover .pslide__hero { transform: translate(-50%, -52%) rotate(-31deg); }
+.pslide--strike .pslide__vis::before { content: ""; position: absolute; inset: 8% 6% 8% 14%; border-radius: 50%; background: radial-gradient(closest-side, #FFFFFF, rgba(255, 255, 255, 0)); }
+.pslide__table { position: absolute; top: 50%; left: 50%; width: 88%; height: auto; mix-blend-mode: multiply; transform: translate(-50%, -50%); }
+/* the sale: three bags actually at 40% off, each with its price */
+.pslide__bags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 16px); align-content: center; padding: 7% 6% 7% 2%; }
+.pslide__bag { display: grid; gap: 10px; padding: 12px 12px 14px; border-radius: var(--r); background: #FFFFFF; color: var(--ink); text-decoration: none; transform: translateY(calc((var(--i) - 1) * -16px)); transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+.pslide__bag:hover { transform: translateY(calc((var(--i) - 1) * -16px - 6px)); box-shadow: 0 22px 30px -20px rgba(0, 0, 0, .6); }
+.pslide__bag img { width: 100%; height: auto; aspect-ratio: 5 / 6; object-fit: contain; }
+.pslide__bagp { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; }
+.pslide__bagp b { font: 700 15px/1 var(--f-sans); }
+.pslide__bagp s { color: var(--ink-3); }
+
+/* a slide coming into place: the words rise in turn, the picture settles */
+@keyframes promo-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes promo-settle { from { scale: 1.06; } }
+.pslide.is-on .pslide__copy > * { animation: promo-rise .8s var(--ease) backwards; }
+.pslide.is-on .pslide__copy > :nth-child(2) { animation-delay: .06s; }
+.pslide.is-on .pslide__copy > :nth-child(3) { animation-delay: .12s; }
+.pslide.is-on .pslide__copy > :nth-child(4) { animation-delay: .18s; }
+.pslide.is-on .pslide__copy > :nth-child(5) { animation-delay: .24s; }
+.pslide.is-on .pslide__photo, .pslide.is-on .pslide__table, .pslide.is-on .pslide__duo img, .pslide.is-on .pslide__hero { animation: promo-settle 1.6s var(--ease) backwards; }
+
+/* ---------------------------------------------------------------- free delivery */
+.ship { position: relative; padding-block: clamp(56px, 6vw, 96px); background: var(--night); color: #FFFFFF; overflow: hidden; }
+.ship::before { content: ""; position: absolute; inset: -40% -10% auto auto; width: 60%; aspect-ratio: 1; background: radial-gradient(closest-side, rgba(62, 135, 198, .22), transparent); pointer-events: none; }
+.ship__in { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 6vw, 96px); align-items: center; }
+.ship .kicker { color: var(--sky); }
+.ship__h { margin: 12px 0 16px; font: 800 clamp(2.6rem, 5.4vw, 5.4rem)/.9 var(--f-display); font-stretch: 125%; text-transform: uppercase; }
+.ship__h .it { display: block; color: var(--sky); }
+.ship__p { max-width: 40ch; margin: 0 0 24px; font-size: 1.05rem; line-height: 1.55; color: rgba(255, 255, 255, .8); }
+.ship__p b { color: #FFFFFF; font-weight: 700; }
+.ship__meter { position: relative; display: grid; gap: 0; padding-top: 30px; }
+.ship__track { position: relative; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .14); }
+.ship__fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--blue-ink), var(--sky)); transition: width 2.6s cubic-bezier(.45, .05, .2, 1) .3s; }
+.ship__ball { position: absolute; top: 50%; left: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFFFFF, #E3E9EF 58%, #B6C2CE); box-shadow: 0 4px 14px rgba(0, 0, 0, .4); transition: left 2.6s cubic-bezier(.45, .05, .2, 1) .3s; }
+.ship__meter.is-in .ship__fill { width: 100%; }
+.ship__meter.is-in .ship__ball { left: 100%; }
+.ship__ticks { position: relative; height: 44px; margin: 0; padding: 0; list-style: none; }
+.ship__ticks li { position: absolute; top: 22px; left: calc(var(--t) * 100%); transform: translateX(-50%); font: 600 12px/1 var(--f-sans); letter-spacing: .06em; color: rgba(255, 255, 255, .4); white-space: nowrap; transition: color .4s calc(.3s + var(--t) * 2.4s); }
+.ship__ticks li::before { content: ""; position: absolute; left: 50%; top: -18px; width: 1px; height: 9px; background: currentColor; }
+.ship__ticks li:first-child { transform: none; }
+.ship__ticks li:first-child::before { left: 0; }
+.ship__ticks li.is-goal { transform: translateX(-100%); font-weight: 700; }
+.ship__ticks li.is-goal::before { left: auto; right: 0; }
+.ship__meter.is-in .ship__ticks li { color: rgba(255, 255, 255, .88); }
+.ship__meter.is-in .ship__ticks li.is-goal { color: var(--sky); }
+.ship__goal { justify-self: end; display: inline-flex; align-items: center; gap: 10px; margin: 6px 0 0; padding: 11px 14px; border-radius: var(--r); background: #FFFFFF; color: var(--night); font: 700 12.5px/1 var(--f-sans); letter-spacing: .12em; text-transform: uppercase; opacity: 0; transform: translateY(8px) scale(.96); transition: opacity .5s 2.8s, transform .7s var(--ease) 2.8s; }
+.ship__goal .ico { width: 18px; height: 18px; }
+.ship__goal .ico--check { color: var(--blue); }
+.ship__meter.is-in .ship__goal { opacity: 1; transform: none; }
+
+@media (max-width: 47.5em) {
+  .reel__nav .reel__btn, .reel__count { display: none; }
+  .reel__track { grid-auto-columns: 86%; }
+  .pslide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 0; }
+  .pslide__vis { order: -1; min-height: 0; aspect-ratio: 4 / 3; }
+  .pslide__photo { -webkit-mask: linear-gradient(0deg, transparent, #000 18%); mask: linear-gradient(0deg, transparent, #000 18%); }
+  .pslide--arrivals .pslide__photo { object-position: 50% 50%; }
+  .pslide__echo { display: none; }
+  .pslide__copy { align-items: center; justify-content: flex-start; gap: 12px; padding: 20px 20px 26px; text-align: center; }
+  .pslide__k, .pslide__chips, .pslide__cta { justify-content: center; }
+  .pslide__h { font-size: clamp(1.8rem, 8.4vw, 2.5rem); }
+  .pslide__h--big { font-size: clamp(3.2rem, 16vw, 4.6rem); }
+  .pslide__deal { text-align: left; }
+  .pslide__deal div { grid-template-columns: 76px 1fr; gap: 12px; }
+  .pslide__cta { width: 100%; }
+  .pslide__cta .btn { width: 100%; }
+  .pslide__bags { padding: 18px 16px 6px; }
+  .pslide__bag { transform: none; padding: 8px 8px 10px; }
+  .pslide__bag:hover { transform: none; }
+  .pslide__bagp { font-size: 11px; } .pslide__bagp b { font-size: 13px; }
+  .ship__in { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .ship__p { margin-inline: auto; }
+  .ship__cta .btn { width: 100%; }
+  .ship__ticks li:not(:first-child):not(.is-goal) { display: none; }
+  .ship__goal { justify-self: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pslide.is-on .pslide__copy > *, .pslide.is-on .pslide__photo, .pslide.is-on .pslide__table, .pslide.is-on .pslide__duo img, .pslide.is-on .pslide__hero, .pslide__echo { animation: none; }
+  .pslide__photo, .pslide__racket, .pslide__hero, .pslide__bag { transition: none; }
+  .ship__fill, .ship__ball, .ship__ticks li, .ship__goal { transition: none; }
+}

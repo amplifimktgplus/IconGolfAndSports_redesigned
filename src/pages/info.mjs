@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { SITE, CONTACT, MARKETS, STORES, CAREERS, CHARTS, PRESS, OFFER } from '../content.mjs';
 import { STATS, IMAGES, SPORT_LIST } from '../data.mjs';
-import { page, u, esc, ico, img, btn, court, kicker, crumbs, crumbsLd, peso, live, CAPTURED_HUMAN, SPORT_PATH } from '../lib.mjs';
+import { page, u, esc, ico, img, btn, court, kicker, crumbs, crumbsLd, peso, live, CAPTURED_HUMAN, SPORT_PATH, marketLinks } from '../lib.mjs';
 import { storeCard } from './home.mjs';
 import { GUIDES } from './journal-data.mjs';
 
@@ -59,7 +59,7 @@ export function deliveryPage() {
 <section class="on-light"><div class="wrap doc">${docNav('/help/delivery/')}<div class="doc__main prose">
   <h2>Free shipping within NCR</h2><p>${esc(SITE.freeShip)} ${esc(SITE.freeShipBanner)}</p>
   <h2>Pick up at a branch</h2>${DRAFT}<p>Proposed for the new site: choose one of the five stores at checkout and collect your order there. Store hours and phone numbers are on the <a href="${u('/icon-branches/')}">stores page</a>.</p>
-  <h2>Shop Icon on marketplaces</h2><p>Icon's official stores:</p><ul>${MARKETS.map((m) => `<li><b>${m.where}:</b> ${m.names.map(esc).join(', ')}</li>`).join('')}</ul>
+  <h2>Shop Icon on marketplaces</h2><p>Icon's official stores:</p><ul>${MARKETS.map((m) => `<li><b>${m.where}:</b> ${marketLinks(m)}</li>`).join('')}</ul>
   <h2>Questions about an order</h2><p>Email <a href="mailto:${CONTACT.email}">${CONTACT.email}</a>, call ${esc(CONTACT.phone.label)} or ${esc(CONTACT.mobile.label)}.</p>
 </div></div></section>`;
   return page({ title: 'Delivery and pick-up', desc: SITE.freeShip, body, canonical: '/help/delivery' });
@@ -75,7 +75,7 @@ export function contactPage() {
   </div>
   <div class="head" style="margin-top:60px">${kicker('Or call a store')}<h2 class="h2">Stores</h2></div>
   <div class="stores">${STORES.map((s, i) => storeCard(s, { i })).join('')}</div>
-  <div class="prose" style="margin-top:50px"><p><b>Facebook:</b> ${esc(CONTACT.facebook)}. <b>Instagram:</b> <a href="${CONTACT.instagram.url}" target="_blank" rel="noopener">${CONTACT.instagram.handle}</a>.</p></div>
+  <div class="prose" style="margin-top:50px"><p><b>Facebook:</b> <a href="${CONTACT.facebookUrl}" target="_blank" rel="noopener">${esc(CONTACT.facebook)}</a>. <b>Instagram:</b> <a href="${CONTACT.instagram.url}" target="_blank" rel="noopener">${CONTACT.instagram.handle}</a>.</p></div>
 </div></section>`;
   return page({ title: 'Contact us', desc: `Icon Golf & Sports online orders: ${CONTACT.phone.label}, ${CONTACT.mobile.label}, ${CONTACT.email}.`, body, canonical: '/contact' });
 }
@@ -99,7 +99,7 @@ export function faqPage() {
     ['Can I pick up my online order at a store?', `${DRAFT}<p>Proposed for the new site: choose a branch at checkout.</p>`],
     ['How do returns work?', `<p>Read the <a href="${u('/products/pages/returns/')}">return policy</a>, or email <a href="mailto:${CONTACT.email}">${CONTACT.email}</a>.</p>`],
     ['How do I find my size?', `<p>Our <a href="${u('/icon-size-guide/')}">size guide</a> has the tennis and badminton chart and G/FORE's golf shoe sizes and widths.</p>`],
-    ['Can I buy from Icon on Lazada, Shopee or Zalora?', `<ul>${MARKETS.map((m) => `<li><b>${m.where}:</b> ${m.names.map(esc).join(', ')}</li>`).join('')}</ul>`],
+    ['Can I buy from Icon on Lazada, Shopee or Zalora?', `<ul>${MARKETS.map((m) => `<li><b>${m.where}:</b> ${marketLinks(m)}</li>`).join('')}</ul>`],
     ['How do I contact online orders?', `<p>${esc(CONTACT.phone.label)}, ${esc(CONTACT.mobile.label)}, <a href="mailto:${CONTACT.email}">${CONTACT.email}</a>.</p>`],
     ['Are you hiring?', `<p>${esc(CAREERS.lead)} <a href="${u('/careers/')}">See careers</a>.</p>`],
   ];

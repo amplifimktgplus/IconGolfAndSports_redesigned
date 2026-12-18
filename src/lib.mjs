@@ -29,7 +29,16 @@ const IC = {
   store: '<path d="M4 9.5L5.5 4h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12v8h13v-8"/>', back: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   ruler: '<path d="M3.5 15.5l12-12 5 5-12 12z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', filter: '<path d="M4 6h16M7 12h10M10 18h4"/>', gift: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18v3H3zM12 9v11M12 9c-2-3-5.5-3-5.5-1s3.5 1 5.5 1zm0 0c2-3 5.5-3 5.5-1s-3.5 1-5.5 1z"/>',
   ig: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6"/>', ball: '<circle cx="12" cy="12" r="8.5"/><path d="M8 9.5h.01M12 8h.01M16 9.5h.01M9.5 13h.01M14.5 13h.01M12 16h.01"/>',
+  // Icon's channels, drawn in the same line as the rest of the set (18 Dec 2026): Facebook's f, Lazada's heart,
+  // Shopee's bag with its S, Zalora's Z
+  fb: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M15.2 7.9h-1.4c-1.3 0-2.2.9-2.2 2.2V20M9.4 13h5.4"/>',
+  lazada: '<path d="M12 19.6s-7.4-4.4-7.4-9.7A4.1 4.1 0 0 1 12 7.7a4.1 4.1 0 0 1 7.4 2.2c0 5.3-7.4 9.7-7.4 9.7z"/><path d="M9.6 12.4c.6.9 1.4 1.4 2.4 1.4s1.8-.5 2.4-1.4"/>',
+  shopee: '<path d="M5.6 8.6h12.8l-.9 10.8a1.1 1.1 0 0 1-1.1 1H7.6a1.1 1.1 0 0 1-1.1-1z"/><path d="M9.2 8.6V7.5a2.8 2.8 0 0 1 5.6 0v1.1"/><path d="M13.9 12.4a2.4 2.4 0 0 0-1.9-.8c-1.1 0-1.9.6-1.9 1.4 0 2 3.9 1.1 3.9 3.1 0 .8-.8 1.5-2 1.5-.9 0-1.7-.4-2.1-1"/>',
+  zalora: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.6 8.6h6.8l-6.8 6.8h6.8"/>',
 };
+// one marketplace's stores as links (footer, delivery page, FAQ); a store whose address is not confirmed yet opens the
+// marketplace's search for its name, and says so in its tooltip
+export const marketLinks = (m, sep = ', ') => m.names.map((n, i) => `<a href="${m.urls[i]}" target="_blank" rel="noopener"${m.search && m.search[i] ? ` title="Search ${m.where} for ${esc(n)}"` : ''}>${esc(n)}</a>`).join(sep);
 export const ico = (k, cls = '') => `<svg class="ico ico--${k}${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[k] || ''}</svg>`;
 
 // ---------------------------------------------------------------- images
@@ -189,7 +198,9 @@ function footer() {
     ${col('Help', [['Delivery &amp; pick-up', '/help/delivery/'], ['Return policy', '/products/pages/returns/'], ['Size guide', '/icon-size-guide/'], ['FAQ', '/faq/'], ['Contact us', '/contact/'], ['Your bag', '/products/cart/']])}
     ${col('Icon', [['About us', '/about/'], ['Stores', '/icon-branches/'], ['Careers', '/careers/'], ['Corporate &amp; team orders', '/corporate-orders/'], ['The Clubhouse journal', '/journal/']])}
   </div>
-  <div class="ftr__also"><span><b>Facebook:</b> ${esc(CONTACT.facebook)}</span>${MARKETS.map((m) => `<span><b>${m.where}:</b> ${m.names.map(esc).join(', ')}</span>`).join('')}</div>
+  <div class="ftr__also"><p class="ftr__also-h">Find Icon online</p>
+    <div class="ftr__chan"><div class="ftr__socs"><a class="ftr__soc" href="${CONTACT.facebookUrl}" target="_blank" rel="noopener" aria-label="${esc(CONTACT.facebook)} on Facebook" title="Facebook">${ico('fb')}</a><a class="ftr__soc" href="${CONTACT.instagram.url}" target="_blank" rel="noopener" aria-label="${CONTACT.instagram.handle} on Instagram" title="Instagram">${ico('ig')}</a></div>
+    ${MARKETS.map((m) => `<div class="ftr__mkt"><a class="ftr__soc" href="${m.urls[0]}" target="_blank" rel="noopener" aria-label="${esc(m.names[0])} on ${m.where}" title="${m.where}">${ico(m.key)}</a><span><b>${m.where}</b>${marketLinks(m, '')}</span></div>`).join('')}</div></div>
   <p class="ftr__word" aria-hidden="true" data-vp>Game<i></i>n</p>
   <div class="ftr__legal"><span>${esc(SITE.copyright)}</span><span class="ftr__pill">Design concept preview, not the official Icon Golf &amp; Sports website. Prices as captured on ${CAPTURED_HUMAN()}.</span></div>
 </div></footer>`;

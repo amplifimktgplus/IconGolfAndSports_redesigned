@@ -1,22 +1,94 @@
 {
-  "schema": "site-reforge/client-facts@1",
-  "client": "Icon Golf & Sports",
-  "note": "Facts used on the rebuild that are not printed as running text on icongolfandsports.ph. Each names its source. Nothing here is typed from memory.",
-  "facts": [
-    { "fact": "Icon Golf & Sports is the retail store of Asiatraders Corporation (ATC).", "source": "SunStar Pampanga, 5 July 2023, https://www.sunstar.com.ph/pampanga/lifestyle/icon-golf-sports-launches-in-clark-pampanga; also the live branches page: 'A one-stop shop owned and operated by Asiatraders Corporation.'" },
-    { "fact": "ATC holds exclusive distributorships for Dunlop, Slazenger, Honma, Babolat, G/Fore, Peter Millar and Rocket.", "source": "SunStar Pampanga, 5 July 2023 (quoted on /about/ with attribution)" },
-    { "fact": "The Clark Cityfront Mall branch launched on 30 June 2023 as ATC's 4th branch and 1st store outside Manila.", "source": "SunStar Pampanga, 5 July 2023; The Manila Times, 5 July 2023, https://manilatimes.net/2023/07/05/sports/icon-golf-and-sports-store-opens-in-clark/1899209" },
-    { "fact": "Five stores: San Juan (Eton Square, Greenhills), Alabang (Westgate Center), Quezon City (Corporate 101), Makati Sports Club Pro Shop, Pampanga (Clark Cityfront Mall), with the hours and phone numbers shown.", "source": "live /icon-branches page (audit/raw/icon-branches.html)" },
-    { "fact": "Buy 1 tennis racket, get 1 free item: a regular-priced Dunlop racket comes with 1 PET of AO Tennis Ball; a regular-priced Babolat racket comes with 1 Team All Court Tennis Ball. Valid until December 31, 2026.", "source": "live home page slider image slide-dg2GrJ/hOA0IXV (assets/source/slide-3.jpg), read at full size" },
-    { "fact": "Free delivery for website orders above PHP 3,500, valid for NCR customers only.", "source": "live home page slider image slide-dg2GrJ/nVtGz6l (assets/source/slide-1.jpg) and the live promo bar" },
-    { "fact": "Size charts: Tennis & Badminton Size Guide; G/FORE Size Chart (widths); G/FORE Men's Size; G/FORE Women's Size.", "source": "live /icon-size-guide page images" },
-    { "fact": "Counts shown on the rebuild (products, brands, products per sport and type) are computed from the captured catalogue at build time.", "source": "src/data/catalog.json via src/data.mjs" }
-  ],
-  "operator": [
-    { "fact": "The brief (sport-but-premium positioning, palette, type direction, audiences) is the operator's brief for this pitch, not client copy.", "source": "operator prompt, 17 December 2026" }
-  ],
-  "unconfirmed": [
-    "Pick-up at a branch: proposed for the new site, labelled as proposed wherever it appears.",
-    "Corporate and team orders page, FAQ wording and the Clubhouse journal: draft pages, labelled as drafts for Icon's approval."
-  ]
+ "schema": "site-reforge/client-facts@1",
+ "client": "Icon Golf & Sports",
+ "note": "Facts used on the rebuild that are not printed as running text on icongolfandsports.ph. Each names its source. Nothing here is typed from memory.",
+ "facts": [
+  {
+   "fact": "Icon Golf & Sports is the retail store of Asiatraders Corporation (ATC).",
+   "source": "SunStar Pampanga, 5 July 2023, https://www.sunstar.com.ph/pampanga/lifestyle/icon-golf-sports-launches-in-clark-pampanga; also the live branches page: 'A one-stop shop owned and operated by Asiatraders Corporation.'"
+  },
+  {
+   "fact": "ATC holds exclusive distributorships for Dunlop, Slazenger, Honma, Babolat, G/Fore, Peter Millar and Rocket.",
+   "source": "SunStar Pampanga, 5 July 2023 (quoted on /about/ with attribution)"
+  },
+  {
+   "fact": "The Clark Cityfront Mall branch launched on 30 June 2023 as ATC's 4th branch and 1st store outside Manila.",
+   "source": "SunStar Pampanga, 5 July 2023; The Manila Times, 5 July 2023, https://manilatimes.net/2023/07/05/sports/icon-golf-and-sports-store-opens-in-clark/1899209"
+  },
+  {
+   "fact": "Five stores: San Juan (Eton Square, Greenhills), Alabang (Westgate Center), Quezon City (Corporate 101), Makati Sports Club Pro Shop, Pampanga (Clark Cityfront Mall), with the hours and phone numbers shown.",
+   "source": "live /icon-branches page (audit/raw/icon-branches.html)"
+  },
+  {
+   "fact": "Buy 1 tennis racket, get 1 free item: a regular-priced Dunlop racket comes with 1 PET of AO Tennis Ball; a regular-priced Babolat racket comes with 1 Team All Court Tennis Ball. Valid until December 31, 2026.",
+   "source": "live home page slider image slide-dg2GrJ/hOA0IXV (assets/source/slide-3.jpg), read at full size"
+  },
+  {
+   "fact": "Free delivery for website orders above PHP 3,500, valid for NCR customers only.",
+   "source": "live home page slider image slide-dg2GrJ/nVtGz6l (assets/source/slide-1.jpg) and the live promo bar"
+  },
+  {
+   "fact": "Size charts: Tennis & Badminton Size Guide; G/FORE Size Chart (widths); G/FORE Men's Size; G/FORE Women's Size.",
+   "source": "live /icon-size-guide page images"
+  },
+  {
+   "fact": "Counts shown on the rebuild (products, brands, products per sport and type) are computed from the captured catalogue at build time.",
+   "source": "src/data/catalog.json via src/data.mjs"
+  },
+  {
+   "fact": "Slider, free delivery: Free delivery for website orders above PHP 3,500 (₱3,500). Valid for NCR customers only. Order now!",
+   "source": "the words are lettered into the slide images of the home-page slider on https://icongolfandsports.ph/ (audit/raw/index.html, slider-dg2GrJ images nVtGz6l, xohKY2Q, hOA0IXV, ZGobiVB, 1BiJhTM, ZhbHlQx, Vkn7Nxl, 4yiDuch; copies in assets/source/live-banners/), read 18 Dec 2026"
+  },
+  {
+   "fact": "Slider, new arrivals: New arrivals. See the latest in sports equipment. Shop now (links to the Rocket category; the picture shows two Rocket Fuel badminton rackets and shuttlecocks).",
+   "source": "the words are lettered into the slide images of the home-page slider on https://icongolfandsports.ph/ (audit/raw/index.html, slider-dg2GrJ images nVtGz6l, xohKY2Q, hOA0IXV, ZGobiVB, 1BiJhTM, ZhbHlQx, Vkn7Nxl, 4yiDuch; copies in assets/source/live-banners/), read 18 Dec 2026"
+  },
+  {
+   "fact": "Slider, Blue Tees: Blue Tees Series 4 Ultra. The Series 4 Ultra is our high end, premium laser rangefinder. S4 Ultra boasts our most advanced technology to date, unparalleled flag lock capability up to 350 yards, industry leading electronics and construction, an OLED display and an IP54 weather resistant rating. Shop now (links to the product, which is not in the captured catalogue).",
+   "source": "the words are lettered into the slide images of the home-page slider on https://icongolfandsports.ph/ (audit/raw/index.html, slider-dg2GrJ images nVtGz6l, xohKY2Q, hOA0IXV, ZGobiVB, 1BiJhTM, ZhbHlQx, Vkn7Nxl, 4yiDuch; copies in assets/source/live-banners/), read 18 Dec 2026"
+  },
+  {
+   "fact": "Slider, Babolat: Babolat, 150, Rock the courts, Dictate the game, Strike, Pure Strike, Carbon Grey edition.",
+   "source": "the words are lettered into the slide images of the home-page slider on https://icongolfandsports.ph/ (audit/raw/index.html, slider-dg2GrJ images nVtGz6l, xohKY2Q, hOA0IXV, ZGobiVB, 1BiJhTM, ZhbHlQx, Vkn7Nxl, 4yiDuch; copies in assets/source/live-banners/), read 18 Dec 2026"
+  },
+  {
+   "fact": "Slider, Voice Caddie: L6, Advance Pin filtration, Fast, Durable, Laser rangefinder. New: advanced measuring technology, fast and accurate measuring with Spot Measuring and Pin Tracer. Up: original features and upgrades, powerful measuring capability and OLED. Badges: Pin Tracer, Color OLED colour LCD, V-Algorithm, 6X Super. (The L6 is not in the captured catalogue.)",
+   "source": "the words are lettered into the slide images of the home-page slider on https://icongolfandsports.ph/ (audit/raw/index.html, slider-dg2GrJ images nVtGz6l, xohKY2Q, hOA0IXV, ZGobiVB, 1BiJhTM, ZhbHlQx, Vkn7Nxl, 4yiDuch; copies in assets/source/live-banners/), read 18 Dec 2026"
+  },
+  {
+   "fact": "Slider, Rocket: Rocket. Serve. Smash. Score. Table tennis table. Buy now (links to the Rocket category).",
+   "source": "the words are lettered into the slide images of the home-page slider on https://icongolfandsports.ph/ (audit/raw/index.html, slider-dg2GrJ images nVtGz6l, xohKY2Q, hOA0IXV, ZGobiVB, 1BiJhTM, ZhbHlQx, Vkn7Nxl, 4yiDuch; copies in assets/source/live-banners/), read 18 Dec 2026"
+  },
+  {
+   "fact": "Slider, sale: Don't miss out. 40% off. Select styles. Shop now (links to Golf Bags).",
+   "source": "the words are lettered into the slide images of the home-page slider on https://icongolfandsports.ph/ (audit/raw/index.html, slider-dg2GrJ images nVtGz6l, xohKY2Q, hOA0IXV, ZGobiVB, 1BiJhTM, ZhbHlQx, Vkn7Nxl, 4yiDuch; copies in assets/source/live-banners/), read 18 Dec 2026"
+  },
+  {
+   "fact": "Catalogue prices used on the promo slides: Rocket Fuel 1.0, 2.0 and 3.0 Badminton Racket Sets ₱990 each; Babolat Pure Strike tennis rackets in stock from ₱11,440 (Pure Strike Team Gen4, ₱11,440, was ₱14,300); Rocket Table Tennis Table 15MM ₱21,800; G/FORE Lightweight Golf Bag 4-Way Top (Twilight, Stone and a blue print) ₱15,480 each, was ₱25,800, which is 40% off; the other bag at 40% off is the Honma Boston Bag BB 12103.",
+   "source": "the store catalogue captured from icongolfandsports.ph (src/data/catalog.json), 18 Dec 2026"
+  },
+  {
+   "fact": "Icon Golf & Sports on Facebook: https://www.facebook.com/icongolfph (the live site names the page, 'Icon Golf & Sports', without a link).",
+   "source": "web search, 18 Dec 2026: the page titled Icon Golf & Sports, whose listing gives icongolfandsports.ph as its website"
+  },
+  {
+   "fact": "Lazada stores: ICON GOLF & SPORTS https://www.lazada.com.ph/shop/icon-golf-sports/, Babolat Philippines https://www.lazada.com.ph/shop/babolat-philippines/, Dunlop Sport Ph https://www.lazada.com.ph/shop/dunlop-sport/.",
+   "source": "web search, 18 Dec 2026: each store page's own title (the live site names the three stores without links)"
+  },
+  {
+   "fact": "Shopee: icongolfandsports, https://shopee.ph/icongolfandsports.",
+   "source": "built from the Shopee name the live site gives (Shopee: icongolfandsports); the page itself was not opened"
+  }
+ ],
+ "operator": [
+  {
+   "fact": "The brief (sport-but-premium positioning, palette, type direction, audiences) is the operator's brief for this pitch, not client copy.",
+   "source": "operator prompt, 17 December 2026"
+  }
+ ],
+ "unconfirmed": [
+  "Pick-up at a branch: proposed for the new site, labelled as proposed wherever it appears.",
+  "Corporate and team orders page, FAQ wording and the Clubhouse journal: draft pages, labelled as drafts for Icon's approval.",
+  "The Shopee addresses of Babolat Philippines and Dunlop Sports Ph, and the Zalora address of ICON GOLF & SPORTS: not found (18 Dec 2026); their links open that marketplace's search for the store's name until Icon supplies them."
+ ]
 }
