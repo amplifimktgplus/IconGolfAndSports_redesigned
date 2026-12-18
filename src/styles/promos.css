@@ -1,8 +1,9 @@
 /* ================================================================ the promo reel and free delivery (18 Dec 2026)
-   Icon's slider banners, remade in code (home.mjs promoReel / shipBand, site.js). One system for every slide: a copy
-   column (brand logo, one headline in the house type, one line, chips, one button) beside a picture with no lettering
-   in it, on one of three grounds (black for the photographed products, light grey for the catalogue photos, navy for
-   the sale). The reel scrolls sideways, snaps, and moves on by itself until the visitor takes over. */
+   Icon's slider banners, remade in code (home.mjs promoReel / shipBand, site.js). Every slide is one picture across
+   the whole card: a lit stage (a key light, a court line, sometimes a giant outlined figure), the product set on its
+   right (cut out of its studio white, or the photography cut from Icon's own slides), and the words over the stage's
+   dark left side, kept readable by a shade. Grain over everything. The reel loops, keeps the slide in view centred,
+   and moves on by itself until the visitor takes over. */
 
 .reel { padding-bottom: clamp(40px, 5vw, 72px); overflow: hidden; }
 .reel__nav { display: flex; align-items: center; gap: 10px; }
@@ -20,7 +21,8 @@
 .reel__play[aria-pressed="true"]::before { left: 20px; width: 0; height: 0; border-radius: 0; background: none; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; }
 .reel__play[aria-pressed="true"]::after { content: none; }
 
-/* the slide in view sits in the middle and its neighbours peek out evenly on both sides (the owner, 18 Dec 2026) */
+/* the slide in view sits in the middle and its neighbours peek out evenly on both sides; site.js adds a copy of the
+   whole set on each side, so the reel loops and the first slide has a neighbour on its left too */
 .reel__track { --peek: clamp(48px, 8vw, 160px); --sw: min(1180px, calc(100vw - 2 * var(--peek))); position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: var(--sw); gap: clamp(12px, 1.4vw, 20px); padding-inline: calc((100% - var(--sw)) / 2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
 .reel__track::-webkit-scrollbar { display: none; }
 .reel__track:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); }
@@ -35,97 +37,109 @@
 .reel.is-auto.is-held .reel__bars [aria-current="true"] i { animation-play-state: paused; }
 @keyframes reel-fill { to { width: 100%; } }
 
-/* ---------------------------------------------------------------- one slide */
-.pslide { position: relative; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); min-height: clamp(440px, 38vw, 560px); border-radius: var(--r); overflow: hidden; isolation: isolate; scroll-snap-align: center; }
-.pslide--dark { background: #08090B; color: #FFFFFF; }
-.pslide--navy { background: var(--night); color: #FFFFFF; }
-.pslide--light { background: var(--paper-2); color: var(--ink); }
-.pslide__copy { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; padding: clamp(28px, 3.6vw, 56px); }
+/* ---------------------------------------------------------------- one slide: a picture across the whole card */
+.pslide { --ground: #08090B; --glow: rgba(62, 135, 198, .5); position: relative; display: flex; align-items: center; min-height: clamp(440px, 38vw, 560px); border-radius: var(--r); overflow: hidden; isolation: isolate; scroll-snap-align: center; background: var(--ground); color: #FFFFFF; }
+/* the shade that keeps the words readable over the stage */
+.pslide::before { content: ""; position: absolute; inset: 0 auto 0 0; z-index: 1; width: var(--shade, 66%); pointer-events: none; background: linear-gradient(90deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 86%, transparent) 36%, transparent 100%); }
+/* film grain over the whole card */
+.pslide::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .1; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.pslide__vis { position: absolute; inset: 0; overflow: hidden; }
+.pslide__set { position: absolute; top: 0; bottom: 0; right: 0; width: 60%; }
+.pslide__copy { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; width: min(50%, 560px); padding: clamp(28px, 3.6vw, 56px); }
 .pslide__k { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0; font: 600 11.5px/1 var(--f-sans); letter-spacing: .16em; text-transform: uppercase; }
 .pslide__k .logo { height: calc(28px * var(--s, 1)); width: auto; max-width: 150px; }
 .pslide__k span { padding-left: 16px; box-shadow: inset 1px 0 0 currentColor; opacity: .78; }
-.pslide__h { margin: 0; font: 800 clamp(2rem, 3.2vw, 3.5rem)/.94 var(--f-display); font-stretch: 112%; letter-spacing: -.005em; text-transform: uppercase; text-wrap: balance; }
-.pslide__h .it { display: block; }
-.pslide--dark .pslide__h .it, .pslide--navy .pslide__h .it { color: var(--sky); }
+.pslide__h { margin: 0; font: 800 clamp(2rem, 3.3vw, 3.7rem)/.94 var(--f-display); font-stretch: 112%; letter-spacing: -.005em; text-transform: uppercase; text-wrap: balance; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
+.pslide__h .it { display: block; color: var(--sky); }
 .pslide__h--big { font-size: clamp(3.6rem, 7.4vw, 7.4rem); font-stretch: 125%; line-height: .86; }
 .pslide__h--big .it { display: inline; }
-.pslide__p { margin: 0; max-width: 40ch; font-size: clamp(.95rem, 1.05vw, 1.05rem); line-height: 1.5; opacity: .84; }
+.pslide__p { margin: 0; max-width: 40ch; font-size: clamp(.95rem, 1.05vw, 1.05rem); line-height: 1.5; opacity: .86; }
 .pslide__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.pslide__chips li { padding: 9px 12px; border-radius: var(--r); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); font: 600 11px/1 var(--f-sans); letter-spacing: .1em; text-transform: uppercase; }
-.pslide--light .pslide__chips li { box-shadow: inset 0 0 0 1px var(--line-2); }
-.pslide__deal { display: grid; gap: 0; width: min(100%, 440px); margin: 2px 0 0; }
-.pslide__deal div { display: grid; grid-template-columns: 90px 1fr; gap: 16px; align-items: baseline; padding: 12px 0; box-shadow: inset 0 -1px 0 var(--line-2); }
-.pslide__deal div:first-child { box-shadow: inset 0 1px 0 var(--line-2), inset 0 -1px 0 var(--line-2); }
+.pslide__chips li { padding: 9px 12px; border-radius: var(--r); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); background: rgba(0, 0, 0, .18); font: 600 11px/1 var(--f-sans); letter-spacing: .1em; text-transform: uppercase; }
+.pslide__deal { display: grid; width: min(100%, 440px); margin: 2px 0 0; }
+.pslide__deal div { display: grid; grid-template-columns: 90px 1fr; gap: 16px; align-items: baseline; padding: 12px 0; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .16); }
+.pslide__deal div:first-child { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(255, 255, 255, .16); }
 .pslide__deal dt { font: 700 12px/1.2 var(--f-sans); letter-spacing: .14em; text-transform: uppercase; }
 .pslide__deal dd { margin: 0; font-size: 15px; }
-.pslide__deal dd::before { content: "Free: "; color: var(--blue-ink); font-weight: 600; }
+.pslide__deal dd::before { content: "Free: "; color: var(--sky); font-weight: 600; }
 .pslide__fine { margin: 0; font-size: 12.5px; line-height: 1.45; opacity: .7; }
 .pslide__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 6px; }
 .pslide__more { display: inline-flex; align-items: center; gap: 8px; color: inherit; font: 600 12px/1 var(--f-sans); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; opacity: .86; }
 .pslide__more:hover { opacity: 1; text-decoration: underline; text-underline-offset: .35em; }
 .pslide__more .ico { width: 15px; height: 15px; }
 
-.pslide__vis { position: relative; min-height: 100%; }
-/* only the dark slides lift the picture over the drifting echo; on the light ones it must not open a layer of its own,
-   or the product photos could not multiply into the grey ground */
-.pslide--dark .pslide__vis { z-index: 1; }
-.pslide__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 24%); mask: linear-gradient(90deg, transparent, #000 24%); transition: scale 1.2s var(--ease); }
+/* the stage */
+.pslide__glow { position: absolute; left: 70%; top: 46%; width: 74%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, var(--glow), transparent 72%); animation: stage-breathe 8s ease-in-out infinite; }
+.pslide__line { position: absolute; left: 34%; right: -12%; bottom: 13%; height: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .55) 30%, rgba(255, 255, 255, .55) 70%, rgba(255, 255, 255, 0)); box-shadow: 0 0 22px rgba(255, 255, 255, .25); transform: rotate(-7deg); }
+.pslide__big { position: absolute; right: 2%; top: 50%; translate: 0 -50%; font: 800 clamp(11rem, 28vw, 25rem)/.8 var(--f-display); font-stretch: 125%; letter-spacing: -.03em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .1); pointer-events: none; }
+.pslide__cut { position: absolute; width: auto; filter: drop-shadow(0 34px 28px rgba(0, 0, 0, .62)); }
+.pslide__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s var(--ease); }
+.pslide__floor { position: absolute; left: 50%; bottom: 6%; width: 82%; height: 15%; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .75), rgba(0, 0, 0, 0)); }
 .pslide:hover .pslide__photo { scale: 1.03; }
-.pslide--arrivals { background: #000000; }
-.pslide--arrivals .pslide__photo { object-fit: contain; object-position: 88% 50%; }
-.pslide--bluetees { background: #090A0D; }
-.pslide--bluetees .pslide__photo { object-position: 50% 58%; }
-.pslide--l6 { background: #050506; }
-.pslide--l6 .pslide__photo { object-fit: contain; object-position: 62% 50%; -webkit-mask: radial-gradient(closest-side, #000 72%, transparent); mask: radial-gradient(closest-side, #000 72%, transparent); }
-/* the outlined echo of the old banner's repeated NEW ARRIVALS, drifting under the copy, never over the photo */
-.pslide__echo { position: absolute; left: 0; bottom: clamp(12px, 2vw, 26px); z-index: 0; display: flex; width: max-content; margin: 0; pointer-events: none; animation: promo-echo 46s linear infinite; }
-.pslide__echo span { padding-right: .4em; font: 800 clamp(2.8rem, 6vw, 6rem)/1 var(--f-display); font-stretch: 125%; text-transform: uppercase; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .08); }
-@keyframes promo-echo { to { transform: translateX(-50%); } }
-/* the racket offer: the two rackets crossed, the AO can in front */
-.pslide__duo img { position: absolute; mix-blend-mode: multiply; }
-.pslide__racket { top: 50%; left: 50%; height: 84%; width: auto; transition: transform .8s var(--ease); }
-.pslide__racket--a { transform: translate(-82%, -52%) rotate(-15deg); }
-.pslide__racket--b { transform: translate(-18%, -52%) rotate(15deg); }
-.pslide:hover .pslide__racket--a { transform: translate(-86%, -53%) rotate(-18deg); }
-.pslide:hover .pslide__racket--b { transform: translate(-14%, -53%) rotate(18deg); }
-.pslide__can { left: 50%; bottom: 6%; height: 30%; width: auto; transform: translateX(-50%); }
-/* Pure Strike: one racket, large and diagonal, running off the slide */
-.pslide__hero { position: absolute; top: 50%; left: 52%; height: 128%; width: auto; mix-blend-mode: multiply; transform: translate(-50%, -50%) rotate(-34deg); transition: transform 1s var(--ease); }
-.pslide:hover .pslide__hero { transform: translate(-50%, -52%) rotate(-31deg); }
-/* Pure Strike on a lit stage: a red key light behind the racket, a court line under it, haze, a vignette and grain */
-.pslide--strike { background: radial-gradient(120% 95% at 80% 10%, #22090E 0%, #0C0B10 52%, #060709 100%); }
-.pslide--strike::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(70% 90% at 0% 100%, rgba(62, 135, 198, .16), transparent 70%), radial-gradient(140% 110% at 62% 42%, transparent 52%, rgba(0, 0, 0, .6)); }
-.pslide--strike::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .13; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.pslide__stage { overflow: hidden; }
-.pslide__glow { position: absolute; left: 56%; top: 36%; width: 96%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(228, 44, 56, .66), rgba(228, 44, 56, .24) 44%, rgba(228, 44, 56, 0) 74%); animation: strike-breathe 7s ease-in-out infinite; }
-.pslide__line { position: absolute; left: -25%; right: -25%; bottom: 15%; height: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .62) 38%, rgba(255, 255, 255, .62) 62%, rgba(255, 255, 255, 0)); box-shadow: 0 0 22px rgba(255, 255, 255, .28); transform: rotate(-8deg); }
-.pslide--strike .pslide__hero { left: 56%; height: 116%; mix-blend-mode: normal; filter: drop-shadow(0 36px 28px rgba(0, 0, 0, .65)) drop-shadow(0 0 24px rgba(228, 44, 56, .3)); animation: strike-float 7s ease-in-out infinite; }
-.pslide--strike.is-on .pslide__hero { animation: promo-settle 1.6s var(--ease) backwards, strike-float 7s ease-in-out infinite; }
-@keyframes strike-breathe { 50% { opacity: .78; scale: .95; } }
-@keyframes strike-float { 50% { translate: 0 -12px; } }
-.pslide__table { position: absolute; top: 50%; left: 50%; width: 88%; height: auto; mix-blend-mode: multiply; transform: translate(-50%, -50%); }
-/* the sale: three bags actually at 40% off, each with its price */
-.pslide__bags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 16px); align-content: center; padding: 7% 6% 7% 2%; }
-.pslide__bag { display: grid; gap: 10px; padding: 12px 12px 14px; border-radius: var(--r); background: #FFFFFF; color: var(--ink); text-decoration: none; transform: translateY(calc((var(--i) - 1) * -16px)); transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
-.pslide__bag:hover { transform: translateY(calc((var(--i) - 1) * -16px - 6px)); box-shadow: 0 22px 30px -20px rgba(0, 0, 0, .6); }
-.pslide__bag img { width: 100%; height: auto; aspect-ratio: 5 / 6; object-fit: contain; }
-.pslide__bagp { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; }
-.pslide__bagp b { font: 700 15px/1 var(--f-sans); }
-.pslide__bagp s { color: var(--ink-3); }
+@keyframes stage-breathe { 50% { opacity: .78; scale: .95; } }
 
-/* a slide coming into place: the words rise in turn, the picture settles */
+/* new arrivals: the rackets under the stadium light, the old banner's repeated words drifting behind them */
+.pslide--arrivals { --ground: #000000; --glow: rgba(255, 255, 255, .14); }
+.pslide--arrivals .pslide__glow { left: 68%; top: 2%; width: 84%; }
+.pslide--arrivals .pslide__photo { top: -6%; height: 112%; object-fit: contain; object-position: 62% 50%; mix-blend-mode: screen; -webkit-mask: radial-gradient(62% 74% at 62% 50%, #000 58%, transparent 100%); mask: radial-gradient(62% 74% at 62% 50%, #000 58%, transparent 100%); }
+.pslide__echo { position: absolute; left: 0; top: 50%; display: flex; width: max-content; margin: 0; translate: 0 -50%; pointer-events: none; animation: promo-echo 52s linear infinite; }
+.pslide__echo span { padding-right: .4em; font: 800 clamp(5rem, 12vw, 11rem)/1 var(--f-display); font-stretch: 125%; text-transform: uppercase; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .08); }
+@keyframes promo-echo { to { transform: translateX(-50%); } }
+/* the racket offer: a Dunlop and a Babolat crossed in a blue light, the AO can in front, "1+1" behind */
+.pslide--offer { --ground: #060A11; --glow: rgba(62, 135, 198, .55); }
+.pslide--offer .pslide__glow { left: 72%; top: 44%; width: 78%; }
+.pslide--offer .pslide__racket { top: 53%; left: 50%; height: 100%; transition: transform .8s var(--ease); }
+.pslide--offer .pslide__racket--a { transform: translate(-82%, -52%) rotate(-16deg); }
+.pslide--offer .pslide__racket--b { transform: translate(-18%, -52%) rotate(16deg); }
+.pslide--offer:hover .pslide__racket--a { transform: translate(-86%, -53%) rotate(-19deg); }
+.pslide--offer:hover .pslide__racket--b { transform: translate(-14%, -53%) rotate(19deg); }
+.pslide--offer .pslide__can { left: 50%; bottom: 4%; height: 40%; transform: translateX(-50%); }
+/* Blue Tees: the photograph across two thirds of the card */
+.pslide--bluetees { --ground: #090A0D; }
+.pslide--bluetees .pslide__set { width: 78%; }
+.pslide--bluetees .pslide__photo { object-position: 50% 56%; -webkit-mask: linear-gradient(90deg, transparent, #000 30%); mask: linear-gradient(90deg, transparent, #000 30%); }
+/* the Rocket table under a cool top light, on its own shadow */
+.pslide--table { --ground: #070A10; --glow: rgba(110, 160, 220, .42); }
+.pslide--table .pslide__glow { left: 70%; top: 26%; width: 86%; }
+.pslide--table .pslide__table { left: 50%; top: 50%; width: 96%; transform: translate(-50%, -47%); }
+.pslide--table .pslide__line { bottom: 9%; transform: rotate(-4deg); }
+/* Pure Strike: one racket, large and diagonal, floating in a red key light over a court line */
+.pslide--strike { --ground: #0C0B10; --glow: rgba(228, 44, 56, .62); background: radial-gradient(120% 95% at 80% 10%, #22090E 0%, #0C0B10 52%, #060709 100%); }
+.pslide--strike .pslide__glow { left: 72%; top: 38%; width: 80%; }
+.pslide--strike .pslide__line { bottom: 15%; transform: rotate(-8deg); }
+.pslide--strike .pslide__hero { top: 50%; left: 50%; height: 132%; filter: drop-shadow(0 36px 28px rgba(0, 0, 0, .65)) drop-shadow(0 0 24px rgba(228, 44, 56, .3)); transform: translate(-50%, -50%) rotate(-34deg); animation: strike-float 7s ease-in-out infinite; transition: transform 1s var(--ease); }
+.pslide--strike:hover .pslide__hero { transform: translate(-50%, -52%) rotate(-31deg); }
+@keyframes strike-float { 50% { translate: 0 -12px; } }
+/* the sale: the three G/FORE bags actually at 40% off, standing in a sky light, "40%" behind, each with its price */
+.pslide--sale { --ground: var(--night); --glow: rgba(109, 164, 212, .34); --shade: 54%; }
+.pslide--sale .pslide__glow { left: 72%; top: 40%; width: 80%; }
+.pslide--sale .pslide__line { bottom: 9%; transform: rotate(-3deg); }
+.pslide__bag { position: absolute; bottom: 6%; left: calc(25% + var(--i) * 28%); display: flex; flex-direction: column; align-items: center; gap: 10px; height: 82%; translate: -50% 0; color: #FFFFFF; text-decoration: none; transition: translate .5s var(--ease); }
+.pslide__bag:nth-child(2) { z-index: 1; height: 88%; }
+.pslide__bag .pslide__cut { position: relative; flex: 1; min-height: 0; height: auto; max-height: 100%; }
+.pslide__bag:hover { translate: -50% -8px; }
+.pslide__bagp { display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 11px; border-radius: var(--r); background: #FFFFFF; color: var(--ink); font-size: 12.5px; white-space: nowrap; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .6); }
+.pslide__bagp b { font: 700 14px/1 var(--f-sans); }
+.pslide__bagp s { color: var(--ink-3); }
+/* Voice Caddie L6: the renders lifted off their black, in a red light */
+.pslide--l6 { --ground: #050506; --glow: rgba(200, 32, 44, .34); }
+.pslide--l6 .pslide__glow { left: 72%; top: 52%; width: 82%; }
+.pslide--l6 .pslide__photo { top: -4%; height: 108%; object-fit: contain; mix-blend-mode: screen; -webkit-mask: radial-gradient(closest-side, #000 74%, transparent); mask: radial-gradient(closest-side, #000 74%, transparent); }
+
+/* a slide coming into place: the words rise in turn, the picture settles (not on the quiet jump the loop makes) */
 @keyframes promo-rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes promo-settle { from { scale: 1.06; } }
-.pslide.is-on .pslide__copy > * { animation: promo-rise .8s var(--ease) backwards; }
-.pslide.is-on .pslide__copy > :nth-child(2) { animation-delay: .06s; }
-.pslide.is-on .pslide__copy > :nth-child(3) { animation-delay: .12s; }
-.pslide.is-on .pslide__copy > :nth-child(4) { animation-delay: .18s; }
-.pslide.is-on .pslide__copy > :nth-child(5) { animation-delay: .24s; }
-.pslide.is-on .pslide__photo, .pslide.is-on .pslide__table, .pslide.is-on .pslide__duo img, .pslide.is-on .pslide__hero { animation: promo-settle 1.6s var(--ease) backwards; }
+.pslide.is-on:not(.is-quiet) .pslide__copy > * { animation: promo-rise .8s var(--ease) backwards; }
+.pslide.is-on:not(.is-quiet) .pslide__copy > :nth-child(2) { animation-delay: .06s; }
+.pslide.is-on:not(.is-quiet) .pslide__copy > :nth-child(3) { animation-delay: .12s; }
+.pslide.is-on:not(.is-quiet) .pslide__copy > :nth-child(4) { animation-delay: .18s; }
+.pslide.is-on:not(.is-quiet) .pslide__copy > :nth-child(5) { animation-delay: .24s; }
+.pslide.is-on:not(.is-quiet) :is(.pslide__photo, .pslide__racket, .pslide__can, .pslide__table, .pslide__bag) { animation: promo-settle 1.6s var(--ease) backwards; }
+.pslide--strike.is-on:not(.is-quiet) .pslide__hero { animation: promo-settle 1.6s var(--ease) backwards, strike-float 7s ease-in-out infinite; }
 
 /* ---------------------------------------------------------------- free delivery: a slim marquee (18 Dec 2026)
-   In Icon blue, so it reads as its own strip between the grey arrivals and the navy rooms. One link across the page; the line runs leftward like the brand band, holds while pointed at or focused, and stands
-   still under reduced motion. */
+   In Icon blue, so it reads as its own strip between the grey arrivals and the navy rooms. One link across the page; the
+   line runs leftward like the brand band, holds while pointed at or focused, and stands still under reduced motion. */
 .shipq { position: relative; display: block; overflow: hidden; padding-block: 15px; background: var(--blue-ink); color: #FFFFFF; text-decoration: none; }
 .shipq::before, .shipq::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: 6%; pointer-events: none; }
 .shipq::before { left: 0; background: linear-gradient(90deg, var(--blue-ink), rgba(48, 111, 166, 0)); }
@@ -144,15 +158,29 @@
 .shipq:hover .shipq__go .ico { transform: translateX(3px); }
 @keyframes shipq { to { transform: translateX(-50%); } }
 
+/* ---------------------------------------------------------------- phones: the stage on top, the words below it */
 @media (max-width: 47.5em) {
   .reel__nav .reel__btn, .reel__count { display: none; }
   .reel__track { --peek: 30px; }
-  .pslide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 0; }
-  .pslide__vis { order: -1; min-height: 0; aspect-ratio: 4 / 3; }
-  .pslide__photo { -webkit-mask: linear-gradient(0deg, transparent, #000 18%); mask: linear-gradient(0deg, transparent, #000 18%); }
+  .pslide { flex-direction: column; align-items: stretch; min-height: 0; }
+  .pslide::before { inset: auto 0 0 0; width: auto; --shade: auto; height: 64%; background: linear-gradient(0deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 90%, transparent) 58%, transparent 100%); }
+  .pslide__vis { position: relative; inset: auto; flex: none; aspect-ratio: 1 / 1; }
+  .pslide__set, .pslide--bluetees .pslide__set { inset: 0; width: auto; }
+  .pslide__glow, .pslide--arrivals .pslide__glow, .pslide--offer .pslide__glow, .pslide--table .pslide__glow, .pslide--strike .pslide__glow, .pslide--sale .pslide__glow, .pslide--l6 .pslide__glow { left: 50%; top: 44%; width: 116%; }
+  .pslide--arrivals .pslide__glow { top: 0; }
+  .pslide__big { right: 50%; translate: 50% -50%; font-size: clamp(8rem, 44vw, 12rem); }
+  .pslide__line { left: -12%; }
+  .pslide--bluetees .pslide__photo { -webkit-mask: linear-gradient(0deg, transparent, #000 26%); mask: linear-gradient(0deg, transparent, #000 26%); }
   .pslide--arrivals .pslide__photo { object-position: 50% 50%; }
   .pslide__echo { display: none; }
-  .pslide__copy { align-items: center; justify-content: flex-start; gap: 12px; padding: 20px 20px 26px; text-align: center; }
+  .pslide--offer .pslide__racket { top: 48%; height: 90%; }
+  .pslide--offer .pslide__can { bottom: 7%; height: 32%; }
+  .pslide--strike .pslide__hero { top: 46%; height: 100%; }
+  .pslide__bag { left: calc(19% + var(--i) * 31%); bottom: 11%; height: 70%; }
+  .pslide__bag:nth-child(2) { height: 76%; }
+  .pslide__bagp { flex-direction: column; align-items: center; padding: 5px 7px; gap: 2px; font-size: 10.5px; }
+  .pslide__bagp b { font-size: 12px; }
+  .pslide__copy { width: auto; margin-top: -3%; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 20px 26px; text-align: center; }
   .pslide__k, .pslide__chips, .pslide__cta { justify-content: center; }
   .pslide__h { font-size: clamp(1.8rem, 8.4vw, 2.5rem); }
   .pslide__h--big { font-size: clamp(3.2rem, 16vw, 4.6rem); }
@@ -160,10 +188,6 @@
   .pslide__deal div { grid-template-columns: 76px 1fr; gap: 12px; }
   .pslide__cta { width: 100%; }
   .pslide__cta .btn { width: 100%; }
-  .pslide__bags { padding: 18px 16px 6px; }
-  .pslide__bag { transform: none; padding: 8px 8px 10px; }
-  .pslide__bag:hover { transform: none; }
-  .pslide__bagp { font-size: 11px; } .pslide__bagp b { font-size: 13px; }
   .shipq { padding-block: 13px; }
   .shipq__i { gap: 14px; padding-right: 14px; font-size: 11.5px; }
   .shipq__i > span::before { margin-right: 14px; }
@@ -171,8 +195,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pslide.is-on .pslide__copy > *, .pslide.is-on .pslide__photo, .pslide.is-on .pslide__table, .pslide.is-on .pslide__duo img, .pslide.is-on .pslide__hero, .pslide__echo { animation: none; }
+  .pslide.is-on .pslide__copy > *, .pslide.is-on :is(.pslide__photo, .pslide__racket, .pslide__can, .pslide__table, .pslide__bag, .pslide__hero), .pslide__echo, .pslide__glow, .pslide--strike .pslide__hero { animation: none !important; }
   .pslide__photo, .pslide__racket, .pslide__hero, .pslide__bag { transition: none; }
   .shipq__run { animation: none; }
-  .pslide__glow, .pslide--strike .pslide__hero, .pslide--strike.is-on .pslide__hero { animation: none; }
 }

@@ -33,22 +33,22 @@ CUTS = {
 # fetched from the store's image server), trimmed to the product and kept on their white ground, so they sit on the
 # light slides the way they sit in the product cards (multiply): name: (file, crop box as fractions, [max sides])
 ALL = os.path.join(PROJ, 'assets', 'source', 'promo-products', 'all')
-PRODUCTS = {
-    'promo-p-fx500': ('801586616-5445783508.jpg', (0, 0, 1, 1), [900, 520]),         # Dunlop FX 500 (2026)
-    'promo-p-puredrive': ('725149751-5824788486.jpg', (0, 0, 1, 1), [900, 520]),     # Babolat Pure Drive Gen 11 (2025)
-    'promo-p-aoballs': ('799539121-5423084633.jpg', (0, 0, 1, 1), [600, 360]),       # Dunlop Australian Open, 3 pet
-    'promo-p-purestrike': ('782578001-5392467613.jpg', (0, 0, 1, 1), [1000, 600]),   # Babolat Pure Strike 100 Gen4 (2025)
-    'promo-p-rockettable': ('217898031-1527150210.jpg', (0, 0.27, 1, 1), [1000, 600]),  # Rocket 15 mm table, no printed logo
-    'promo-p-gfore-twilight': ('496435964-3253431495.jpg', (0, 0, 1, 1), [700, 420]),
-    'promo-p-gfore-blue': ('560043925-3644445408.jpg', (0, 0, 1, 1), [700, 420]),
-    'promo-p-gfore-stone': ('560037621-3644445422.jpg', (0, 0, 1, 1), [700, 420]),
-}
+PRODUCTS = {}  # retired 18 Dec 2026: every slide is dark now and uses the cut-outs below (CUTOUTS)
 
 
 # product photos cut out of their white ground, for the dark slides (the owner asked for the Babolat slide to look
 # "more dramatic/cinematic", 18 Dec 2026): name: (file, [max sides]); saved as WebP with an alpha channel
+# name: (file, crop box as fractions, [max sides]). Every slide went dark on 18 Dec 2026, its picture filling the
+# whole card ("banner graphics ... should utilize entire card space"), so every product photo is cut out.
 CUTOUTS = {
-    'promo-x-purestrike': ('782578001-5392467613.jpg', [1000, 600]),   # Babolat Pure Strike 100 Gen4 (2025)
+    'promo-x-purestrike': ('782578001-5392467613.jpg', (0, 0, 1, 1), [1000, 600]),   # Babolat Pure Strike 100 Gen4 (2025)
+    'promo-x-fx500': ('801586616-5445783508.jpg', (0, 0, 1, 1), [900, 540]),         # Dunlop FX 500 (2026)
+    'promo-x-puredrive': ('725149751-5824788486.jpg', (0, 0, 1, 1), [800, 540]),     # Babolat Pure Drive Gen 11 (2025)
+    'promo-x-aoballs': ('799539121-5423084633.jpg', (0, 0, 1, 1), [700, 420]),       # Dunlop Australian Open, 3 pet
+    'promo-x-rockettable': ('217898031-1527150210.jpg', (0, 0.27, 1, 1), [900, 560]),  # Rocket 15 mm table, below its printed logo
+    'promo-x-gfore-twilight': ('496435964-3253431495.jpg', (0, 0, 1, 1), [740, 460]),
+    'promo-x-gfore-blue': ('560043925-3644445408.jpg', (0, 0, 1, 1), [740, 460]),
+    'promo-x-gfore-stone': ('560037621-3644445422.jpg', (0, 0, 1, 1), [740, 460]),
 }
 
 
@@ -143,8 +143,9 @@ def main():
             o.save(p, 'WEBP', quality=84, method=6)
             data[key] = {'file': key + '.webp', 'w': size[0], 'h': size[1], 'bytes': os.path.getsize(p), 'ai': False}
         print(name, c.size, '->', sides)
-    for name, (file, sides) in CUTOUTS.items():
-        c = cutout(Image.open(os.path.join(ALL, file)))
+    for name, (file, (fx0, fy0, fx1, fy1), sides) in CUTOUTS.items():
+        im = Image.open(os.path.join(ALL, file)).convert('RGB'); w, h = im.size
+        c = cutout(im.crop((round(fx0 * w), round(fy0 * h), round(fx1 * w), round(fy1 * h))))
         for i, side in enumerate(sides):
             key = name if i == 0 else f'{name}-{side}'
             r = min(1, side / max(c.size))
@@ -155,6 +156,10 @@ def main():
             data[key] = {'file': key + '.webp', 'w': size[0], 'h': size[1], 'bytes': os.path.getsize(p), 'ai': False}
         print(name, c.size, '->', sides, '(cut out)')
     data.pop('promo-rocket-table', None)
+    for k in [k for k in data if k.startswith('promo-p-')]:  # the light slides' photos on white, retired
+        f = os.path.join(OUT, data.pop(k)['file'])
+        if os.path.exists(f):
+            os.remove(f)
     json.dump(data, open(data_path, 'w'), indent=1)
 
 
