@@ -82,3 +82,82 @@
   .vcard, .vcard.is-left, .vcard.is-right, .vcard.is-on { position: relative; top: auto; left: auto; flex: 0 0 min(82vw, 360px); width: auto; min-height: 300px; --rot: 0deg; --x: 0px; transform: none; scroll-snap-align: center; z-index: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .vcard { transition: none; } }
+
+/* ---------------- Option 3: The board. A split-flap scoreboard. */
+.vboard { position: relative; overflow: hidden; background: var(--night); color: var(--on-night); }
+.vboard::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 70% at 50% 0%, rgba(62, 135, 198, .2), transparent 70%); }
+.vboard .wrap { position: relative; }
+.vboard__head { display: grid; gap: 14px; margin-bottom: clamp(26px, 3.4vw, 44px); }
+.vboard__frame { position: relative; padding: clamp(16px, 2.2vw, 28px); border-radius: 4px; background: #0D1520; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 40px 80px -40px rgba(0, 0, 0, .8); }
+.vboard__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; font: 700 11px/1 var(--f-display); font-stretch: 125%; letter-spacing: .16em; text-transform: uppercase; color: var(--on-night-2); }
+.vboard__top span { display: inline-flex; align-items: center; gap: 8px; }
+.vboard__dot { width: 8px; height: 8px; border-radius: 50%; background: #3BB273; box-shadow: 0 0 0 3px rgba(59, 178, 115, .2); animation: vboard-pulse 2.4s ease-in-out infinite; }
+@keyframes vboard-pulse { 50% { box-shadow: 0 0 0 6px rgba(59, 178, 115, 0); } }
+.vboard__count b { color: #fff; font-variant-numeric: tabular-nums; }
+.vboard__grid { --tw: 34px; --th: 50px; display: grid; grid-template-columns: repeat(var(--cols, 28), var(--tw)); gap: 4px 3px; justify-content: center; min-height: calc(var(--rows, 3) * (var(--th) + 4px)); perspective: 600px; }
+.vboard__plain { grid-column: 1 / -1; margin: 0; font: 700 clamp(1.1rem, 2vw, 1.6rem)/1.35 var(--f-display); font-stretch: 112%; text-transform: uppercase; color: #fff; }
+.sf { position: relative; width: var(--tw); height: var(--th); display: grid; place-items: center; border-radius: 3px; background: linear-gradient(180deg, #1C2A3B 0 49.5%, #0B121B 49.5% 50.5%, #16222F 50.5% 100%); color: #F3F1EA; font: 700 calc(var(--th) * .56)/1 var(--f-display); font-stretch: 100%; text-transform: uppercase; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 0 rgba(0, 0, 0, .5); overflow: hidden; }
+.sf.is-blank { color: transparent; }
+.sf.is-flip { animation: sf-flip .11s linear; }
+@keyframes sf-flip { 0% { transform: rotateX(0); filter: brightness(1); } 50% { transform: rotateX(-82deg); filter: brightness(.6); } 100% { transform: rotateX(0); filter: brightness(1); } }
+.vboard__live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vboard__rows { list-style: none; margin: clamp(16px, 2vw, 24px) 0 0; padding: 0; display: grid; gap: 4px; }
+.vboard__row { position: relative; width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 16px; border: 0; border-radius: 3px; background: rgba(255, 255, 255, .03); color: var(--on-night-2); text-align: left; cursor: pointer; overflow: hidden; transition: background .3s var(--ease), color .3s; }
+.vboard__row:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.vboard__row.is-on { background: rgba(62, 135, 198, .16); color: #fff; }
+.vboard__pos { font: 800 18px/1 var(--f-display); font-stretch: 125%; color: var(--sky); font-variant-numeric: tabular-nums; }
+.vboard__name { font: 800 15px/1.2 var(--f-display); font-stretch: 125%; letter-spacing: .06em; text-transform: uppercase; }
+.vboard__src { font-size: 12.5px; color: var(--on-night-2); }
+.vboard__prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; }
+.vboard__prog i { display: block; height: 100%; width: 0; background: var(--sky); }
+.vboard__row.is-on .vboard__prog i { animation: vboard-prog 8s linear forwards; }
+.vboard.is-paused .vboard__row.is-on .vboard__prog i { animation-play-state: paused; }
+@keyframes vboard-prog { to { width: 100%; } }
+.vboard__note { margin-top: 22px; font-size: 12.5px; color: var(--on-night-2); }
+@media (max-width: 56.25em) {
+  .vboard__head, .vboard__note { text-align: center; justify-items: center; }
+  .vboard__grid { --tw: 20px; --th: 30px; gap: 3px 2px; }
+  .vboard__row { grid-template-columns: 40px minmax(0, 1fr); }
+  .vboard__src { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sf.is-flip { animation: none; } .vboard__row.is-on .vboard__prog i { animation: none; width: 100%; } .vboard__dot { animation: none; } }
+
+/* ---------------- Option 4: Scroll story. The section holds still and the reviews light up word by word. */
+.vstory { --p: 0; position: relative; height: 280vh; background: var(--night); color: var(--on-night); }
+.vstory__pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-items: center; overflow: hidden; }
+.vstory__glow { position: absolute; inset: -20%; pointer-events: none; background: radial-gradient(40% 46% at calc(18% + var(--p) * 64%) calc(20% + var(--p) * 50%), rgba(62, 135, 198, .3), transparent 70%), radial-gradient(30% 40% at calc(88% - var(--p) * 50%) 90%, rgba(109, 164, 212, .12), transparent 70%); }
+.vstory__in { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 96px); align-items: center; padding-top: var(--hdr); }
+.vstory__side { display: grid; gap: 14px; align-content: start; }
+.vstory__who { list-style: none; margin: clamp(14px, 2.4vw, 34px) 0 0; padding: 0; display: grid; gap: 4px; }
+.vstory__who li { display: grid; grid-template-columns: 40px 1fr; align-items: baseline; column-gap: 10px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .1); color: var(--on-night-2); opacity: .5; transition: opacity .5s var(--ease), color .5s; }
+.vstory__who li.is-on { opacity: 1; color: #fff; }
+.vstory__who li.is-done { opacity: .85; }
+.vstory__n { font: 800 16px/1 var(--f-display); font-stretch: 125%; color: var(--sky); font-variant-numeric: tabular-nums; }
+.vstory__who b { font: 800 14px/1.2 var(--f-display); font-stretch: 125%; letter-spacing: .06em; text-transform: uppercase; }
+.vstory__who small { grid-column: 2; font-size: 12px; color: var(--on-night-2); }
+.vstory__note { margin: 8px 0 0; font-size: 12.5px; color: var(--on-night-2); }
+.vstory__text { display: grid; gap: clamp(18px, 2.6vh, 34px); }
+.vstory__q { margin: 0; }
+.vstory__q p { margin: 0; font: 400 clamp(1.45rem, 2.65vw, 2.6rem)/1.24 var(--f-sans); letter-spacing: -.012em; }
+.vstory .w { color: rgba(255, 255, 255, .16); transition: color .35s var(--ease); }
+.vstory .w.is-lit { color: #fff; }
+.vstory .w.is-last { color: var(--sky); }
+.vstory__rail { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 255, 255, .08); }
+.vstory__rail i { display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--blue); }
+@media (max-width: 56.25em) {
+  .vstory { height: 300vh; }
+  .vstory__in { grid-template-columns: 1fr; gap: 18px; text-align: center; padding-top: calc(var(--hdr) - 10px); }
+  .vstory__side { justify-items: center; }
+  .vstory__who { display: flex; justify-content: center; gap: 14px; margin-top: 6px; }
+  .vstory__who li { display: block; border: 0; padding: 0; }
+  .vstory__who b, .vstory__who small, .vstory__note { display: none; }
+  .vstory__n { font-size: 14px; }
+  .vstory__who li.is-on .vstory__n { color: #fff; }
+  .vstory__q p { font-size: clamp(1.2rem, 5.4vw, 1.6rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vstory { height: auto; }
+  .vstory__pin { position: relative; height: auto; padding: clamp(64px, 8vw, 120px) 0; }
+  .vstory .w { color: #fff; transition: none; }
+  .vstory__who li { opacity: 1; }
+}

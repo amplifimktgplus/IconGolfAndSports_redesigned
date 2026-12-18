@@ -584,4 +584,101 @@
     if (FINE) on(list, 'mouseleave', () => front(pinned));
     on(list, 'focusout', () => { setTimeout(() => { if (!list.contains(d.activeElement)) front(pinned); }, 0); });
   });
+
+  // ---------------------------------------------------------------- reviews option 3: The board. A split-flap display:
+  // tiles sized to the width, each review word-wrapped and centred; every tile flips through a few letters before it
+  // settles, in a cascade from the top left. The active row's bar moves the board on; it starts when first seen.
+  $$('[data-vboard]').forEach((root) => {
+    let quotes = [];
+    try { quotes = JSON.parse(root.dataset.quotes || '[]'); } catch (e) { return; }
+    const grid = $('[data-vboard-grid]', root), rows = $$('[data-vboard-row]', root), live = $('[data-vboard-live]', root), num = $('[data-vboard-n]', root);
+    if (!quotes.length || !grid) return;
+    const CH = 'ABCDEFGHIJKLMNOPRSTUVWY0123456789';
+    let cols = 0, nrows = 0, cells = [], k = 0, started = false, run = 0;
+    const wrapLines = (text, c) => {
+      const lines = []; let line = '';
+      text.toUpperCase().split(/\s+/).forEach((w) => { const t = line ? line + ' ' + w : w; if (t.length <= c) line = t; else { if (line) lines.push(line); line = w.slice(0, c); } });
+      if (line) lines.push(line);
+      return lines;
+    };
+    const layout = () => {
+      const small = W.matchMedia('(max-width: 56.25em)').matches, tw = small ? 20 : 34, gap = small ? 2 : 3;
+      const c = Math.max(10, Math.floor((grid.clientWidth + gap) / (tw + gap)));
+      const r = Math.max(...quotes.map((q) => wrapLines(q, c).length));
+      if (c === cols && r === nrows && cells.length) return false;
+      cols = c; nrows = r;
+      grid.style.setProperty('--cols', c); grid.style.setProperty('--rows', r);
+      grid.textContent = ''; cells = [];
+      for (let i = 0; i < c * r; i++) { const s = d.createElement('span'); s.className = 'sf is-blank'; s.textContent = ' '; grid.appendChild(s); cells.push(s); }
+      grid.setAttribute('aria-hidden', 'true');
+      return true;
+    };
+    const target = (q) => {
+      const lines = wrapLines(q, cols), out = new Array(cols * nrows).fill(' '), top = Math.floor((nrows - lines.length) / 2);
+      lines.forEach((line, li) => { const left = Math.floor((cols - line.length) / 2); Array.from(line).forEach((ch, ci) => { out[(top + li) * cols + left + ci] = ch; }); });
+      return out;
+    };
+    const setCell = (s, ch) => { s.textContent = ch; s.classList.toggle('is-blank', ch === ' '); };
+    const flipTo = (q, instant) => {
+      const t = target(q), my = ++run;
+      cells.forEach((s, i) => {
+        const want = t[i];
+        if (s.textContent === want) return;
+        if (instant || RM) { setCell(s, want); return; }
+        const steps = 2 + Math.floor(Math.random() * 3);
+        let n = 0;
+        setTimeout(function tick() {
+          if (my !== run) return;
+          s.classList.remove('is-flip'); void s.offsetWidth; s.classList.add('is-flip');
+          if (n++ < steps) { setCell(s, CH[Math.floor(Math.random() * CH.length)]); setTimeout(tick, 60); } else setCell(s, want);
+        }, (i % cols) * 20 + Math.floor(i / cols) * 70);
+      });
+    };
+    const show = (i, user) => {
+      k = ((i % quotes.length) + quotes.length) % quotes.length;
+      rows.forEach((r, j) => { r.classList.toggle('is-on', j === k); r.setAttribute('aria-pressed', j === k ? 'true' : 'false'); const bar = $('.vboard__prog i', r); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; });
+      if (num) num.textContent = String(k + 1).padStart(2, '0');
+      if (live) { live.setAttribute('aria-live', user ? 'polite' : 'off'); live.textContent = quotes[k]; }
+      flipTo(quotes[k]);
+    };
+    rows.forEach((r, j) => {
+      on(r, 'click', () => show(j, true));
+      on($('.vboard__prog i', r), 'animationend', () => { if (!RM && r.classList.contains('is-on')) show(k + 1); });
+    });
+    let hover = false, focus = false, seen = false;
+    const sync = () => root.classList.toggle('is-paused', hover || focus || !seen);
+    on(root, 'mouseenter', () => { hover = true; sync(); });
+    on(root, 'mouseleave', () => { hover = false; sync(); });
+    on(root, 'focusin', () => { focus = true; sync(); });
+    on(root, 'focusout', () => { setTimeout(() => { focus = root.contains(d.activeElement); sync(); }, 0); });
+    const start = () => { if (started) return; started = true; layout(); show(0); };
+    if ('IntersectionObserver' in W) new IntersectionObserver((es) => { seen = es[0].isIntersecting; if (seen) start(); sync(); }, { threshold: 0.3 }).observe(root);
+    else { seen = true; start(); }
+    let rt = 0;
+    on(W, 'resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (started && layout()) flipTo(quotes[k], true); }, 150); });
+  });
+
+  // ---------------------------------------------------------------- reviews option 4: Scroll story. While the section is
+  // pinned, scroll progress lights the words in order; the reviewer whose words are lighting comes forward.
+  $$('[data-vstory]').forEach((root) => {
+    const words = $$('.w', root), qs = $$('[data-vstory-q]', root), who = $$('[data-vstory-who]', root);
+    if (RM) { words.forEach((w) => w.classList.add('is-lit')); who.forEach((x) => x.classList.add('is-on')); return; }
+    const ends = []; qs.reduce((sum, q) => { const t = sum + $$('.w', q).length; ends.push(t); return t; }, 0);
+    const total = words.length;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = root.getBoundingClientRect(), range = Math.max(1, root.offsetHeight - W.innerHeight);
+      const p = Math.min(1, Math.max(0, -r.top / range));
+      root.style.setProperty('--p', p.toFixed(4));
+      const lit = Math.round(Math.min(1, p / 0.88) * total);
+      words.forEach((w, i) => { w.classList.toggle('is-lit', i < lit); w.classList.toggle('is-last', i === lit - 1 && lit < total); });
+      let cur = -1;
+      ends.forEach((e, i) => { if (lit > (i ? ends[i - 1] : 0)) cur = i; });
+      who.forEach((x, i) => { x.classList.toggle('is-on', i === cur); x.classList.toggle('is-done', i < cur); });
+    };
+    on(W, 'scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    on(W, 'resize', update);
+    update();
+  });
 })(window, document);

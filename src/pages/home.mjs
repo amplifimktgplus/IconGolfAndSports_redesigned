@@ -195,17 +195,57 @@ export function voicesDeck() {
   </div>
 </section>`;
 }
+// Option 3: the board. A split-flap scoreboard: each review flips into place tile by tile; the reviewers are its rows.
+// Without script the first review shows as plain text; the board itself is decorative and the text is read out.
+export function voicesBoard() {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `<section class="band on-dark vboard" aria-labelledby="vboard-h" data-vboard data-quotes='${JSON.stringify(VOICES.map((v) => v.q)).replace(/'/g, '&#39;')}'>
+  <div class="wrap">
+    <div class="vboard__head">${kicker('From customer reviews')}<h2 class="h2" id="vboard-h" data-words>Said by <span class="it">players.</span></h2></div>
+    <div class="vboard__frame">
+      <div class="vboard__top" aria-hidden="true"><span><i class="vboard__dot"></i>Icon clubhouse board</span><span class="vboard__count"><b data-vboard-n>01</b> / ${pad(VOICES.length)}</span></div>
+      <div class="vboard__grid" data-vboard-grid><p class="vboard__plain">${esc(VOICES[0].q)}</p></div>
+      <p class="vboard__live" aria-live="polite" data-vboard-live>${esc(VOICES[0].q)}</p>
+      <ol class="vboard__rows">${VOICES.map((v, i) => `<li><button class="vboard__row${i ? '' : ' is-on'}" type="button" data-vboard-row="${i}" aria-pressed="${i ? 'false' : 'true'}"><span class="vboard__pos">${pad(i + 1)}</span><span class="vboard__name">${esc(v.who)}</span><span class="vboard__src">icongolfandsports.ph</span><span class="vboard__prog" aria-hidden="true"><i></i></span></button></li>`).join('')}</ol>
+    </div>
+    <p class="vboard__note">Reviews as shown on icongolfandsports.ph, names masked as there.</p>
+  </div>
+</section>`;
+}
+// Option 4: the scroll story. The section holds still while you scroll through it and the reviews light up word by word.
+export function voicesStory() {
+  const pad = (n) => String(n).padStart(2, '0');
+  let w = 0;
+  // the opening and closing marks ride on the first and last words, so they light with them
+  const words = (q) => { const ws = esc(q).split(/\s+/); return ws.map((x, i) => `<span class="w" style="--w:${w++}">${i ? '' : '\u201C'}${x}${i === ws.length - 1 ? '\u201D' : ''}</span>`).join(' '); };
+  return `<section class="vstory" aria-labelledby="vstory-h" data-vstory>
+  <div class="vstory__pin">
+    <div class="vstory__glow" aria-hidden="true"></div>
+    <div class="wrap vstory__in">
+      <div class="vstory__side">${kicker('From customer reviews')}<h2 class="h2" id="vstory-h">Said by <span class="it">players.</span></h2>
+        <ol class="vstory__who">${VOICES.map((v, i) => `<li data-vstory-who="${i}"><span class="vstory__n">${pad(i + 1)}</span><b>${esc(v.who)}</b><small>icongolfandsports.ph</small></li>`).join('')}</ol>
+        <p class="vstory__note">Reviews as shown on icongolfandsports.ph, names masked as there.</p></div>
+      <div class="vstory__text">${VOICES.map((v, i) => `<blockquote class="vstory__q" data-vstory-q="${i}"><p>${words(v.q)}</p></blockquote>`).join('')}</div>
+    </div>
+    <div class="vstory__rail" aria-hidden="true"><i data-vstory-bar></i></div>
+  </div>
+</section>`;
+}
 export function reviewsOptionsPage() {
   const label = (n, name, note) => `<div class="optsec"><div class="wrap"><p class="opt__n">${n}</p><h2 class="opt__name">${name}</h2><p class="opt__note">${note}</p></div></div>`;
   const body = `
-<section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">The reviews, <span class="it">three ways.</span></h1><p class="lede">The current section first, then two new options. Each one is live: hover, click, swipe on a phone, or use the arrow keys.</p></div></section>
+<section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">The reviews, <span class="it">five ways.</span></h1><p class="lede">The current section first, then four options. Each one is live: hover, click, scroll, swipe on a phone, or use the arrow keys.</p></div></section>
 ${label('Current', 'Three columns', 'On the home page now: the three reviews side by side, each under a rule.')}
 ${voicesCurrent()}
 ${label('Option 1', 'Spotlight', 'One review at a time, large, on Icon navy. It moves on by itself, with a progress bar for each review and a scoreboard count; it pauses while you point at it, and the arrows, keyboard and a swipe change it.')}
 ${voicesSpot()}
 ${label('Option 2', 'Scorecards', 'The three reviews dealt like a hand of scorecards. The card you point at, focus or tap rises to the front and the others fan out. On a phone they become a deck you swipe through.')}
-${voicesDeck()}`;
-  return page({ title: 'Reviews section options', desc: 'Three live options for the reviews section on the Icon Golf & Sports home page.', body });
+${voicesDeck()}
+${label('Option 3', 'The board', 'A split-flap scoreboard, the kind that hangs in a clubhouse. Each review flips into place tile by tile, then the board moves on to the next; the reviewers are its rows, so tapping a name flips the board to their review. It holds still while you point at it.')}
+${voicesBoard()}
+${label('Option 4', 'Scroll story', 'The section holds still while you scroll through it, and the reviews light up word by word as you go. Each reviewer comes forward as their review completes, under a slow light in Icon blue. Scroll on and the page carries on.')}
+${voicesStory()}`;
+  return page({ title: 'Reviews section options', desc: 'Five live options for the reviews section on the Icon Golf & Sports home page.', body });
 }
 
 export function homePage() {
