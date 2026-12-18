@@ -746,32 +746,67 @@
   // fills and the next slide comes in when it is full. Pointing at the slides or focusing inside them holds the bar;
   // the first sideways swipe, drag, arrow or bar click hands control to the visitor, and it stops moving on its own.
   // The pause button stops and restarts it. With reduced motion it never moves on its own.
+  // It loops (the owner, 18 Dec 2026): a copy of the whole set goes on each side, hidden from screen readers and out of
+  // the tab order, and once the reel comes to rest on a copy it jumps, with nothing to see, to the same slide in the
+  // real set. So the reel can run on in either direction, and the first slide has a neighbour peeking on its left.
   $$('[data-reel]').forEach((reel) => {
-    const track = $('[data-reel-track]', reel), slides = track ? $$('.pslide', track) : [];
-    if (!slides.length) return;
+    const track = $('[data-reel-track]', reel), real = track ? $$('.pslide', track) : [];
+    if (!real.length) return;
+    const n = real.length;
+    if (n > 1) {
+      const copy = (s) => {
+        const c = s.cloneNode(true);
+        c.classList.remove('is-on', 'is-quiet');
+        ['role', 'aria-roledescription', 'aria-label'].forEach((a) => c.removeAttribute(a));
+        c.setAttribute('aria-hidden', 'true'); c.setAttribute('inert', ''); c.dataset.copy = '';
+        return c;
+      };
+      track.prepend(...real.map(copy));
+      track.append(...real.map(copy));
+    }
+    const all = $$('.pslide', track), first = n > 1 ? n : 0;
     const bars = $$('.reel__bars button', reel), num = $('[data-reel-n]', reel), play = $('[data-reel-play]', reel);
-    let cur = 0, raf = 0, lock = 0;
-    const mark = (i) => {
-      if (i === cur && slides[i].classList.contains('is-on')) return;
-      cur = i;
-      slides.forEach((s, k) => s.classList.toggle('is-on', k === i));
-      bars.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-      if (num) num.textContent = String(i + 1).padStart(2, '0');
+    let cur = first, raf = 0, lock = 0, rest = 0;
+    const mark = (p, quiet) => {
+      if (p === cur && all[p].classList.contains('is-on') && !quiet) return;
+      all.forEach((s, k) => { if (k !== p) s.classList.remove('is-on', 'is-quiet'); });
+      all[p].classList.toggle('is-quiet', !!quiet);
+      all[p].classList.add('is-on');
+      cur = p;
+      const r = p % n;
+      bars.forEach((b, k) => { if (k === r) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      if (num) num.textContent = String(r + 1).padStart(2, '0');
     };
     // the slide in view is the one whose middle is nearest the middle of the track (slides snap to the centre)
     const mid = (s) => s.offsetLeft + s.offsetWidth / 2;
     const nearest = () => {
       const x = track.scrollLeft + track.clientWidth / 2; let best = 0, gap = Infinity;
-      slides.forEach((s, k) => { const g = Math.abs(mid(s) - x); if (g < gap) { gap = g; best = k; } });
+      all.forEach((s, k) => { const g = Math.abs(mid(s) - x); if (g < gap) { gap = g; best = k; } });
       return best;
     };
-    const go = (i) => {
-      i = (i + slides.length) % slides.length;
+    const go = (p) => {
+      p = Math.max(0, Math.min(all.length - 1, p));
       lock = Date.now() + 900;
-      track.scrollTo({ left: mid(slides[i]) - track.clientWidth / 2, behavior: RM ? 'auto' : 'smooth' });
-      mark(i);
+      track.scrollTo({ left: mid(all[p]) - track.clientWidth / 2, behavior: RM ? 'auto' : 'smooth' });
+      mark(p);
     };
-    on(track, 'scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (Date.now() > lock) mark(nearest()); }); }, { passive: true });
+    // of the places a slide sits (copy before, real, copy after), the one nearest where the reel is now
+    const near = (r) => [r, n + r, 2 * n + r].filter((p) => p < all.length).sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur))[0];
+    // at rest on a copy: jump to the same slide in the real set, quietly (no entrance animation replays)
+    const settle = () => {
+      const p = nearest();
+      if (n > 1 && (p < n || p >= 2 * n)) {
+        const q = n + (p % n);
+        track.scrollLeft += mid(all[q]) - mid(all[p]);
+        mark(q, true);
+      } else if (Date.now() > lock) mark(p);
+    };
+    track.scrollLeft = mid(all[first]) - track.clientWidth / 2;
+    on(W, 'resize', () => { track.scrollLeft = mid(all[cur]) - track.clientWidth / 2; });
+    on(track, 'scroll', () => {
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (Date.now() > lock) mark(nearest()); });
+      clearTimeout(rest); rest = setTimeout(settle, 160);
+    }, { passive: true });
     const setPlay = (running) => {
       reel.classList.toggle('is-auto', running);
       if (play) { play.setAttribute('aria-pressed', String(!running)); play.setAttribute('aria-label', running ? 'Pause the slides' : 'Play the slides'); }
@@ -779,8 +814,8 @@
     const takeover = () => { if (reel.classList.contains('is-auto')) setPlay(false); };
     setPlay(!RM);
     bars.forEach((b, k) => {
-      on(b, 'click', () => { takeover(); go(k); });
-      on($('i', b), 'animationend', () => { if (reel.classList.contains('is-auto') && k === cur) go(cur + 1); });
+      on(b, 'click', () => { takeover(); go(near(k)); });
+      on($('i', b), 'animationend', () => { if (reel.classList.contains('is-auto') && k === cur % n) go(cur + 1); });
     });
     on($('[data-reel-prev]', reel), 'click', () => { takeover(); go(cur - 1); });
     on($('[data-reel-next]', reel), 'click', () => { takeover(); go(cur + 1); });
