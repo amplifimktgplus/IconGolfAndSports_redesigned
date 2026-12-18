@@ -195,6 +195,11 @@ function footer() {
 }
 export const CAPTURED_HUMAN = () => { const d = new Date(CAPTURED + 'T00:00:00Z'); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
 
+// a content hash of the stylesheet and scripts (set by build.mjs), so a deploy never pairs new pages with cached old assets
+let ASSET_V = '';
+export const setAssetVersion = (v) => { ASSET_V = v; };
+const av = (p) => (ASSET_V ? p + '?v=' + ASSET_V : p);
+
 // ---------------------------------------------------------------- the document
 export function page(o) {
   const title = o.title ? `${o.title} | ${SITE.name}` : `${SITE.name} | Game On`;
@@ -215,7 +220,7 @@ export function page(o) {
 <meta name="theme-color" content="#152130">
 <link rel="icon" href="${u('/assets/img/favicon.png')}" type="image/png">
 <link rel="preload" href="${u('/assets/fonts/archivo-latin.woff2')}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${u('/assets/css/site.css')}">
+<link rel="stylesheet" href="${av(u('/assets/css/site.css'))}">
 <script>(function(d){var h=d.documentElement;h.classList.add('js');try{if(${o.splash ? 'true' : 'false'}&&!sessionStorage.getItem('icon.splash')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('splash-on')}catch(e){}})(document)</script>
 ${ld}
 </head>
@@ -244,7 +249,7 @@ ${o.body}
 ${stickyBar(o.stickProduct)}
 ${footer()}
 ${searchSheet()}${bagSheet()}${quickSheet()}
-${scripts.map((s) => `<script src="${u('/assets/js/' + s)}" defer></script>`).join('\n')}
+${scripts.map((s) => `<script src="${av(u('/assets/js/' + s))}" defer></script>`).join('\n')}
 </body>
 </html>`;
 }

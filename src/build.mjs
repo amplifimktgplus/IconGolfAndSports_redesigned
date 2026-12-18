@@ -4,7 +4,8 @@
 //   since every other page links relatively and only the 404 page is served at any depth)
 import fs from 'node:fs';
 import path from 'node:path';
-import { setPage, dirOf, esc, pimg, hasImg2 } from './lib.mjs';
+import crypto from 'node:crypto';
+import { setPage, dirOf, esc, pimg, hasImg2, setAssetVersion } from './lib.mjs';
 import { C, PRODUCTS, ALL_PRODUCTS, SPORT_LIST, typesIn, NEW, SALE, GIFT, forGender, under, forwardOf, SALE_ID, featured, IMAGES } from './data.mjs';
 import { homePage, roomsOptionsPage, reviewsOptionsPage } from './pages/home.mjs';
 import { categoryPage, sportPage, typePage, flatPage, productPage, cartPage, searchPage, storeHub, brandsPage, sportsIndex } from './pages/shop.mjs';
@@ -30,6 +31,8 @@ const min = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\
 fs.mkdirSync(path.join(DIST, 'assets/css'), { recursive: true });
 fs.writeFileSync(path.join(DIST, 'assets/css/site.css'), min);
 copyDir(path.join(SRC, 'scripts'), path.join(DIST, 'assets/js'));
+// version the stylesheet and script links by their content, so browsers and the CDN never serve a stale copy after a deploy
+setAssetVersion(crypto.createHash('sha1').update(min).update(fs.readdirSync(path.join(SRC, 'scripts')).sort().map((f) => fs.readFileSync(path.join(SRC, 'scripts', f), 'utf8')).join('\n')).digest('hex').slice(0, 10));
 copyDir(path.join(SRC, 'assets/fonts'), path.join(DIST, 'assets/fonts'));
 copyDir(path.join(SRC, 'assets/img'), path.join(DIST, 'assets/img'));
 copyDir(path.join(SRC, 'assets/brands'), path.join(DIST, 'assets/brands'));
