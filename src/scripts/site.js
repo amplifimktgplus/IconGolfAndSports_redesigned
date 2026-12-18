@@ -536,4 +536,52 @@
     on($('[data-cc-next]', root), 'click', () => go(Math.round(target) + 1));
     on(W, 'resize', () => { measure(); render(); });
   });
+
+  // ---------------------------------------------------------------- reviews option 1: Spotlight. The bar's own animation
+  // moves it on (animationend), so pausing the bar (hover, focus, off screen) pauses the change too.
+  $$('[data-vspot]').forEach((root) => {
+    const qs = $$('[data-vspot-q]', root), bars = $$('.vspot__bars span', root), n = $('[data-vspot-n]', root), N = qs.length;
+    let k = 0;
+    const show = (t) => {
+      k = ((t % N) + N) % N;
+      qs.forEach((q, i) => { q.classList.toggle('is-on', i === k); q.setAttribute('aria-hidden', i === k ? 'false' : 'true'); });
+      bars.forEach((b, i) => { b.classList.toggle('is-done', i < k); b.classList.remove('is-on'); const bar = b.firstElementChild; bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; });
+      bars[k].classList.add('is-on');
+      if (n) n.textContent = String(k + 1).padStart(2, '0');
+    };
+    bars.forEach((b) => on(b.firstElementChild, 'animationend', () => { if (!RM) show(k + 1); }));
+    on($('[data-vspot-next]', root), 'click', () => show(k + 1));
+    on($('[data-vspot-prev]', root), 'click', () => show(k - 1));
+    let hover = false, focus = false, seen = true;
+    const sync = () => root.classList.toggle('is-paused', hover || focus || !seen);
+    on(root, 'mouseenter', () => { hover = true; sync(); });
+    on(root, 'mouseleave', () => { hover = false; sync(); });
+    on(root, 'focusin', () => { focus = true; sync(); });
+    on(root, 'focusout', () => { setTimeout(() => { focus = root.contains(d.activeElement); sync(); }, 0); });
+    on(root, 'keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); show(k + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); show(k - 1); } });
+    let x0 = null;
+    on(root, 'pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+    on(root, 'pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(k + (dx < 0 ? 1 : -1)); });
+    if ('IntersectionObserver' in W) new IntersectionObserver((es) => { seen = es[0].isIntersecting; sync(); }, { threshold: 0.35 }).observe(root);
+    show(0);
+  });
+
+  // ---------------------------------------------------------------- reviews option 2: Scorecards. The card under the
+  // pointer (or in focus) rises; the cards before it fan left, the ones after fan right. A tap keeps a card in front.
+  $$('[data-vdeck]').forEach((root) => {
+    const list = $('[data-vdeck-cards]', root), cards = $$('[data-vcard]', root);
+    let pinned = -1;
+    const front = (i) => {
+      list.classList.toggle('is-fanned', i > -1);
+      cards.forEach((c, j) => { c.classList.toggle('is-on', j === i); c.classList.toggle('is-left', i > -1 && j < i); c.classList.toggle('is-right', i > -1 && j > i); });
+    };
+    cards.forEach((c, i) => {
+      if (FINE) on(c, 'mouseenter', () => front(i));
+      on(c, 'focus', () => front(i));
+      on(c, 'click', () => { pinned = pinned === i ? -1 : i; front(pinned); });
+      on(c, 'keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pinned = pinned === i ? -1 : i; front(pinned); } });
+    });
+    if (FINE) on(list, 'mouseleave', () => front(pinned));
+    on(list, 'focusout', () => { setTimeout(() => { if (!list.contains(d.activeElement)) front(pinned); }, 0); });
+  });
 })(window, document);

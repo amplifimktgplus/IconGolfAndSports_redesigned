@@ -162,6 +162,52 @@ ${roomsRolling(D)}`;
   return page({ title: 'Rooms section options', desc: 'Three live options for the rooms section on the Icon Golf & Sports home page.', body });
 }
 
+// ---------------------------------------------------------------- reviews: the current section and two options (/options/reviews/)
+// The three reviews are Icon's own, as shown on icongolfandsports.ph with the names masked as there.
+export function voicesCurrent() {
+  return `<section class="band" aria-labelledby="voices-h"><div class="wrap">
+  <div class="head">${kicker('From customer reviews')}<h2 class="h2" id="voices-h" data-words>Said by <span class="it">players.</span></h2></div>
+  <div class="voices">${VOICES.map((v, i) => `<figure class="voice" data-reveal style="--i:${i}"><blockquote><q>${esc(v.q)}</q></blockquote><footer><b>${esc(v.who)}</b><span class="voice__stars" aria-label="Customer review">\u25CF\u25CF\u25CF\u25CF\u25CF</span></footer></figure>`).join('')}</div>
+  <p style="margin-top:18px;font-size:12.5px;color:var(--ink-3)">Reviews as shown on icongolfandsports.ph, names masked as there.</p>
+</div></section>`;
+}
+export function voicesSpot() {
+  return `<section class="band on-dark vspot" aria-labelledby="vspot-h" data-vspot>
+  <div class="wrap vspot__in">
+    <div class="vspot__side">${kicker('From customer reviews')}<h2 class="h2" id="vspot-h" data-words>Said by <span class="it">players.</span></h2>
+      <div class="vspot__nav"><p class="vspot__count" aria-hidden="true"><b data-vspot-n>01</b><span>/ ${String(VOICES.length).padStart(2, '0')}</span></p>
+        <div class="vspot__ctl"><button class="vspot__btn vspot__btn--prev" type="button" data-vspot-prev aria-label="Previous review">${ico('arrow')}</button><button class="vspot__btn" type="button" data-vspot-next aria-label="Next review">${ico('arrow')}</button></div></div></div>
+    <div class="vspot__stage" aria-live="polite" aria-roledescription="carousel">
+      <span class="vspot__mark" aria-hidden="true">\u201C</span>
+      <div class="vspot__qs">${VOICES.map((v, i) => `<figure class="vspot__q${i ? '' : ' is-on'}" data-vspot-q aria-hidden="${i ? 'true' : 'false'}"><blockquote><p>${esc(v.q)}</p></blockquote><figcaption><b>${esc(v.who)}</b><span>Customer review, icongolfandsports.ph</span></figcaption></figure>`).join('')}</div>
+      <div class="vspot__bars" aria-hidden="true">${VOICES.map((v, i) => `<span${i ? '' : ' class="is-on"'}><i></i></span>`).join('')}</div>
+    </div>
+  </div>
+  <p class="wrap vspot__src">Reviews as shown on icongolfandsports.ph, names masked as there.</p>
+</section>`;
+}
+export function voicesDeck() {
+  return `<section class="band vdeck" aria-labelledby="vdeck-h" data-vdeck>
+  <div class="wrap vdeck__in">
+    <div class="vdeck__side">${kicker('From customer reviews')}<h2 class="h2" id="vdeck-h" data-words>Said by <span class="it">players.</span></h2>
+      <p class="vdeck__hint"><span class="f">Point at a card, or tap it, to bring it to the front.</span><span class="t">Swipe through the cards.</span></p><p class="vdeck__src">Reviews as shown on icongolfandsports.ph, names masked as there.</p></div>
+    <ol class="vdeck__cards" data-vdeck-cards>${VOICES.map((v, i) => `<li class="vcard" style="--i:${i}" tabindex="0" data-vcard><span class="vcard__top"><b>Review ${String(i + 1).padStart(2, '0')}</b><i class="vcard__dot" aria-hidden="true"></i></span><blockquote><p>${esc(v.q)}</p></blockquote><span class="vcard__who"><b>${esc(v.who)}</b><small>icongolfandsports.ph</small></span></li>`).join('')}</ol>
+  </div>
+</section>`;
+}
+export function reviewsOptionsPage() {
+  const label = (n, name, note) => `<div class="optsec"><div class="wrap"><p class="opt__n">${n}</p><h2 class="opt__name">${name}</h2><p class="opt__note">${note}</p></div></div>`;
+  const body = `
+<section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">The reviews, <span class="it">three ways.</span></h1><p class="lede">The current section first, then two new options. Each one is live: hover, click, swipe on a phone, or use the arrow keys.</p></div></section>
+${label('Current', 'Three columns', 'On the home page now: the three reviews side by side, each under a rule.')}
+${voicesCurrent()}
+${label('Option 1', 'Spotlight', 'One review at a time, large, on Icon navy. It moves on by itself, with a progress bar for each review and a scoreboard count; it pauses while you point at it, and the arrows, keyboard and a swipe change it.')}
+${voicesSpot()}
+${label('Option 2', 'Scorecards', 'The three reviews dealt like a hand of scorecards. The card you point at, focus or tap rises to the front and the others fan out. On a phone they become a deck you swipe through.')}
+${voicesDeck()}`;
+  return page({ title: 'Reviews section options', desc: 'Three live options for the reviews section on the Icon Golf & Sports home page.', body });
+}
+
 export function homePage() {
   const brands = BRANDS.filter((b) => b.items.length);
   const sports = SPORT_LIST.filter((s) => ['golf', 'tennis', 'pickleball', 'padel', 'badminton', 'table-tennis', 'swim'].includes(s.key));
@@ -226,11 +272,7 @@ ${offerCurrent()}
   <div class="stores">${STORES.map((s, i) => storeCard(s, { i })).join('')}</div>
 </div></section>
 
-<section class="band" aria-labelledby="voices-h"><div class="wrap">
-  <div class="head">${kicker('From customer reviews')}<h2 class="h2" id="voices-h" data-words>Said by <span class="it">players.</span></h2></div>
-  <div class="voices">${VOICES.map((v, i) => `<figure class="voice" data-reveal style="--i:${i}"><blockquote><q>${esc(v.q)}</q></blockquote><footer><b>${esc(v.who)}</b><span class="voice__stars" aria-label="Customer review">\u25CF\u25CF\u25CF\u25CF\u25CF</span></footer></figure>`).join('')}</div>
-  <p style="margin-top:18px;font-size:12.5px;color:var(--ink-3)">Reviews as shown on icongolfandsports.ph, names masked as there.</p>
-</div></section>
+${voicesCurrent()}
 
 <section class="band band--grey" aria-labelledby="journal-h"><div class="wrap">
   <div class="head head--split"><div>${kicker('The Clubhouse journal')}<h2 class="h2" id="journal-h" data-words>Know your <span class="it">gear.</span></h2></div><a class="link" href="${u('/journal/')}">All guides ${ico('arrow')}</a></div>
