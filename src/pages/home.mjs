@@ -318,7 +318,13 @@ function promoReel() {
   const table = byId(217898031);
   // the sale slide stands on the G/FORE bags actually at 40% off in the catalogue (Golf Bags, compare-at price set)
   const bags = [496435964, 560043925, 560037621].map(byId).filter((p) => p && p.compare && Math.round((1 - p.price / p.compare) * 100) === 40);
-  const strikes = PRODUCTS.filter((p) => /pure strike/i.test(p.name) && /racket/i.test(p.name) && p.inStock);
+  // the Babolat slide speaks for the brand as a whole (the owner, 21 Dec 2026: "change babolat copy to a general babolat
+  // line"): the headline is Babolat's own, read off Icon's live Babolat slide ("Rock the courts"), and the line names only
+  // what Icon has in stock from Babolat: the kinds of gear, and the sports it has Babolat rackets for
+  const bab = PRODUCTS.filter((p) => p.brand === 'Babolat' && p.inStock);
+  const and = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '');
+  const babKinds = [['rackets', /^(rackets|racquets)$/], ['shoes', /^shoes$/], ['bags', /^bags$/]].filter(([, re]) => bab.some((p) => re.test(p.type))).map(([k]) => k);
+  const babSports = ['tennis', 'padel', 'badminton'].filter((s) => bab.some((p) => p.sport === s && /^(rackets|racquets)$/.test(p.type)));
   const sets = PRODUCTS.filter((p) => p.brand === 'Rocket' && p.sport === 'badminton' && p.inStock);
   const setPrice = sets.length && sets.every((p) => p.price === sets[0].price) ? `${peso(sets[0].price)} each` : sets.length ? `from ${peso(Math.min(...sets.map((p) => p.price)))}` : '';
   const S = [];
@@ -348,11 +354,11 @@ function promoReel() {
       <h3 class="pslide__h">Serve.<br> Smash. <span class="it">Score.</span></h3>
       <p class="pslide__p">The ${esc(table.name)}, ${peso(table.price)}.</p>
       <div class="pslide__cta">${btn('Buy now', dirOf(table.path), 'btn--white')}</div></div>` });
-  S.push({ tone: 'light', mod: 'strike', label: 'Babolat Pure Strike', html: `
+  if (bab.length) S.push({ tone: 'light', mod: 'strike', label: 'Babolat', html: `
     ${vis(bg('promo-ph-strike'))}
-    <div class="pslide__copy">${kick(['Babolat'], 'Pure Strike', false)}
-      <h3 class="pslide__h">Dictate <span class="it">the game.</span></h3>
-      <p class="pslide__p">Babolat Pure Strike tennis rackets${strikes.length ? `, from ${peso(Math.min(...strikes.map((p) => p.price)))}` : ''}.</p>
+    <div class="pslide__copy">${kick(['Babolat'], 'Racket sports', false)}
+      <h3 class="pslide__h">Rock <span class="it">the courts.</span></h3>
+      <p class="pslide__p">Babolat ${and(babKinds)}${babSports.length ? ` for ${and(babSports)}` : ''}.</p>
       <div class="pslide__cta">${btn('Shop Babolat', brandHref('BABOLAT'), 'btn--ink')}</div></div>` });
   if (bags.length) S.push({ tone: 'light', mod: 'sale', label: '40% off golf bags', html: `
     ${vis(bg('promo-ph-sale'))}

@@ -29,7 +29,8 @@ for (const f of html) {
     const target = path.resolve(path.dirname(f), decodeURI(u));
     if (!exists(target)) { const k = path.relative(DIST, target); if (!broken.has(k)) broken.set(k, rel); }
   }
-  for (const m of t.matchAll(/\ssrcset="([^"]+)"/g)) for (const c of m[1].split(',')) { const u = c.trim().split(/\s+/)[0]; if (!u || /^https?:/.test(u)) continue; links++; const target = path.resolve(path.dirname(f), u); if (!exists(target)) broken.set(path.relative(DIST, target), rel); }
+  // a srcset address may carry a version (?v=, lib.mjs img()), which names no file: drop it, as for href and src above
+  for (const m of t.matchAll(/\ssrcset="([^"]+)"/g)) for (const c of m[1].split(',')) { const u = c.trim().split(/\s+/)[0].split(/[?#]/)[0]; if (!u || /^https?:/.test(u)) continue; links++; const target = path.resolve(path.dirname(f), u); if (!exists(target)) broken.set(path.relative(DIST, target), rel); }
 }
 for (const f of files.filter((x) => /\.(css|js|json|txt)$/.test(x))) { const t = fs.readFileSync(f, 'utf8'); if (SECRET.test(t)) secrets.push(path.relative(DIST, f)); if (RESIDUE.test(t)) residue.push(path.relative(DIST, f)); }
 const out = { pages: html.length, files: files.length, links, broken: broken.size, brokenSample: [...broken.entries()].slice(0, 12), emDash: dashes.length, emDashSample: dashes.slice(0, 5), notNoindex: noRobots.length, residue, secrets };

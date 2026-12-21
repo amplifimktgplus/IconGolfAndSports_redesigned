@@ -1,6 +1,8 @@
 // lib.mjs: page shell (head, promo bar, header + mega panels, drawer, search, bag drawer, quick-add sheet, sticky
 // bar, footer, splash, cursor), shared components (buttons, cards, crumbs, court art) and URL handling.
 // Every link is written relative to the page that carries it, so the build serves from any sub-path.
+import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { SITE, CONTACT, MARKETS, STORES } from './content.mjs';
 import { IMAGES, SPORT_LIST, typesIn, BRANDS, SALE_ID, C, CAPTURED, LOGOS, SPLASH } from './data.mjs';
 
@@ -42,11 +44,21 @@ export const marketLinks = (m, sep = ', ') => m.names.map((n, i) => `<a href="${
 export const ico = (k, cls = '') => `<svg class="ico ico--${k}${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[k] || ''}</svg>`;
 
 // ---------------------------------------------------------------- images
+// each picture's address carries a hash of its bytes (21 Dec 2026): a picture replaced under the same name, as the promo
+// reel's were, is then never shown from a browser's cache beside the new page (GitHub Pages lets browsers keep files
+// for ten minutes)
+const IMG_DIR = new URL('./assets/img/', import.meta.url);
+const IMG_V = new Map();
+const iu = (file) => {
+  if (!IMG_V.has(file)) { let h = ''; try { h = crypto.createHash('sha1').update(fs.readFileSync(new URL(file, IMG_DIR))).digest('hex').slice(0, 8); } catch (e) { h = ''; } IMG_V.set(file, h); }
+  const h = IMG_V.get(file);
+  return u('/assets/img/' + file) + (h ? '?v=' + h : '');
+};
 export function img(name, alt, o = {}) {
   const m = IMAGES[name]; if (!m) return '';
   const alts = Object.entries(IMAGES).filter(([k]) => k.startsWith(name + '-') && /-\d+$/.test(k)).map(([, v]) => v);
-  const set = [m, ...alts].sort((a, b) => a.w - b.w).map((v) => `${u('/assets/img/' + v.file)} ${v.w}w`).join(', ');
-  return `<img src="${u('/assets/img/' + m.file)}" srcset="${set}" sizes="${o.sizes || '100vw'}" alt="${esc(alt)}" width="${m.w}" height="${m.h}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'}${o.ai ? ' data-ai="generated"' : ''}${o.cls ? ` class="${o.cls}"` : ''} decoding="async">`;
+  const set = [m, ...alts].sort((a, b) => a.w - b.w).map((v) => `${iu(v.file)} ${v.w}w`).join(', ');
+  return `<img src="${iu(m.file)}" srcset="${set}" sizes="${o.sizes || '100vw'}" alt="${esc(alt)}" width="${m.w}" height="${m.h}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'}${o.ai ? ' data-ai="generated"' : ''}${o.cls ? ` class="${o.cls}"` : ''} decoding="async">`;
 }
 // a product's card photo: the local 600 px WebP, or the live photo when the download failed
 const remote = (p, k) => { const all = [...(p.images || []), ...(p.gallery || [])].filter((x, i, a) => a.indexOf(x) === i); return all[k - 1] || all[0] || ''; };
