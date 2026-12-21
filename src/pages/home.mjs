@@ -54,17 +54,11 @@ function brandPhoto(b) {
   const skip = CC_SKIP[b.name], pool = b.items.filter((p) => p.inStock && p.local1 && !(skip && skip.test(p.name)));
   return pool.sort((a, c) => c.price - a.price)[0] || b.items.find((p) => p.local1);
 }
-// the sports a brand covers at Icon, most in-stock products first (the photo-free options on /options/brands/ show them)
-const brandSports = (b) => {
-  const c = {};
-  b.items.filter((p) => p.inStock).forEach((p) => { c[p.sport] = (c[p.sport] || 0) + 1; });
-  return Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k]) => (SPORT_LIST.find((s) => s.key === k) || {}).name || k).join(' · ');
-};
 function concave(brands) {
   const start = brands.reduce((m, b, i) => (b.items.length > brands[m].items.length ? i : m), 0), b0 = brands[start];
   const cards = brands.map((b, i) => {
-    const p = brandPhoto(b), n = plural(b.items.length, 'product'), sp = brandSports(b);
-    return `<li class="cc__item"><a class="cc__card" href="${u(dirOf(b.cat.path))}" draggable="false" data-name="${esc(b.name)}" data-sub="${n}"><span class="cc__pic">${p ? `<img src="${u(pimg(p))}" alt="" width="400" height="400" loading="lazy" decoding="async" draggable="false">` : ''}</span><span class="cc__logo">${logo(b, 'logo--ink')}</span><span class="cc__meta" aria-hidden="true"><b>${n}</b>${sp ? `<i>${esc(sp)}</i>` : ''}</span><span class="sr-only">, ${n}</span></a></li>`;
+    const p = brandPhoto(b), n = plural(b.items.length, 'product');
+    return `<li class="cc__item"><a class="cc__card" href="${u(dirOf(b.cat.path))}" draggable="false" data-name="${esc(b.name)}" data-sub="${n}"><span class="cc__pic">${p ? `<img src="${u(pimg(p))}" alt="" width="400" height="400" loading="lazy" decoding="async" draggable="false">` : ''}</span><span class="cc__logo">${logo(b, 'logo--ink')}</span><span class="sr-only">, ${n}</span></a></li>`;
   }).join('');
   return `<div class="cc" data-concave data-start="${start}">
     <div class="cc__stage" tabindex="-1" role="group" aria-roledescription="carousel" aria-label="Brands: drag, or use the left and right arrow keys">
@@ -249,28 +243,6 @@ ${voicesStory()}`;
 // (buttons, links, chips, sport tiles, product cards, journal cards, and the header's menus) and a switch that dresses
 // the whole page in one hover style (styles/hover-options.css, scoped under html[data-hv]; site.js). "Current" is the
 // site as it is. The owner picks one, and that one then becomes the site's.
-// ---------------------------------------------------------------- Shop by brand without photos (/options/brands/, 21 Dec 2026)
-// The owner: "show me versions of this without the product images". The brand ring as on the home page, and a switch
-// (site.js [data-optswitch]) that sets data-v on it (styles/brand-options.css). Current is the ring as it is now.
-const BRAND_NOTES = [
-  'On the home page now: each card shows the brand\'s flagship product photo over its logo.',
-  'White cards and no photo: the brand\'s logo large, with its product count and its main sports beneath.',
-  'Icon-navy cards: the logo in white over a blue rule, the count and the sports in sky blue.',
-  'No cards at all: the logos stand on the ring by themselves over their reflections, the one in front in ink and the rest greyed back.',
-];
-export function brandsOptionsPage() {
-  const brands = BRANDS.filter((b) => b.items.length);
-  const seg = ['Current', 'Logo', 'Night', 'Float'].map((n, i) => `<button type="button" data-n="${i}" aria-pressed="${i ? 'false' : 'true'}">${i ? `<b>${i}</b>` : ''}${n}</button>`).join('');
-  const body = `
-<section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">Shop by brand, <span class="it">without the photos.</span></h1><p class="lede">The brand ring from the home page, with a switch: Current is the ring as it is now, with a product photo on each card, then three versions without photos. Each one is live: drag the ring, use the arrows, or click a card at the side.</p></div></section>
-<div class="hvbar" data-optswitch data-target=".cc" data-names="${esc(JSON.stringify(['current', 'logo', 'night', 'float']))}" data-notes="${esc(JSON.stringify(BRAND_NOTES))}"><div class="hvbar__seg" role="group" aria-label="Brand card style">${seg}</div><p class="hvbar__note" data-optnote aria-live="polite">${BRAND_NOTES[0]}</p></div>
-<section class="band" aria-labelledby="brands-h"><div class="wrap">
-  <div class="head head--split"><div>${kicker('Shop by brand')}<h2 class="h2" id="brands-h">${brands.length} brands, <span class="it">one shop.</span></h2></div><a class="link" href="${u('/brands/')}">Brands A to Z ${ico('arrow')}</a></div>
-  ${concave(brands)}
-</div></section>`;
-  return page({ title: 'Shop by brand options', desc: 'Four live versions of the Shop by brand ring on the Icon Golf & Sports home page: the current one and three without product photos.', body });
-}
-
 const HV_NOTES = [
   'The site as it is now: colours change, photos zoom gently, underlines come and go.',
   'Colour sweeps through buttons and chips, lines draw in and out, cards lift on a blue rule, arrows go out and come back.',
