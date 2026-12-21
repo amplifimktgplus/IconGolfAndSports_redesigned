@@ -454,10 +454,9 @@
     set(Math.max(0, names.indexOf(location.hash.slice(1))), false);
   });
 
-  // ---------------------------------------------------------------- journal options (21 Dec 2026)
-  // Cover story: the sports at the top filter the guides. Index: a row's photo follows the pointer while it is over the
-  // row (a mouse only; elsewhere the photo sits in the row). Immersive: a bar along the top fills as the guide is read,
-  // and the contents list marks the section in view.
+  // ---------------------------------------------------------------- the journal (21 Dec 2026, the owner's picks)
+  // The journal, the cover story: the sports at the top filter the guides. A guide, immersive: a bar along the top fills
+  // as the guide is read, and the contents list marks the section in view.
   $$('.jx-chips').forEach((chips) => {
     const scope = chips.parentElement;
     $$('button', chips).forEach((b) => on(b, 'click', () => {
@@ -465,16 +464,6 @@
       $$('button', chips).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       $$('[data-sport]', scope).forEach((c) => c.classList.toggle('is-out', !!f && c.dataset.sport !== f));
     }));
-  });
-  $$('[data-jx-list] .jx-row').forEach((row) => {
-    on(row, 'pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const r = row.getBoundingClientRect();
-      row.style.setProperty('--x', Math.round(e.clientX - r.left) + 'px');
-      row.style.setProperty('--y', Math.round(e.clientY - r.top) + 'px');
-      row.classList.add('is-hot');
-    });
-    on(row, 'pointerleave', () => row.classList.remove('is-hot'));
   });
   $$('[data-axi]').forEach((axi) => {
     const bar = $('.axi__bar i', axi), body = $('.axi__body', axi), links = $$('.axi__toc a', axi);
