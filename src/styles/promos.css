@@ -123,6 +123,26 @@
 .pslide.is-on:not(.is-quiet) .pslide__copy > :nth-child(5) { animation-delay: .24s; }
 .pslide.is-on:not(.is-quiet) :is(.pslide__bg, .pslide__photo) { animation: promo-settle 1.6s var(--ease) backwards; }
 
+/* ---------------------------------------------------------------- the concave ring (21 Dec 2026)
+   The owner: "use the concave carousel loop (like this) to this section", the Shop by brand ring (concave.css). From
+   64em up site.js turns the reel into a ring of slides seen from inside: the slide in front sits flat, its neighbours
+   turn in and come forward at the sides over a soft reflection, and it loops round. The slides narrow a little so the
+   turned neighbours show, and their headline and padding follow the slide's own width (cqi) instead of the screen's, so
+   each slide keeps the proportions it was tuned at. Below 64em, and without script, it stays the sideways reel above. */
+.reel.is-ring .reel__track { --rw: clamp(760px, 70vw, 1080px); display: block; height: var(--rh, 640px); padding: 0; overflow: hidden; scroll-snap-type: none; perspective: var(--P, 3600px); perspective-origin: 50% 40%; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(#000 var(--mk, 85%), transparent); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(#000 var(--mk, 85%), transparent); mask-composite: intersect; }
+.reel.is-ring .reel__track.is-drag { cursor: grabbing; }
+.reel.is-ring .pslide { position: absolute; left: 50%; top: 12px; width: var(--rw); margin-left: calc(var(--rw) / -2); min-height: calc(var(--rw) * .4636); container-type: inline-size; backface-visibility: hidden; -webkit-box-reflect: below 6px linear-gradient(transparent 92%, rgba(0, 0, 0, .16)); }
+.reel.is-ring .pslide.is-off { visibility: hidden; }
+.reel.is-ring .pslide:not(.is-front) { cursor: pointer; }
+.reel.is-ring .pslide__copy { padding: clamp(24px, 4.39cqi, 56px); }
+.reel.is-ring .pslide__h { font-size: clamp(1.7rem, 4.03cqi, 3.7rem); }
+.reel.is-ring .pslide__h--big { font-size: clamp(3rem, 9.03cqi, 7.4rem); }
+.reel.is-ring .reel__bars { margin-top: 4px; }
+/* a narrow ring slide has no room for the offer's two logos and its label on one line: the label takes its own line */
+@container (max-width: 59.4em) { .pslide--offer .pslide__k span { flex-basis: 100%; padding-left: 0; box-shadow: none; } }
+
 /* ---------------------------------------------------------------- free delivery: a slim marquee (18 Dec 2026)
    In Icon blue, so it reads as its own strip between the grey arrivals and the navy rooms. One link across the page; the
    line runs leftward like the brand band, holds while pointed at or focused, and stands still under reduced motion. */

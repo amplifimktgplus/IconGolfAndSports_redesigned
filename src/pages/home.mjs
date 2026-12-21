@@ -301,7 +301,8 @@ export function hoverOptionsPage() {
 // not in the captured catalogue, so their buttons open the brand's page. Icon's free-delivery slide is its own band.
 // 21 Dec 2026, the owner: four slides stand on their own banner art (offer, Rocket, Babolat, G/FORE); the Babolat and
 // G/FORE art is light (Babolat yellow, a white haze), so those two slides wear dark words and an ink button
-// (tone 'light'); the Voice Caddie L6 slide is hidden ("hide remove this banner"), kept here for when it returns.
+// (tone 'light'); the Voice Caddie L6 slide is hidden ("hide remove this banner"), and so is the new arrivals slide
+// ("exclude this banner"); both are kept here for when they return.
 // The indicator under the reel is the capsule the owner picked from three options (styles/promos.css).
 const byId = (id) => PRODUCTS.find((p) => String(p.id) === String(id));
 const brandHref = (key) => { const b = BRANDS.find((x) => x.key === key); return b && b.cat ? dirOf(b.cat.path) : '/brands/'; };
@@ -328,7 +329,7 @@ function promoReel() {
   const sets = PRODUCTS.filter((p) => p.brand === 'Rocket' && p.sport === 'badminton' && p.inStock);
   const setPrice = sets.length && sets.every((p) => p.price === sets[0].price) ? `${peso(sets[0].price)} each` : sets.length ? `from ${peso(Math.min(...sets.map((p) => p.price)))}` : '';
   const S = [];
-  S.push({ tone: 'dark', mod: 'arrivals', label: 'New arrivals', html: `
+  S.push({ hide: true, tone: 'dark', mod: 'arrivals', label: 'New arrivals', html: `
     ${vis(bg('promo-ph-arrivals'))}
     <div class="pslide__copy">${kick(['Rocket'], 'Badminton', true)}
       <h3 class="pslide__h">New <span class="it">arrivals.</span></h3>

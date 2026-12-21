@@ -741,9 +741,148 @@
     });
   }
 
+  // ---------------------------------------------------------------- the promo reel as a concave ring (21 Dec 2026)
+  // The owner: "use the concave carousel loop (like this) to this section", the Shop by brand ring above. From 64em up
+  // the slides stand on the inside of a cylinder (out to its centre, turn, back by the radius), so the slide in front
+  // sits flat and its neighbours turn in at the sides and come forward (styles/promos.css .is-ring). It loops round
+  // for ever. The capsule fills and the ring turns on by itself until the visitor takes over (a dot, an arrow button,
+  // an arrow key, a drag or a sideways wheel); a side slide clicked or tabbed into comes round to the front. Pointing
+  // at it, focusing in it, another tab or scrolling it away holds the capsule. It fans open the first time it is seen;
+  // under reduced motion it never moves by itself and turns without easing. Returns false where the ring is not used
+  // (narrower screens keep the sideways reel below).
+  const ringReel = (reel, track, S) => {
+    const N = S.length;
+    if (N < 3 || !W.matchMedia('(min-width: 64em)').matches) return false;
+    const bars = $$('.reel__bars button', reel), num = $('[data-reel-n]', reel), play = $('[data-reel-play]', reel);
+    reel.classList.add('is-ring');
+    const wrap = (x) => x - N * Math.round(x / N);
+    let pos = 0, target = 0, open = RM ? 1 : 0.3, opening = RM, active = -1, raf = 0, G = { R: 2000, step: 0.5, pitch: 1000 };
+    let down = false, drag = false, x0 = 0, p0 = 0, moved = 0, lx = 0, lt = 0, v = 0, wheelT = 0;
+    const mark = (k) => {
+      S.forEach((s, i) => { s.classList.toggle('is-front', i === k); s.classList.toggle('is-on', i === k); });
+      bars.forEach((b, i) => { if (i === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      if (num) num.textContent = String(k + 1).padStart(2, '0');
+    };
+    // every slide as tall as the tallest; the stage holds it, a strip of reflection under it, and fades that strip out.
+    // The strip mirrors only the slide's last 8%, which lies inside its padding, so no button is mirrored.
+    const measure = () => {
+      S.forEach((s) => { s.style.height = ''; });
+      const w = S[0].offsetWidth || 900, h = Math.max(...S.map((s) => s.offsetHeight)), top = 12, H = top + h + 6 + Math.round(h * 0.09);
+      S.forEach((s) => { s.style.height = h + 'px'; });
+      const R = w * 2.2;
+      G = { R, step: (w + 36) / R, pitch: w + 36 };
+      track.style.setProperty('--P', Math.round(R * 1.6) + 'px');
+      track.style.setProperty('--rh', H + 'px');
+      track.style.setProperty('--mk', ((top + h) / H * 100).toFixed(1) + '%');
+    };
+    const render = () => {
+      for (let i = 0; i < N; i++) {
+        const a = wrap(i - pos) * G.step * open, m = Math.abs(a);
+        S[i].style.transform = `translateZ(${G.R.toFixed(1)}px) rotateY(${(-a * 57.29578).toFixed(3)}deg) translateZ(${(-G.R).toFixed(1)}px)`;
+        S[i].style.zIndex = String(100 - Math.round(m * 40));   // the front slide over its neighbours while the ring fans open
+        S[i].classList.toggle('is-off', m > G.step * 1.55);
+      }
+      const k = ((Math.round(pos) % N) + N) % N;
+      if (k !== active) { active = k; mark(k); }
+    };
+    const tick = () => {
+      raf = 0;
+      if (!drag) { pos += (target - pos) * (RM ? 1 : 0.11); if (Math.abs(target - pos) < 0.0006) pos = target; }
+      if (opening && open < 1) { open += (1 - open) * 0.07 + 0.003; if (open > 0.999) open = 1; }
+      render();
+      if (drag || pos !== target || (opening && open < 1)) raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const go = (t) => { target = t; kick(); };
+    const nearest = (i) => Math.round(pos + wrap(i - pos));
+    measure(); render();
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(() => { measure(); render(); });
+    on(W, 'resize', () => { measure(); render(); });
+
+    const setPlay = (running) => {
+      reel.classList.toggle('is-auto', running);
+      if (play) { play.setAttribute('aria-pressed', String(!running)); play.setAttribute('aria-label', running ? 'Pause the slides' : 'Play the slides'); }
+    };
+    const takeover = () => { if (reel.classList.contains('is-auto')) setPlay(false); };
+    setPlay(!RM);
+    bars.forEach((b, k) => {
+      on(b, 'click', () => { takeover(); go(nearest(k)); });
+      on($('i', b), 'animationend', () => { if (reel.classList.contains('is-auto') && k === active) go(Math.round(target) + 1); });
+    });
+    on($('[data-reel-prev]', reel), 'click', () => { takeover(); go(Math.round(target) - 1); });
+    on($('[data-reel-next]', reel), 'click', () => { takeover(); go(Math.round(target) + 1); });
+    on(play, 'click', () => setPlay(!reel.classList.contains('is-auto')));
+    on(track, 'keydown', (e) => {
+      if (e.target !== track || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      e.preventDefault(); takeover(); go(Math.round(target) + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    // dragging turns the ring under the pointer, and a flick carries it on a slide or two
+    on(track, 'pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      down = true; drag = false; moved = 0; x0 = lx = e.clientX; lt = performance.now(); v = 0;
+    });
+    on(track, 'pointermove', (e) => {
+      if (!down) return;
+      if (!drag) {
+        if (Math.abs(e.clientX - x0) < 6) return;
+        drag = true; moved = 6; p0 = pos; x0 = e.clientX; track.classList.add('is-drag'); takeover();
+        try { track.setPointerCapture(e.pointerId); } catch (err) { /* the drag still works without capture */ }
+      }
+      moved = Math.max(moved, 6 + Math.abs(e.clientX - x0));
+      pos = p0 - (e.clientX - x0) / G.pitch;
+      const now = performance.now(), dt = now - lt;
+      if (dt > 0) { v = 0.75 * v + 0.25 * (-(e.clientX - lx) / G.pitch / dt); lx = e.clientX; lt = now; }
+      kick();
+    });
+    const release = () => {
+      if (!down) return;
+      down = false;
+      if (!drag) return;
+      drag = false; track.classList.remove('is-drag');
+      const fling = performance.now() - lt > 90 ? 0 : v;   // a pointer held still before letting go throws nothing
+      let t = Math.round(pos + Math.max(-2, Math.min(2, fling * 260)));
+      // a slide is wide, so a short deliberate push (past an eighth of one) still turns the ring by one in its direction
+      const d0 = pos - p0;
+      if (t === Math.round(p0) && Math.abs(d0) > 1 / 8) t = Math.round(p0) + Math.sign(d0);
+      go(t);
+    };
+    on(track, 'pointerup', release); on(track, 'pointercancel', release); on(track, 'lostpointercapture', release);
+    on(track, 'dragstart', (e) => e.preventDefault());
+    on(track, 'wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.2) return;
+      e.preventDefault(); takeover();
+      pos += e.deltaX / G.pitch; target = pos; kick();
+      clearTimeout(wheelT); wheelT = setTimeout(() => go(Math.round(pos)), 160);
+    }, { passive: false });
+    // a side slide comes round to the front instead of opening its link; the front slide's links work as ever
+    S.forEach((s, i) => {
+      on(s, 'click', (e) => {
+        if (e.detail && moved >= 6) { e.preventDefault(); return; }
+        if (i !== active) { e.preventDefault(); takeover(); go(nearest(i)); }
+      });
+      on(s, 'focusin', () => { if (i !== active) go(nearest(i)); });
+    });
+    // what holds the capsule (it carries on from where it was when the hold ends); the ring fans open when first seen
+    const held = new Set();
+    const hold = (k, on2) => { if (on2) held.add(k); else held.delete(k); reel.classList.toggle('is-held', held.size > 0); };
+    on(track, 'pointerenter', (e) => { if (e.pointerType === 'mouse') hold('hover', true); });
+    on(track, 'pointerleave', () => hold('hover', false));
+    on(track, 'focusin', () => hold('focus', true));
+    on(track, 'focusout', (e) => { if (!track.contains(e.relatedTarget)) hold('focus', false); });
+    on(d, 'visibilitychange', () => hold('tab', d.hidden));
+    if ('IntersectionObserver' in W) {
+      new IntersectionObserver((en) => {
+        hold('view', !en[0].isIntersecting);
+        if (en[0].isIntersecting && !opening) { opening = true; kick(); }
+      }, { threshold: 0.35 }).observe(track);
+    } else { open = 1; render(); }
+    return true;
+  };
+
   // ---------------------------------------------------------------- the promo reel (home, 18 Dec 2026)
-  // A sideways track of slides that snaps. The indicator shows where you are (a capsule since 21 Dec 2026; the markup and
-  // timing are the same as the bars it replaced); while the reel is in view the current bar
+  // A sideways track of slides that snaps (below 64em; above it the ring takes over, see ringReel). The indicator shows
+  // where you are (a capsule since 21 Dec 2026; the markup and timing are the same as the bars it replaced); while the
+  // reel is in view the current bar
   // fills and the next slide comes in when it is full. Pointing at the slides or focusing inside them holds the bar;
   // the first sideways swipe, drag, arrow or bar click hands control to the visitor, and it stops moving on its own.
   // The pause button stops and restarts it. With reduced motion it never moves on its own.
@@ -753,6 +892,7 @@
   $$('[data-reel]').forEach((reel) => {
     const track = $('[data-reel-track]', reel), real = track ? $$('.pslide', track) : [];
     if (!real.length) return;
+    if (ringReel(reel, track, real)) return;
     const n = real.length;
     if (n > 1) {
       const copy = (s) => {
