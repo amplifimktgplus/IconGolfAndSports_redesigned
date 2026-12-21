@@ -25,7 +25,10 @@
 .reel__track { --peek: clamp(48px, 8vw, 160px); --sw: min(1180px, calc(100vw - 2 * var(--peek))); position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: var(--sw); gap: clamp(12px, 1.4vw, 20px); padding-inline: calc((100% - var(--sw)) / 2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
 .reel__track::-webkit-scrollbar { display: none; }
 .reel__track:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); }
-.reel__bars { display: flex; gap: 6px; margin-top: 20px; }
+/* the indicator sits centred under the slide in view (the owner, 21 Dec 2026); the names in it show only under the
+   chapters option (styles/reel-options.css) */
+.reel__bars { display: flex; justify-content: center; gap: 6px; margin-top: 20px; }
+.reel__lbl { display: none; }
 .reel__bars button { position: relative; flex: 1; max-width: 84px; height: 20px; padding: 0; background: none; }
 .reel__bars button::before, .reel__bars i { content: ""; position: absolute; left: 0; top: 9px; height: 2px; border-radius: 2px; }
 .reel__bars button::before { right: 0; background: var(--line-2); transition: background-color .3s; }
@@ -38,8 +41,9 @@
 
 /* ---------------------------------------------------------------- one slide: a picture across the whole card */
 .pslide { --ground: #08090B; --glow: rgba(62, 135, 198, .5); position: relative; display: flex; align-items: center; min-height: clamp(440px, 38vw, 560px); border-radius: var(--r); overflow: hidden; isolation: isolate; scroll-snap-align: center; background: var(--ground); color: #FFFFFF; }
-/* the shade that keeps the words readable over the stage */
-.pslide::before { content: ""; position: absolute; inset: 0 auto 0 0; z-index: 1; width: var(--shade, 66%); pointer-events: none; background: linear-gradient(90deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 86%, transparent) 36%, transparent 100%); }
+/* the shade that keeps the words readable over the stage: solid ground up to --sh-0, --sh-a of it at --sh-b, then
+   nothing at --shade (each slide tunes it to its picture) */
+.pslide::before { content: ""; position: absolute; inset: 0 auto 0 0; z-index: 1; width: var(--shade, 66%); pointer-events: none; background: linear-gradient(90deg, var(--ground) 0%, var(--ground) var(--sh-0, 0%), color-mix(in srgb, var(--ground) var(--sh-a, 86%), transparent) var(--sh-b, 36%), transparent 100%); }
 /* film grain over the whole card */
 .pslide::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .1; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .pslide__vis { position: absolute; inset: 0; overflow: hidden; }
@@ -63,8 +67,8 @@
 .pslide__deal dd::before { content: "Free: "; color: var(--sky); font-weight: 600; }
 .pslide__fine { margin: 0; font-size: 12.5px; line-height: 1.45; opacity: .7; }
 .pslide__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 6px; }
-.pslide__more { display: inline-flex; align-items: center; gap: 8px; color: inherit; font: 600 12px/1 var(--f-sans); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; opacity: .86; }
-.pslide__more:hover { opacity: 1; text-decoration: underline; text-underline-offset: .35em; }
+.pslide__more { display: inline-flex; align-items: center; gap: 8px; color: inherit; font: 600 12px/1 var(--f-sans); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+.pslide__more:hover { text-decoration: underline; text-underline-offset: .35em; }
 .pslide__more .ico { width: 15px; height: 15px; }
 
 /* every slide's picture: one real photograph across the whole card (the owner held up the Blue Tees slide as the model,
@@ -72,15 +76,41 @@
 .pslide__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); transition: scale 1.4s var(--ease); }
 .pslide__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 1.4s var(--ease); }
 .pslide:hover :is(.pslide__bg, .pslide__photo) { scale: 1.03; }
-.pslide--arrivals { --ground: #0B0C0E; --pos: 50% 40%; --pos-m: 58% 50%; }
-.pslide--offer { --ground: #05060C; --pos: 50% 50%; --pos-m: 74% 50%; }
+.pslide--arrivals { --ground: #0B0C0E; --pos: 50% 40%; --pos-m: 58% 50%; --sh-b: 46%; }
 .pslide--bluetees { --ground: #090A0D; }
 .pslide--bluetees .pslide__set { width: 78%; }
 .pslide--bluetees .pslide__photo { object-position: 50% 56%; -webkit-mask: linear-gradient(90deg, transparent, #000 30%); mask: linear-gradient(90deg, transparent, #000 30%); }
-.pslide--table { --ground: #071029; --pos: 50% 52%; --pos-m: 72% 50%; }
-.pslide--strike { --ground: #140B07; --pos: 50% 4%; --pos-m: 56% 40%; }
-.pslide--sale { --ground: var(--night); --pos: 50% 62%; --pos-m: 50% 50%; }
 .pslide--l6 { --ground: #0B100C; --pos: 50% 58%; --pos-m: 60% 50%; }
+/* the owner's own banner art (21 Dec 2026, tools/promo_images.py), each ground sampled from the art under the words */
+.pslide--offer { --ground: #0A0F18; --pos: 50% 50%; --pos-m: 84% 50%; }
+/* Rocket: the player stands at the left of the art, under the words, and the tables start at x 462 of 1180: the
+   headline goes on three lines and the price line wraps so both stay clear of the folded table; on a tablet the art
+   slides right so the table clears the words; the phone square keeps her face, the folded table and the whole of the
+   KETTLER mark on her shirt (x 657 to 763) */
+.pslide--table { --ground: #070707; --pos: 20% 50%; --pos-m: 32% 50%; }
+.pslide--table .pslide__p { max-width: 30ch; }
+/* Babolat: solid yellow behind the words (it covers the art's own vertical wordmark), then quickly clear, so the racket
+   head shows to the right of them */
+.pslide--strike { --ground: #CEC84F; --pos: 50% 50%; --pos-m: 64% 50%; --shade: 48%; --sh-0: 62%; --sh-a: 55%; --sh-b: 80%; }
+.pslide--strike .pslide__p { max-width: 26ch; }
+.pslide--sale { --ground: #FFFFFF; --pos: 50% 50%; --pos-m: 86% 50%; }
+@media (min-width: 47.51em) and (max-width: 63.99em) {
+  /* on a tablet the words take half the card and the racket head sits under them: keep the yellow solid behind them */
+  .pslide--strike { --shade: 66%; --sh-0: 60%; --sh-a: 70%; --sh-b: 82%; }
+}
+@media (max-width: 63.99em) {
+  /* two logos and a label do not fit one line here: the label takes its own line, without the divider */
+  .pslide--offer .pslide__k span { flex-basis: 100%; padding-left: 0; box-shadow: none; }
+}
+
+/* light art (Babolat yellow, the white haze on G/FORE's deck): dark words, the second line in Icon's ink blue (navy on
+   the yellow, where the blue is too faint), and an ink button, so the words and the button stand out as on the dark ones */
+.pslide--light { color: var(--ink); }
+.pslide--light .pslide__h { text-shadow: none; }
+.pslide--light .pslide__h .it { color: var(--blue-ink); }
+.pslide--strike .pslide__h .it { color: var(--night); }
+.pslide--light .pslide__p { opacity: .9; }
+.pslide--light .pslide__chips li { box-shadow: inset 0 0 0 1px rgba(11, 12, 14, .3); background: rgba(255, 255, 255, .3); }
 
 /* a slide coming into place: the words rise in turn, the picture settles (not on the quiet jump the loop makes) */
 @keyframes promo-rise { from { opacity: 0; transform: translateY(14px); } }
@@ -123,8 +153,9 @@
   .pslide__set, .pslide--bluetees .pslide__set { inset: 0; width: auto; }
   .pslide__bg { object-position: var(--pos-m, 50% 50%); }
   .pslide--bluetees .pslide__photo { -webkit-mask: linear-gradient(0deg, transparent, #000 26%); mask: linear-gradient(0deg, transparent, #000 26%); }
-  /* the owner's offer graphic ends on a lit navy court: fade it into the ground so no seam shows above the words */
-  .pslide--offer .pslide__bg { -webkit-mask: linear-gradient(0deg, transparent, #000 34%); mask: linear-gradient(0deg, transparent, #000 34%); }
+  /* every picture runs to its bottom edge (a lit court, a deck, the yellow, a grey floor): fade it into the ground so no
+     seam shows above the words, which start just over it */
+  .pslide__bg { -webkit-mask: linear-gradient(0deg, transparent, #000 34%); mask: linear-gradient(0deg, transparent, #000 34%); }
   .pslide__copy { width: auto; margin-top: -3%; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 20px 26px; text-align: center; }
   .pslide__k, .pslide__chips, .pslide__cta { justify-content: center; }
   .pslide__h { font-size: clamp(1.8rem, 8.4vw, 2.5rem); }

@@ -32,18 +32,20 @@ CUTS = {
 # (assets/source/stock-banners/, credits in REFORGE.md), mirrored and cropped so the subject sits right of the words,
 # and given the tiles' cinematic grade (tools/tile_grade.py cinematic). name: (file, mirror?, crop box, [widths])
 BANNERS = os.path.join(PROJ, 'assets', 'source', 'stock-banners')
+# The owner's own banner art (21 Dec 2026), made at the card's size (1180 x 600) with the lettering left off: four slides
+# now stand on it ("use this file to replace bg image here"). Finished graphics, so they are used as supplied: resized
+# only, no cinematic grade, at a higher WebP quality. assets/source/supplied/reel-*.png
+SUPPLIED = os.path.join(PROJ, 'assets', 'source', 'supplied')
+PLAIN = {'promo-ph-offer', 'promo-ph-table', 'promo-ph-strike', 'promo-ph-sale'}
 # textured grounds (clay, grass, sky) weigh a lot under the grain: these hold their look at a lower WebP quality
-PLAIN = {'promo-ph-offer'}  # supplied finished graphics: resized only, no cinematic grade
-QUALITY = {'promo-ph-offer': 82, 'promo-ph-strike': 50, 'promo-ph-l6': 58, 'promo-ph-sale': 60}
+QUALITY = {'promo-ph-offer': 85, 'promo-ph-table': 85, 'promo-ph-strike': 85, 'promo-ph-sale': 85, 'promo-ph-l6': 58}
 PHOTOS = {
     'promo-ph-arrivals': ('pexels-7438726.jpg', False, (0, 0.08, 0.8, 0.96), [2400, 1200, 760]),   # three shuttlecocks on a dark floor
-    # the owner's own racket-offer graphic (21 Dec 2026: "use this image to replace background image here"): Dunlop AO and
-    # Babolat balls and rackets on a navy court, already in Icon's colours, so it is used as supplied, without the grade
-    'promo-ph-offer': (os.path.join(PROJ, 'assets', 'source', 'supplied', 'offer-b1t1.png'), False, (0, 0, 1, 1), [1920, 1200, 760]),
-    'promo-ph-table': ('pexels-569986.jpg', False, (0, 0, 0.8, 1), [2400, 1200, 760]),            # an orange ball on a blue table
-    'promo-ph-strike': ('pexels-5730305.jpg', True, (0, 0.25, 1, 0.75), [1800, 1200, 760]),       # a racket's shadow striking a ball on clay
-    'promo-ph-sale': ('pexels-919335.jpg', False, (0, 0, 1, 1), [2400, 1200, 760]),               # a golf course at sunset
-    'promo-ph-l6': ('pexels-6230537.jpg', False, (0, 0, 1, 1), [2400, 1200, 760]),                # a links course, the flag far off
+    'promo-ph-offer': (os.path.join(SUPPLIED, 'reel-offer.png'), False, (0, 0, 1, 1), [1180, 760]),     # Dunlop AO and Babolat on a navy court
+    'promo-ph-table': (os.path.join(SUPPLIED, 'reel-rocket.png'), False, (0, 0, 1, 1), [1180, 760]),    # a player and two Rocket tables
+    'promo-ph-strike': (os.path.join(SUPPLIED, 'reel-babolat.png'), False, (0, 0, 1, 1), [1180, 760]),  # a Babolat player on Babolat yellow
+    'promo-ph-sale': (os.path.join(SUPPLIED, 'reel-gfore.png'), False, (0, 0, 1, 1), [1180, 760]),      # G/FORE bags on a ship's deck
+    'promo-ph-l6': ('pexels-6230537.jpg', False, (0, 0, 1, 1), [2400, 1200, 760]),                # a links course (slide hidden 21 Dec 2026)
 }
 # catalogue product photos at their full 1000 px (the main photo of each product, assets/source/promo-products/all/,
 # fetched from the store's image server), trimmed to the product and kept on their white ground, so they sit on the
@@ -165,13 +167,14 @@ def main():
     spec = importlib.util.spec_from_file_location('tile_grade', os.path.join(PROJ, 'tools', 'tile_grade.py'))
     tg = importlib.util.module_from_spec(spec); spec.loader.exec_module(tg)
     for i, (name, (file, mirror, (fx0, fy0, fx1, fy1), widths)) in enumerate(PHOTOS.items()):
-        im = Image.open(os.path.join(BANNERS, file)).convert('RGB')
+        im = Image.open(os.path.join(BANNERS, file)).convert('RGB')  # an absolute path (the supplied art) is kept as is
         if mirror:
             im = im.transpose(Image.FLIP_LEFT_RIGHT)
         w, h = im.size
         g = im.crop((round(fx0 * w), round(fy0 * h), round(fx1 * w), round(fy1 * h)))
         if name not in PLAIN:
             g = tg.cinematic(g, 60 + i)
+        made = set()
         for j, tw in enumerate(widths):
             tw = min(tw, g.width)
             key = name if j == 0 else f'{name}-{tw}'
@@ -180,6 +183,14 @@ def main():
             p = os.path.join(OUT, key + '.webp')
             o.save(p, 'WEBP', quality=QUALITY.get(name, 68), method=6)
             data[key] = {'file': key + '.webp', 'w': size[0], 'h': size[1], 'bytes': os.path.getsize(p), 'ai': False}
+            made.add(key)
+        # sizes left over from an earlier picture under the same name: img() offers every name-<width> in the srcset,
+        # so a stale one would still be served to some screens
+        for k in [k for k in data if k not in made and k.startswith(name + '-') and k[len(name) + 1:].isdigit()]:
+            f = os.path.join(OUT, data.pop(k)['file'])
+            if os.path.exists(f):
+                os.remove(f)
+            print('  removed stale', k)
         print(name, g.size, '->', widths)
     data.pop('promo-rocket-table', None)
     # retired with the lit stages: the cut-outs and the crops of Icon's other slides
