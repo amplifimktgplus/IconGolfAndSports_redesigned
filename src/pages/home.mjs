@@ -302,7 +302,7 @@ export function hoverOptionsPage() {
 // 21 Dec 2026, the owner: four slides stand on their own banner art (offer, Rocket, Babolat, G/FORE); the Babolat and
 // G/FORE art is light (Babolat yellow, a white haze), so those two slides wear dark words and an ink button
 // (tone 'light'); the Voice Caddie L6 slide is hidden ("hide remove this banner"), kept here for when it returns.
-// Each slide's `short` names it on the indicator's chapters option (/options/indicator/).
+// The indicator under the reel is the capsule the owner picked from three options (styles/promos.css).
 const byId = (id) => PRODUCTS.find((p) => String(p.id) === String(id));
 const brandHref = (key) => { const b = BRANDS.find((x) => x.key === key); return b && b.cat ? dirOf(b.cat.path) : '/brands/'; };
 function promoReel() {
@@ -322,45 +322,45 @@ function promoReel() {
   const sets = PRODUCTS.filter((p) => p.brand === 'Rocket' && p.sport === 'badminton' && p.inStock);
   const setPrice = sets.length && sets.every((p) => p.price === sets[0].price) ? `${peso(sets[0].price)} each` : sets.length ? `from ${peso(Math.min(...sets.map((p) => p.price)))}` : '';
   const S = [];
-  S.push({ tone: 'dark', mod: 'arrivals', label: 'New arrivals', short: 'New arrivals', html: `
+  S.push({ tone: 'dark', mod: 'arrivals', label: 'New arrivals', html: `
     ${vis(bg('promo-ph-arrivals'))}
     <div class="pslide__copy">${kick(['Rocket'], 'Badminton', true)}
       <h3 class="pslide__h">New <span class="it">arrivals.</span></h3>
       <p class="pslide__p">See the latest in sports equipment${setPrice ? `, like the Rocket Fuel badminton racket sets at ${setPrice}` : ''}.</p>
       <div class="pslide__cta">${btn('Shop now', brandHref('ROCKET'), 'btn--white')}<a class="pslide__more" href="${u('/shop/new-arrivals/')}">All new arrivals ${ico('arrow')}</a></div></div>` });
-  S.push({ tone: 'dark', mod: 'offer', label: OFFER.title, short: 'Racket offer', html: `
+  S.push({ tone: 'dark', mod: 'offer', label: OFFER.title, html: `
     ${vis(bg('promo-ph-offer'))}
     <div class="pslide__copy">${kick(['Dunlop', 'Babolat'], 'Racket offer', true)}
       <h3 class="pslide__h">Buy 1 racket, <span class="it">get 1 free item.</span></h3>
       <dl class="pslide__deal">${OFFER.lines.map((l) => `<div><dt>${esc(l.brand)}</dt><dd>${esc(l.get)}</dd></div>`).join('')}</dl>
       <p class="pslide__fine">On regular-priced Dunlop and Babolat tennis rackets. ${esc(OFFER.valid)}.</p>
       <div class="pslide__cta">${btn('Shop tennis rackets', TYPE_PATH('tennis', 'rackets'), 'btn--white')}</div></div>` });
-  S.push({ tone: 'dark', mod: 'bluetees', label: 'Blue Tees Series 4 Ultra', short: 'Blue Tees', html: `
+  S.push({ tone: 'dark', mod: 'bluetees', label: 'Blue Tees Series 4 Ultra', html: `
     ${vis(set(pic('promo-bluetees', 'pslide__photo', '(max-width: 760px) 86vw, 60vw', 'The Blue Tees Series 4 Ultra rangefinder and its case, in a black golf bag')))}
     <div class="pslide__copy">${kick(['Blue Tees Golf'], 'Laser rangefinder', true)}
       <h3 class="pslide__h">Series 4 <span class="it">Ultra.</span></h3>
       <p class="pslide__p">The high-end, premium laser rangefinder from Blue Tees, with its most advanced technology to date.</p>
       ${chips(['Flag lock up to 350 yards', 'OLED display', 'IP54 weather resistant'])}
       <div class="pslide__cta">${btn('Shop Blue Tees', brandHref('BLUE TEES GOLF'), 'btn--white')}</div></div>` });
-  if (table) S.push({ tone: 'dark', mod: 'table', label: 'Rocket table tennis table', short: 'Table tennis', html: `
+  if (table) S.push({ tone: 'dark', mod: 'table', label: 'Rocket table tennis table', html: `
     ${vis(bg('promo-ph-table'))}
     <div class="pslide__copy">${kick(['Rocket'], 'Table tennis', true)}
       <h3 class="pslide__h">Serve.<br> Smash. <span class="it">Score.</span></h3>
       <p class="pslide__p">The ${esc(table.name)}, ${peso(table.price)}.</p>
       <div class="pslide__cta">${btn('Buy now', dirOf(table.path), 'btn--white')}</div></div>` });
-  S.push({ tone: 'light', mod: 'strike', label: 'Babolat Pure Strike', short: 'Babolat', html: `
+  S.push({ tone: 'light', mod: 'strike', label: 'Babolat Pure Strike', html: `
     ${vis(bg('promo-ph-strike'))}
     <div class="pslide__copy">${kick(['Babolat'], 'Pure Strike', false)}
       <h3 class="pslide__h">Dictate <span class="it">the game.</span></h3>
       <p class="pslide__p">Babolat Pure Strike tennis rackets${strikes.length ? `, from ${peso(Math.min(...strikes.map((p) => p.price)))}` : ''}.</p>
       <div class="pslide__cta">${btn('Shop Babolat', brandHref('BABOLAT'), 'btn--ink')}</div></div>` });
-  if (bags.length) S.push({ tone: 'light', mod: 'sale', label: '40% off golf bags', short: '40% off bags', html: `
+  if (bags.length) S.push({ tone: 'light', mod: 'sale', label: '40% off golf bags', html: `
     ${vis(bg('promo-ph-sale'))}
     <div class="pslide__copy">${kick(['G/FORE'], 'Golf bags', false)}
       <h3 class="pslide__h pslide__h--big">40% <span class="it">off.</span></h3>
       <p class="pslide__p">Select styles. Don't miss out.</p>
       <div class="pslide__cta">${btn('Shop golf bags', TYPE_PATH('golf', 'bags'), 'btn--ink')}</div></div>` });
-  S.push({ hide: true, tone: 'dark', mod: 'l6', label: 'Voice Caddie L6', short: 'Voice Caddie', html: `
+  S.push({ hide: true, tone: 'dark', mod: 'l6', label: 'Voice Caddie L6', html: `
     ${vis(bg('promo-ph-l6'))}
     <div class="pslide__copy">${kick(['Voice Caddie'], 'Laser rangefinder', true)}
       <h3 class="pslide__h">L6. <span class="it">Fast, durable.</span></h3>
@@ -374,26 +374,8 @@ function promoReel() {
   <div class="reel__track" data-reel-track tabindex="0" role="region" aria-roledescription="carousel" aria-label="Offers and new gear">
     ${on.map((s, i) => `<article class="pslide pslide--${s.tone} pslide--${s.mod}${i ? '' : ' is-on'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${esc(s.label)}">${s.html}</article>`).join('\n    ')}
   </div>
-  <div class="wrap"><div class="reel__bars">${on.map((s, i) => `<button type="button" aria-label="Slide ${i + 1} of ${n}: ${esc(s.label)}"${i ? '' : ' aria-current="true"'}><span class="reel__lbl"><b>${two(i + 1)}</b><span>${esc(s.short)}</span></span><i></i></button>`).join('')}</div></div>
+  <div class="wrap"><div class="reel__bars">${on.map((s, i) => `<button type="button" aria-label="Slide ${i + 1} of ${n}: ${esc(s.label)}"${i ? '' : ' aria-current="true"'}><i></i></button>`).join('')}</div></div>
 </section>`;
-}
-// ---------------------------------------------------------------- the reel's indicator (/options/indicator/, 21 Dec 2026)
-// The owner: "2 options for modern versions of this [the bars under the reel] and center align the banner indicator".
-// The reel as on the home page, and a switch that sets data-ind on it (styles/reel-options.css, site.js): Current is the
-// bars, centred, as on the home page now; then 1 Capsule and 2 Chapters. The owner picks one; that one then loses its
-// scope and becomes the reel's.
-const IND_NOTES = [
-  'On the home page now, centred: a bar for each slide, and the current one fills while its slide is up.',
-  'A row of dots in a soft pill. The current dot stretches into a capsule that fills while its slide is up, then hands over to the next.',
-  'Each slide by number and name, in one line under the reel. The current one turns ink and its line fills while it is up; tap a name to go to it. On a phone the numbers stand in for the names.',
-];
-export function reelOptionsPage() {
-  const seg = ['Current', 'Capsule', 'Chapters'].map((n, i) => `<button type="button" data-n="${i}" aria-pressed="${i ? 'false' : 'true'}">${i ? `<b>${i}</b>` : ''}${n}</button>`).join('');
-  const body = `
-<section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">The reel's indicator, <span class="it">three ways.</span></h1><p class="lede">The promo reel from the home page, with a switch for the indicator under it: Current is the bars as they are now, centred, then two options. Each one is live: let it run, point at a slide to hold it, or use the indicator to jump to a slide.</p></div></section>
-<div class="hvbar" data-indswitch data-notes="${esc(JSON.stringify(IND_NOTES))}"><div class="hvbar__seg" role="group" aria-label="Indicator style">${seg}</div><p class="hvbar__note" data-indnote aria-live="polite">${IND_NOTES[0]}</p></div>
-${promoReel()}`;
-  return page({ title: 'Reel indicator options', desc: 'Three live versions of the indicator under the Icon Golf & Sports promo reel: the current bars, centred, and two options.', body });
 }
 // Icon's first slide, "Free delivery for website orders above PHP 3,500. Valid for NCR customers only. Order now!",
 // as a slim marquee (the owner, 18 Dec 2026: "this doesn't have to be this big, it can be an animated marquee"). The

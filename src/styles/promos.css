@@ -25,19 +25,20 @@
 .reel__track { --peek: clamp(48px, 8vw, 160px); --sw: min(1180px, calc(100vw - 2 * var(--peek))); position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: var(--sw); gap: clamp(12px, 1.4vw, 20px); padding-inline: calc((100% - var(--sw)) / 2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
 .reel__track::-webkit-scrollbar { display: none; }
 .reel__track:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); }
-/* the indicator sits centred under the slide in view (the owner, 21 Dec 2026); the names in it show only under the
-   chapters option (styles/reel-options.css) */
-.reel__bars { display: flex; justify-content: center; gap: 6px; margin-top: 20px; }
-.reel__lbl { display: none; }
-.reel__bars button { position: relative; flex: 1; max-width: 84px; height: 20px; padding: 0; background: none; }
-.reel__bars button::before, .reel__bars i { content: ""; position: absolute; left: 0; top: 9px; height: 2px; border-radius: 2px; }
-.reel__bars button::before { right: 0; background: var(--line-2); transition: background-color .3s; }
+/* the indicator, centred under the slide in view: a row of dots in a soft dock, the current dot stretched into a capsule
+   that fills while its slide is up (the owner's pick of three, 21 Dec 2026). The dock keeps the site's 4pt corner; the
+   dots stay round. Each button's <i> is the fill, and its animation ending is what moves the reel on (site.js). */
+.reel__bars { display: flex; justify-content: center; width: fit-content; max-width: 100%; margin: 24px auto 0; padding: 4px 10px; border-radius: var(--r); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+.reel__bars button { position: relative; flex: none; width: 26px; height: 32px; padding: 0; background: none; transition: width .5s var(--ease); }
+.reel__bars [aria-current="true"] { width: 66px; }
+.reel__bars button::before, .reel__bars i { content: ""; position: absolute; left: 9px; right: 9px; top: 12px; height: 8px; border-radius: 999px; }
+.reel__bars button::before { background: #C3CAD3; transition: background-color .3s; }
 .reel__bars button:hover::before { background: var(--ink-3); }
-.reel__bars i { width: 0; background: var(--ink); }
-.reel__bars [aria-current="true"] i { width: 100%; }
-.reel.is-auto .reel__bars [aria-current="true"] i { width: 0; animation: reel-fill var(--reel-t, 7s) linear forwards; }
+.reel__bars i { background: var(--ink); clip-path: inset(0 100% 0 0 round 999px); }
+.reel__bars [aria-current="true"] i { clip-path: inset(0 0 0 0 round 999px); }
+.reel.is-auto .reel__bars [aria-current="true"] i { animation: reel-fill var(--reel-t, 7s) linear forwards; }
 .reel.is-auto.is-held .reel__bars [aria-current="true"] i { animation-play-state: paused; }
-@keyframes reel-fill { to { width: 100%; } }
+@keyframes reel-fill { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
 
 /* ---------------------------------------------------------------- one slide: a picture across the whole card */
 .pslide { --ground: #08090B; --glow: rgba(62, 135, 198, .5); position: relative; display: flex; align-items: center; min-height: clamp(440px, 38vw, 560px); border-radius: var(--r); overflow: hidden; isolation: isolate; scroll-snap-align: center; background: var(--ground); color: #FFFFFF; }
@@ -174,4 +175,5 @@
   .pslide.is-on .pslide__copy > *, .pslide.is-on :is(.pslide__bg, .pslide__photo) { animation: none !important; }
   .pslide__bg, .pslide__photo { transition: none; }
   .shipq__run { animation: none; }
+  .reel__bars button { transition: none; }
 }
