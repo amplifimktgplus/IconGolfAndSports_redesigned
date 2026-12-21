@@ -735,16 +735,16 @@
  },
  "promo-ph-offer": {
   "file": "promo-ph-offer.webp",
-  "w": 2400,
-  "h": 1600,
-  "bytes": 43010,
+  "w": 1920,
+  "h": 1080,
+  "bytes": 114710,
   "ai": false
  },
  "promo-ph-offer-1200": {
   "file": "promo-ph-offer-1200.webp",
   "w": 1200,
-  "h": 800,
-  "bytes": 11826,
+  "h": 675,
+  "bytes": 56492,
   "ai": false
  },
  "promo-ph-table": {
@@ -813,8 +813,8 @@
  "promo-ph-offer-760": {
   "file": "promo-ph-offer-760.webp",
   "w": 760,
-  "h": 507,
-  "bytes": 5608,
+  "h": 428,
+  "bytes": 29202,
   "ai": false
  },
  "promo-ph-table-760": {

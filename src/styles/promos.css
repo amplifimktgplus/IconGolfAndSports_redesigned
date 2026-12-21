@@ -73,7 +73,7 @@
 .pslide__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 1.4s var(--ease); }
 .pslide:hover :is(.pslide__bg, .pslide__photo) { scale: 1.03; }
 .pslide--arrivals { --ground: #0B0C0E; --pos: 50% 40%; --pos-m: 58% 50%; }
-.pslide--offer { --ground: #0C1020; --pos: 50% 62%; --pos-m: 66% 50%; }
+.pslide--offer { --ground: #05060C; --pos: 50% 50%; --pos-m: 74% 50%; }
 .pslide--bluetees { --ground: #090A0D; }
 .pslide--bluetees .pslide__set { width: 78%; }
 .pslide--bluetees .pslide__photo { object-position: 50% 56%; -webkit-mask: linear-gradient(90deg, transparent, #000 30%); mask: linear-gradient(90deg, transparent, #000 30%); }
@@ -123,6 +123,8 @@
   .pslide__set, .pslide--bluetees .pslide__set { inset: 0; width: auto; }
   .pslide__bg { object-position: var(--pos-m, 50% 50%); }
   .pslide--bluetees .pslide__photo { -webkit-mask: linear-gradient(0deg, transparent, #000 26%); mask: linear-gradient(0deg, transparent, #000 26%); }
+  /* the owner's offer graphic ends on a lit navy court: fade it into the ground so no seam shows above the words */
+  .pslide--offer .pslide__bg { -webkit-mask: linear-gradient(0deg, transparent, #000 34%); mask: linear-gradient(0deg, transparent, #000 34%); }
   .pslide__copy { width: auto; margin-top: -3%; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 20px 26px; text-align: center; }
   .pslide__k, .pslide__chips, .pslide__cta { justify-content: center; }
   .pslide__h { font-size: clamp(1.8rem, 8.4vw, 2.5rem); }

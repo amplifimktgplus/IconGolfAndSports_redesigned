@@ -33,10 +33,13 @@ CUTS = {
 # and given the tiles' cinematic grade (tools/tile_grade.py cinematic). name: (file, mirror?, crop box, [widths])
 BANNERS = os.path.join(PROJ, 'assets', 'source', 'stock-banners')
 # textured grounds (clay, grass, sky) weigh a lot under the grain: these hold their look at a lower WebP quality
-QUALITY = {'promo-ph-strike': 50, 'promo-ph-l6': 58, 'promo-ph-sale': 60}
+PLAIN = {'promo-ph-offer'}  # supplied finished graphics: resized only, no cinematic grade
+QUALITY = {'promo-ph-offer': 82, 'promo-ph-strike': 50, 'promo-ph-l6': 58, 'promo-ph-sale': 60}
 PHOTOS = {
     'promo-ph-arrivals': ('pexels-7438726.jpg', False, (0, 0.08, 0.8, 0.96), [2400, 1200, 760]),   # three shuttlecocks on a dark floor
-    'promo-ph-offer': ('pexels-19765457.jpg', True, (0, 0, 1, 1), [2400, 1200, 760]),             # tennis balls on a navy court
+    # the owner's own racket-offer graphic (21 Dec 2026: "use this image to replace background image here"): Dunlop AO and
+    # Babolat balls and rackets on a navy court, already in Icon's colours, so it is used as supplied, without the grade
+    'promo-ph-offer': (os.path.join(PROJ, 'assets', 'source', 'supplied', 'offer-b1t1.png'), False, (0, 0, 1, 1), [1920, 1200, 760]),
     'promo-ph-table': ('pexels-569986.jpg', False, (0, 0, 0.8, 1), [2400, 1200, 760]),            # an orange ball on a blue table
     'promo-ph-strike': ('pexels-5730305.jpg', True, (0, 0.25, 1, 0.75), [1800, 1200, 760]),       # a racket's shadow striking a ball on clay
     'promo-ph-sale': ('pexels-919335.jpg', False, (0, 0, 1, 1), [2400, 1200, 760]),               # a golf course at sunset
@@ -166,7 +169,9 @@ def main():
         if mirror:
             im = im.transpose(Image.FLIP_LEFT_RIGHT)
         w, h = im.size
-        g = tg.cinematic(im.crop((round(fx0 * w), round(fy0 * h), round(fx1 * w), round(fy1 * h))), 60 + i)
+        g = im.crop((round(fx0 * w), round(fy0 * h), round(fx1 * w), round(fy1 * h)))
+        if name not in PLAIN:
+            g = tg.cinematic(g, 60 + i)
         for j, tw in enumerate(widths):
             tw = min(tw, g.width)
             key = name if j == 0 else f'{name}-{tw}'
