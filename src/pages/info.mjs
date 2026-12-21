@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { SITE, CONTACT, MARKETS, STORES, CAREERS, CHARTS, PRESS, OFFER } from '../content.mjs';
 import { STATS, IMAGES, SPORT_LIST, BRANDS } from '../data.mjs';
-import { page, u, esc, ico, img, btn, court, kicker, crumbs, crumbsLd, peso, live, CAPTURED_HUMAN, marketLinks, SPORT_PATH, logo, dirOf } from '../lib.mjs';
+import { page, u, esc, ico, img, btn, court, kicker, crumbs, crumbsLd, peso, live, CAPTURED_HUMAN, marketLinks, SPORT_PATH, logo, dirOf, ON_DOMAIN } from '../lib.mjs';
 import { storeCard, logoBand } from './home.mjs';
 import { GUIDES } from './journal-data.mjs';
 
@@ -98,7 +98,7 @@ export function aboutPage() {
   const pic = (k, alt, sizes, o = {}) => (k && has(k) ? img(k, alt, { sizes, ...o }) : '');
   const chap = (n, label) => `<p class="ab__k"><b aria-hidden="true">${n}</b><span>${label}</span></p>`;
   const body = `
-<section class="ab-hero" aria-labelledby="ab-h">
+<section class="ab-hero" aria-labelledby="ab-h" data-loop>
   <div class="ab-hero__pic">${pic('about-hero', 'The Icon Golf &amp; Sports storefront at golden hour', '100vw', { eager: true })}</div>
   <div class="wrap ab-hero__in">${crumbs([['Home', '/'], ['About us', null]])}<p class="ab-hero__k">About Icon Golf &amp; Sports</p><h1 class="ab-hero__h" id="ab-h">Game <span class="it">on.</span></h1><p class="ab-hero__lede">${esc(SITE.aboutLead)}.</p></div>
   <a class="ab-hero__down" href="#ab-who" aria-label="Read the story">${ico('arrow')}</a>
@@ -251,5 +251,5 @@ export function notFound() {
 }
 
 export function forwardPage(to, title) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>${esc(title)}</title><meta http-equiv="refresh" content="0; url=${esc(u(to))}"><link rel="canonical" href="${esc(live(to.replace(/\/$/, '')))}"></head><body><p><a href="${esc(u(to))}">${esc(title)}</a></p></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>${esc(title)}</title><meta http-equiv="refresh" content="0; url=${esc(u(to))}">${ON_DOMAIN ? `<link rel="canonical" href="${esc(live(to.replace(/\/$/, '')))}">` : ''}</head><body><p><a href="${esc(u(to))}">${esc(title)}</a></p></body></html>`;
 }

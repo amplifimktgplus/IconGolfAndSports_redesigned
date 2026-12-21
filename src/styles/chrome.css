@@ -1,6 +1,12 @@
 /* ================================================================ chrome: promo bar, header, mega, drawer, search,
    bag drawer, sticky bar, footer */
 
+/* the concept line: above everything on every page, so nobody takes the preview for Icon's own store (the owner,
+   21 Dec 2026). A light strip, so it reads apart from the dark promo bar under it */
+.concept { position: relative; z-index: calc(var(--z-hdr) + 1); display: flex; align-items: center; justify-content: center; min-height: var(--concept); margin: 0; padding: 4px var(--gutter); background: var(--paper-2); color: var(--ink-2); font: 500 11.5px/1.25 var(--f-sans); letter-spacing: .02em; text-align: center; text-wrap: balance; }
+.concept b { color: var(--ink); font-weight: 700; }
+@media (max-width: 47.5em) { .concept { font-size: 10.5px; letter-spacing: 0; } }
+
 /* promo bar: one quiet line on black, rotating */
 .promo { position: relative; z-index: calc(var(--z-hdr) + 1); height: var(--promo); background: var(--night); color: var(--on-night); font: 600 11.5px/1 var(--f-sans); letter-spacing: .12em; text-transform: uppercase; overflow: hidden; }
 .promo__track { position: relative; height: 100%; width: min(100% - 2 * var(--gutter), 980px); margin-inline: auto; }
@@ -172,9 +178,14 @@ html.drawer-open, html.sheet-open { overflow: hidden; }
 .ftr__also { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 44px; padding-top: 20px; border-top: 1px solid rgba(242, 241, 238, .12); color: var(--on-night-2); font-size: 12.5px; }
 .ftr__also b { color: var(--on-night); font-weight: 600; }
 .ftr__word { display: none; }
-.ftr__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 26px; color: var(--on-night-2); font-size: 12px; }
+.ftr__legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 26px; color: var(--on-night-2); font-size: 12px; }
 .ftr__pill { display: inline-flex; align-items: center; gap: 8px; }
 .ftr__pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--on-night-2); }
+/* the Amplifi lockup, small, in every footer (the owner, 21 Dec 2026): the agency's own art, cream and orange on the
+   dark footer as supplied; at the end of the row, and on its own line when the row wraps */
+.ftr__by { margin: 0 0 0 auto; line-height: 0; }
+.ftr__by img { display: block; width: auto; height: 22px; border-radius: 0; }
+@media (max-width: 47.5em) { .ftr__by { margin-left: 0; } .ftr__by img { height: 20px; } }
 @media (max-width: 68.75em) { .ftr__top { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ftr__brand { grid-column: 1 / -1; } }
 @media (max-width: 35em) {
   .ftr__top { grid-template-columns: 1fr; gap: 0; }

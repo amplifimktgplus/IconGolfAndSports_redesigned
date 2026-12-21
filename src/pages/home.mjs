@@ -42,7 +42,7 @@ export function logoBand(brands) {
     : `<span class="lband__item">${logo(b, 'logo--white', false)}</span>`;
   const run = (list) => `<div class="lband__run">${list.map((b) => item(b, true)).join('')}<span aria-hidden="true" style="display:contents">${[0, 1, 2].map(() => list.map((b) => item(b, false)).join('')).join('')}</span></div>`;
   const row = (label, list, rev) => `<div class="lband__row${rev ? ' lband__row--rev' : ''}"><span class="lband__label">${label}</span><div class="lband__track">${run(list)}</div></div>`;
-  return `<section class="lband" aria-label="Brands at Icon">${row('Golf', golf)}${row('Racket &amp; more', rest, true)}</section>`;
+  return `<section class="lband" aria-label="Brands at Icon" data-loop>${row('Golf', golf)}${row('Racket &amp; more', rest, true)}</section>`;
 }
 
 // the two rooms: one data set, three treatments (see /options/rooms/). Each row: name, link, count, price range and up
@@ -380,7 +380,7 @@ function promoReel() {
 function shipBand() {
   const item = `<span class="shipq__i">${ico('truck')}<b>Free delivery</b><span>On website orders above <em>${peso(SITE.freeAt)}</em></span><span>NCR (Metro Manila) only</span><span class="shipq__go">Order now ${ico('arrow')}</span></span>`;
   const half = `<span class="shipq__half">${item.repeat(4)}</span>`;
-  return `<a class="shipq" href="${u('/sports/')}" aria-label="Free delivery on website orders above ${peso(SITE.freeAt)}, for NCR (Metro Manila) customers only. Order now.">
+  return `<a class="shipq" href="${u('/sports/')}" aria-label="Free delivery on website orders above ${peso(SITE.freeAt)}, for NCR (Metro Manila) customers only. Order now." data-loop>
   <span class="shipq__run" aria-hidden="true">${half}${half}</span>
 </a>`;
 }
@@ -402,7 +402,7 @@ export function homePage() {
   <div class="cine__stage">
     ${img('hero-store', 'The Icon Golf & Sports storefront at golden hour, trees on either side', { sizes: '100vw', eager: true })}
     <canvas aria-hidden="true"></canvas>
-    <div class="birds" aria-hidden="true">${BIRDS.map((b) => `<span class="bird bird--${b.m}" style="--y:${b.y};--d:${b.d};--delay:${b.delay};--s:${b.s};--f:${b.f};--p:${b.p};--b:${b.b};--dy:${b.dy}"><i><b></b></i></span>`).join('')}</div>
+    <div class="birds" aria-hidden="true" data-loop>${BIRDS.map((b) => `<span class="bird bird--${b.m}" style="--y:${b.y};--d:${b.d};--delay:${b.delay};--s:${b.s};--f:${b.f};--p:${b.p};--b:${b.b};--dy:${b.dy}"><i><b></b></i></span>`).join('')}</div>
   </div>
   <div class="cine__copy"><div class="cine__in">
     ${kicker('Icon Golf &amp; Sports')}

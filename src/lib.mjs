@@ -213,8 +213,8 @@ function footer() {
   <div class="ftr__also"><p class="ftr__also-h">Find Icon online</p>
     <div class="ftr__chan"><div class="ftr__socs"><a class="ftr__soc" href="${CONTACT.facebookUrl}" target="_blank" rel="noopener" aria-label="${esc(CONTACT.facebook)} on Facebook" title="Facebook">${ico('fb')}</a><a class="ftr__soc" href="${CONTACT.instagram.url}" target="_blank" rel="noopener" aria-label="${CONTACT.instagram.handle} on Instagram" title="Instagram">${ico('ig')}</a></div>
     ${MARKETS.map((m) => `<div class="ftr__mkt"><a class="ftr__soc" href="${m.urls[0]}" target="_blank" rel="noopener" aria-label="${esc(m.names[0])} on ${m.where}" title="${m.where}">${ico(m.key)}</a><span><b>${m.where}</b>${marketLinks(m, '')}</span></div>`).join('')}</div></div>
-  <p class="ftr__word" aria-hidden="true" data-vp>Game<i></i>n</p>
-  <div class="ftr__legal"><span>${esc(SITE.copyright)}</span><span class="ftr__pill">Design concept preview, not the official Icon Golf &amp; Sports website. Prices as captured on ${CAPTURED_HUMAN()}.</span></div>
+  <p class="ftr__word" aria-hidden="true" data-vp data-loop>Game<i></i>n</p>
+  <div class="ftr__legal"><span>${esc(SITE.copyright)}</span><span class="ftr__pill">Design concept preview, not the official Icon Golf &amp; Sports website. Prices as captured on ${CAPTURED_HUMAN()}.</span><p class="ftr__by"><img src="${iu('amplifi-powered-by.webp')}" alt="Powered by Amplifi Marketing Plus" width="699" height="53" loading="lazy" decoding="async"></p></div>
 </div></footer>`;
 }
 export const CAPTURED_HUMAN = () => { const d = new Date(CAPTURED + 'T00:00:00Z'); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
@@ -225,10 +225,23 @@ export const setAssetVersion = (v) => { ASSET_V = v; };
 const av = (p) => (ASSET_V ? p + '?v=' + ASSET_V : p);
 
 // ---------------------------------------------------------------- the document
+// A description ends on a whole sentence. A cut at a fixed length once left the home page saying "five stores in
+// Metro Manila", where the sentence went on "and Clark" (found in the owner's store check, 21 Dec 2026).
+const clip = (s, n) => {
+  if (s.length <= n) return s;
+  let end = -1, m; const re = /[.!?](?=\s|$)/g;
+  while ((m = re.exec(s)) && m.index < n) end = m.index;
+  return end > 0 ? s.slice(0, end + 1) : s.slice(0, n).replace(/\s+\S*$/, '') + '\u2026';
+};
+// The preview names no canonical address and no og:url, so a shared link never passes for Icon's own site (the owner,
+// 21 Dec 2026); every page stays noindex too. Build with ICON_ON_DOMAIN=1 once the site moves to icongolfandsports.ph
+// and both come back. The share image is a full address either way: link previews ignore a relative one.
+export const ON_DOMAIN = process.env.ICON_ON_DOMAIN === '1';
 export function page(o) {
   const title = o.title ? `${o.title} | ${SITE.name}` : `${SITE.name} | Game On`;
-  const desc = (o.desc || SITE.oneStop).replace(/\s+/g, ' ').slice(0, 300);
+  const desc = clip((o.desc || SITE.oneStop).replace(/\s+/g, ' ').trim(), 300);
   const canonical = live(o.canonical ?? (CUR === '/' ? '/' : CUR.replace(/\/$/, '')));
+  const ogImage = new URL(o.ogImage || u('/assets/img/og.jpg'), (ON_DOMAIN ? SITE.origin : SITE.preview) + dirOf(CUR)).href;
   const ld = o.ld ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [].concat(o.ld) }).replace(/</g, '\\u003c')}</script>` : '';
   const scripts = ['site.js'].concat(o.shop ? ['shop.js'] : [], o.ball ? ['ball.js'] : [], o.cine ? ['hero.js'] : []);
   return `<!doctype html>
@@ -239,8 +252,7 @@ export function page(o) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="noindex, nofollow">
-<link rel="canonical" href="${esc(canonical)}">
-<meta property="og:type" content="${o.ogType || 'website'}"><meta property="og:site_name" content="${SITE.name}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(o.ogImage || u('/assets/img/og.jpg'))}">
+${ON_DOMAIN ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta property="og:type" content="${o.ogType || 'website'}"><meta property="og:site_name" content="${SITE.name}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${ON_DOMAIN ? `<meta property="og:url" content="${esc(canonical)}">` : ''}<meta property="og:image" content="${esc(ogImage)}">
 <meta name="theme-color" content="#152130">
 <link rel="icon" href="${u('/assets/img/favicon.png')}" type="image/png">
 <link rel="preload" href="${u('/assets/fonts/archivo-latin.woff2')}" as="font" type="font/woff2" crossorigin>
@@ -251,6 +263,7 @@ ${ld}
 <body class="${o.bodyClass || ''}">
 <a class="skip" href="#main">Skip to content</a>
 ${o.splash ? `<div class="splash" data-splash hidden aria-hidden="true"><div class="splash__logo">${splashLogo()}</div></div>` : ''}
+<p class="concept" role="note"><span><b>Design concept</b> by Amplifi Marketing Plus for ICON Golf &amp; Sports</span></p>
 <div class="promo" data-promo><div class="promo__track">
   <p class="promo__msg is-on">${esc(SITE.freeShip)}</p>
   <p class="promo__msg">Buy 1 tennis racket, get 1 free item. Valid until December 31, 2026. <a href="${u('/sports/tennis/rackets/')}">Shop rackets</a></p>

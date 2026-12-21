@@ -5,6 +5,8 @@
 export const SITE = {
   name: 'Icon Golf & Sports',
   origin: 'https://icongolfandsports.ph',
+  // where the concept preview is served (share images point here until the site moves to the origin above)
+  preview: 'https://amplifimktgplus.github.io/IconGolfAndSports_redesigned',
   captured: '17 December 2026',
   tagline: 'Game On',
   // home page, "GAME ON!" band (verbatim)
@@ -15,7 +17,8 @@ export const SITE = {
   freeShip: 'Free Shipping within NCR. Minimum purchase of P3,500.',
   freeShipBanner: 'Free delivery for website orders above PHP 3,500. Valid for NCR customers only.',
   freeAt: 3500,
-  copyright: '\u00A9 2022 ICON GOLF & SPORTS',
+  // Icon's live footer still reads "© 2022"; the redesign shows the year it was built (the owner, 21 Dec 2026)
+  copyright: `\u00A9 ${new Date().getFullYear()} ICON GOLF & SPORTS`,
 };
 
 // home page CONTACT US (verbatim)

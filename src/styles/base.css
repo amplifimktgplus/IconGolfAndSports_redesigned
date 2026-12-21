@@ -22,14 +22,14 @@
   --f-sans: "Inter Tight", "Tight Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --wrap: 1400px; --gutter: clamp(16px, 3.2vw, 44px);
-  --hdr: 64px; --promo: 34px; --bottom-stack: 0px;
+  --hdr: 64px; --promo: 34px; --concept: 26px; --bottom-stack: 0px;
   --r: 2px; --r-img: 0px;
   --ease: cubic-bezier(.22, 1, .36, 1);
   --ease-io: cubic-bezier(.65, 0, .35, 1);
   --z-hdr: 60; --z-mega: 70; --z-drawer: 90; --z-stick: 55; --z-sheet: 95;
   color-scheme: light;
 }
-@media (max-width: 47.5em) { :root { --hdr: 56px; --promo: 32px; } }
+@media (max-width: 47.5em) { :root { --hdr: 56px; --promo: 32px; --concept: 24px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--hdr) + 16px); }
@@ -147,6 +147,15 @@ ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
 /* ---------------------------------------------------------------- reveal: a short, quiet fade up */
 html.js [data-reveal] { opacity: 0; translate: 0 14px; transition: opacity .8s var(--ease), translate .8s var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
 html.js [data-reveal].is-in, html.reveal-all [data-reveal] { opacity: 1; translate: none; }
+
+/* loops rest off screen (21 Dec 2026, the owner: "make it run and function smoothly, especially the effects and
+   animations"). Measured with the home page scrolled to its foot: the footer's GAME ON sweep, the hero's birds and the
+   marquees still drew every frame. site.js marks a [data-loop] element .is-resting while it is out of view, and every
+   CSS animation in it is taken off until it comes back (120px before it shows, so the restart is never seen). Taken
+   off, not held: held animations still cost about one frame in two (home page at 5500px: 111 frames and 264ms of
+   main-thread work in 3s held, 66 frames and 99ms taken off). Only endless loops live in [data-loop]; the reveals
+   are transitions, which this does not touch. */
+[data-loop].is-resting, [data-loop].is-resting * { animation-name: none !important; }
 
 /* cross-page view transitions (Chromium): a short fade with the header held still */
 @view-transition { navigation: auto; }

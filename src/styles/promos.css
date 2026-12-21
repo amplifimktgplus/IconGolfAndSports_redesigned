@@ -37,6 +37,9 @@
 .reel__bars i { background: var(--ink); clip-path: inset(0 100% 0 0 round 999px); }
 .reel__bars [aria-current="true"] i { clip-path: inset(0 0 0 0 round 999px); }
 .reel.is-auto .reel__bars [aria-current="true"] i { animation: reel-fill var(--reel-t, 7s) linear forwards; }
+/* scrolled away, the fill is taken off rather than held: a held animation still costs the browser a frame now and
+   then; back in view the slide's time starts again (smoothness pass, 21 Dec 2026) */
+.reel.is-away .reel__bars [aria-current="true"] i { animation: none; }
 .reel.is-auto.is-held .reel__bars [aria-current="true"] i { animation-play-state: paused; }
 @keyframes reel-fill { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
 
@@ -138,7 +141,7 @@
   -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(#000 var(--mk, 85%), transparent); -webkit-mask-composite: source-in;
   mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(#000 var(--mk, 85%), transparent); mask-composite: intersect; }
 .reel.is-ring .reel__track.is-drag { cursor: grabbing; }
-.reel.is-ring .pslide { position: absolute; left: 50%; top: 12px; width: var(--rw); margin-left: calc(var(--rw) / -2); min-height: calc(var(--rw) * .4636); container-type: inline-size; backface-visibility: hidden; -webkit-box-reflect: below 6px linear-gradient(transparent 92%, rgba(0, 0, 0, .16)); }
+.reel.is-ring .pslide { position: absolute; left: 50%; top: 12px; width: var(--rw); margin-left: calc(var(--rw) / -2); min-height: calc(var(--rw) * .4636); container-type: inline-size; backface-visibility: hidden; will-change: transform; -webkit-box-reflect: below 6px linear-gradient(transparent 92%, rgba(0, 0, 0, .16)); }
 .reel.is-ring .pslide.is-off { visibility: hidden; }
 .reel.is-ring .pslide:not(.is-front) { cursor: pointer; }
 .reel.is-ring .pslide__copy { padding: clamp(24px, 4.39cqi, 56px); }

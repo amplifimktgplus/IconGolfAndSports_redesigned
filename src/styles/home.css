@@ -1,7 +1,7 @@
 /* ================================================================ home */
 
 /* hero: full-bleed photographs, a slow crossfade and a slower settle; copy bottom-left on a soft scrim */
-.hero { position: relative; height: clamp(520px, calc(88svh - var(--hdr) - var(--promo)), 900px); overflow: hidden; background: var(--night); color: #fff; }
+.hero { position: relative; height: clamp(520px, calc(88svh - var(--hdr) - var(--promo) - var(--concept)), 900px); overflow: hidden; background: var(--night); color: #fff; }
 .slide { position: absolute; inset: 0; margin: 0; opacity: 0; visibility: hidden; transition: opacity 1.2s var(--ease-io), visibility 0s linear 1.2s; }
 .slide.is-on { opacity: 1; visibility: visible; transition: opacity 1.2s var(--ease-io), visibility 0s; }
 .slide > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 60% 50%; }

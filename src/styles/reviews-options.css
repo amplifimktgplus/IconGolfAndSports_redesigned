@@ -30,6 +30,7 @@
 .vspot__bars i { display: block; height: 100%; width: 0; background: var(--sky); }
 .vspot__bars span.is-done i { width: 100%; }
 .vspot__bars span.is-on i { animation: vspot-bar 6.5s linear forwards; }
+.vspot.is-away .vspot__bars span.is-on i { animation: none; }   /* off screen: taken off, not held (smoothness pass, 21 Dec 2026) */
 .vspot.is-paused .vspot__bars span.is-on i { animation-play-state: paused; }
 @keyframes vspot-bar { to { width: 100%; } }
 .vspot__src { position: relative; margin-top: 26px; font-size: 12.5px; color: var(--on-night-2); }
