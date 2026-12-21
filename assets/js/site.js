@@ -13,6 +13,11 @@
   const ls = { get: (k, f) => { try { const v = localStorage.getItem(k); return v == null ? f : JSON.parse(v); } catch (e) { return f; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
   const ss = { get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
   const url = (p) => (/^(https?:|mailto:|tel:|#)/.test(p) ? p : ROOT + p.replace(/^\//, ''));
+  // loops rest off screen (21 Dec 2026): a [data-loop] element's CSS animations hold while it is out of view (base.css)
+  if ('IntersectionObserver' in W) {
+    const restIO = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-resting', !e.isIntersecting)), { rootMargin: '120px 0px' });
+    d.querySelectorAll('[data-loop]').forEach((el) => restIO.observe(el));
+  }
   const peso = (n) => '\u20B1' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const FREE = Number(root.dataset.free || 3500);
@@ -302,7 +307,11 @@
       }
       lastY = y;
       evalBar();
-      inView.forEach((el) => { const r = el.getBoundingClientRect(); const k = (r.top + r.height / 2 - vh / 2) / vh; el.style.transform = `translate3d(0, ${(-k * Number(el.dataset.depth) * 100).toFixed(1)}px, 0)`; });
+      // every picture's position is read first and every transform written after (one style pass a frame, not one per
+      // picture), and only a transform that changed is written (21 Dec 2026, smoothness pass)
+      const moves = [];
+      inView.forEach((el) => { const r = el.getBoundingClientRect(); moves.push([el, (-((r.top + r.height / 2 - vh / 2) / vh) * Number(el.dataset.depth) * 100).toFixed(1)]); });
+      moves.forEach(([el, v]) => { if (el._py !== v) { el._py = v; el.style.transform = `translate3d(0, ${v}px, 0)`; } });
     });
   }
   on(W, 'scroll', onScroll, { passive: true }); onScroll();
@@ -364,7 +373,7 @@
       if (!el.closest('[aria-hidden="true"]')) { const sr = d.createElement('span'); sr.className = 'sr-only'; sr.textContent = text; el.appendChild(sr); }
       el.appendChild(wrap);
       const base = parseFloat(getComputedStyle(el).fontWeight) || 800;
-      return { el, letters, base, cur: letters.map(() => base), seen: false, sweep: 0 };
+      return { el, letters, base, cur: letters.map(() => base), put: letters.map(() => Math.round(base)), seen: false, sweep: 0 };
     });
     let px = -1e4, py = -1e4, raf3 = 0;
     const frame = (t) => {
@@ -385,7 +394,8 @@
           const target = v.it.base - (v.it.base - LIGHT) * Math.exp(-(dx * dx + dy * dy) / s2);
           const c = v.it.cur[i] + (target - v.it.cur[i]) * 0.2;
           if (Math.abs(c - v.it.cur[i]) > 0.3) busy = true;
-          v.it.cur[i] = c; l.style.fontWeight = String(Math.round(c));
+          // only a weight that changed is written: an unchanged write still costs a style pass on every scroll frame
+          v.it.cur[i] = c; const wt = Math.round(c); if (v.it.put[i] !== wt) { v.it.put[i] = wt; l.style.fontWeight = String(wt); }
         });
       });
       if (busy) raf3 = requestAnimationFrame(frame);
@@ -405,7 +415,9 @@
     const step = () => {
       raf4 = 0; const nx = fx + (tx - fx) * 0.2, ny = fy + (ty - fy) * 0.2, vx = nx - fx; fx = nx; fy = ny;
       card.style.transform = `translate3d(${fx.toFixed(1)}px, ${fy.toFixed(1)}px, 0) rotate(${Math.max(-7, Math.min(7, vx * 0.5)).toFixed(2)}deg)`;
-      if (live || Math.abs(tx - fx) + Math.abs(ty - fy) > 1) raf4 = requestAnimationFrame(step);
+      // the card follows until it has caught up, then rests; the next pointer move wakes it (it used to keep drawing
+      // every frame for as long as the pointer sat on a row: smoothness pass, 21 Dec 2026)
+      if (Math.abs(tx - fx) + Math.abs(ty - fy) > 0.5) raf4 = requestAnimationFrame(step);
     };
     $$('[data-room]', rm).forEach((room) => on(room, 'pointermove', (e) => { const b = room.getBoundingClientRect(); room.style.setProperty('--mx', `${Math.round(e.clientX - b.left)}px`); room.style.setProperty('--my', `${Math.round(e.clientY - b.top)}px`); }, { passive: true }));
     on(rm, 'pointermove', (e) => {
@@ -601,7 +613,9 @@
     on($('[data-vspot-next]', root), 'click', () => show(k + 1));
     on($('[data-vspot-prev]', root), 'click', () => show(k - 1));
     let hover = false, focus = false, seen = true;
-    const sync = () => root.classList.toggle('is-paused', hover || focus || !seen);
+    // off screen the bar is taken off, not held (a held animation still ticks every frame); back in view the review's
+    // time starts again (smoothness pass, 21 Dec 2026)
+    const sync = () => { root.classList.toggle('is-paused', hover || focus || !seen); root.classList.toggle('is-away', !seen); };
     on(root, 'mouseenter', () => { hover = true; sync(); });
     on(root, 'mouseleave', () => { hover = false; sync(); });
     on(root, 'focusin', () => { focus = true; sync(); });
@@ -827,12 +841,16 @@
       for (let i = 0; i < N; i++) {
         const a = wrap(i - pos) * G.step * open, m = Math.abs(a);
         S[i].style.transform = `translateZ(${G.R.toFixed(1)}px) rotateY(${(-a * 57.29578).toFixed(3)}deg) translateZ(${(-G.R).toFixed(1)}px)`;
-        S[i].style.zIndex = String(100 - Math.round(m * 40));   // the front slide over its neighbours while the ring fans open
+        // the front slide over its neighbours while the ring fans open. Only the order matters, so the stacking is set in
+        // a few steps and written only when it changes: a new z-index every frame made the browser rebuild its layers
+        // on every frame of a turn (smoothness pass, 21 Dec 2026)
+        const z = String(100 - Math.round(m * 6));
+        if (S[i]._z !== z) { S[i]._z = z; S[i].style.zIndex = z; }
         S[i].classList.toggle('is-off', m > G.step * 1.55);
         // only the slide in front is in colour (the owner, 21 Dec 2026): the colour drains as a slide turns away and
         // comes back as it turns to the front, drag included; the front slide itself carries no filter at all
-        const g = Math.min(1, m / G.step);
-        S[i].style.filter = g > 0.002 ? `grayscale(${g.toFixed(3)})` : '';
+        const g = Math.min(1, m / G.step), f = g > 0.002 ? `grayscale(${g.toFixed(2)})` : '';
+        if (S[i]._f !== f) { S[i]._f = f; S[i].style.filter = f; }
       }
       const k = ((Math.round(pos) % N) + N) % N;
       if (k !== active) { active = k; mark(k); }
@@ -925,6 +943,9 @@
     if ('IntersectionObserver' in W) {
       new IntersectionObserver((en) => {
         hold('view', !en[0].isIntersecting);
+        // away, the capsule's fill is taken off rather than held (a held animation still ticks every frame); back in
+        // view it starts its slide's time again (smoothness pass, 21 Dec 2026)
+        reel.classList.toggle('is-away', !en[0].isIntersecting);
         if (en[0].isIntersecting && !opening) { opening = true; kick(); }
       }, { threshold: 0.35 }).observe(track);
     } else { open = 1; render(); }
@@ -1029,6 +1050,6 @@
     on(track, 'focusin', () => hold('focus', true));
     on(track, 'focusout', (e) => { if (!track.contains(e.relatedTarget)) hold('focus', false); });
     on(d, 'visibilitychange', () => hold('tab', d.hidden));
-    if ('IntersectionObserver' in W) new IntersectionObserver((en) => hold('view', !en[0].isIntersecting), { threshold: 0.35 }).observe(track);
+    if ('IntersectionObserver' in W) new IntersectionObserver((en) => { hold('view', !en[0].isIntersecting); reel.classList.toggle('is-away', !en[0].isIntersecting); }, { threshold: 0.35 }).observe(track);
   });
 })(window, document);
