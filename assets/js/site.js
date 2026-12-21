@@ -435,6 +435,25 @@
     $$('[role="tab"]', sc).forEach((t) => { on(t, 'click', sync); on(t, 'keyup', sync); });
   });
 
+  // ---------------------------------------------------------------- options switches (21 Dec 2026)
+  // An options page's switch sets data-v on its targets (data-target, a selector) to the chosen version's name
+  // (data-names); the first version is the site as it is, with no data-v. The choice is kept in the address (#name),
+  // so a link opens on one. Used by /options/brands/ and the journal options.
+  $$('[data-optswitch]').forEach((sw) => {
+    let names = [], notes = [];
+    try { names = JSON.parse(sw.dataset.names || '[]'); notes = JSON.parse(sw.dataset.notes || '[]'); } catch (e) { return; }
+    const targets = sw.dataset.target ? $$(sw.dataset.target) : [], note = $('[data-optnote]', sw);
+    const set = (n, keep) => {
+      n = Math.max(0, Math.min(names.length - 1, n | 0));
+      targets.forEach((t) => { if (n) t.dataset.v = names[n]; else delete t.dataset.v; });
+      $$('button[data-n]', sw).forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === n)));
+      if (note && notes[n]) note.textContent = notes[n];
+      if (keep) history.replaceState(null, '', n ? '#' + names[n] : location.pathname + location.search);
+    };
+    $$('button[data-n]', sw).forEach((b) => on(b, 'click', () => set(Number(b.dataset.n), true)));
+    set(Math.max(0, names.indexOf(location.hash.slice(1))), false);
+  });
+
   // ---------------------------------------------------------------- shop by brand: the concave carousel
   // Each card stands on the inside of a cylinder (out to the ring's centre, turn, back by the radius), so the ones at
   // the sides turn in and come forward. Drag, swipe sideways, the arrow keys or the buttons turn the ring; a side card
@@ -781,6 +800,10 @@
         S[i].style.transform = `translateZ(${G.R.toFixed(1)}px) rotateY(${(-a * 57.29578).toFixed(3)}deg) translateZ(${(-G.R).toFixed(1)}px)`;
         S[i].style.zIndex = String(100 - Math.round(m * 40));   // the front slide over its neighbours while the ring fans open
         S[i].classList.toggle('is-off', m > G.step * 1.55);
+        // only the slide in front is in colour (the owner, 21 Dec 2026): the colour drains as a slide turns away and
+        // comes back as it turns to the front, drag included; the front slide itself carries no filter at all
+        const g = Math.min(1, m / G.step);
+        S[i].style.filter = g > 0.002 ? `grayscale(${g.toFixed(3)})` : '';
       }
       const k = ((Math.round(pos) % N) + N) % N;
       if (k !== active) { active = k; mark(k); }
@@ -893,6 +916,7 @@
     const track = $('[data-reel-track]', reel), real = track ? $$('.pslide', track) : [];
     if (!real.length) return;
     if (ringReel(reel, track, real)) return;
+    reel.classList.add('is-live');   // the peeking slides turn black and white only while this controller runs (promos.css)
     const n = real.length;
     if (n > 1) {
       const copy = (s) => {
