@@ -454,6 +454,46 @@
     set(Math.max(0, names.indexOf(location.hash.slice(1))), false);
   });
 
+  // ---------------------------------------------------------------- journal options (21 Dec 2026)
+  // Cover story: the sports at the top filter the guides. Index: a row's photo follows the pointer while it is over the
+  // row (a mouse only; elsewhere the photo sits in the row). Immersive: a bar along the top fills as the guide is read,
+  // and the contents list marks the section in view.
+  $$('.jx-chips').forEach((chips) => {
+    const scope = chips.parentElement;
+    $$('button', chips).forEach((b) => on(b, 'click', () => {
+      const f = b.dataset.jxF;
+      $$('button', chips).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $$('[data-sport]', scope).forEach((c) => c.classList.toggle('is-out', !!f && c.dataset.sport !== f));
+    }));
+  });
+  $$('[data-jx-list] .jx-row').forEach((row) => {
+    on(row, 'pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = row.getBoundingClientRect();
+      row.style.setProperty('--x', Math.round(e.clientX - r.left) + 'px');
+      row.style.setProperty('--y', Math.round(e.clientY - r.top) + 'px');
+      row.classList.add('is-hot');
+    });
+    on(row, 'pointerleave', () => row.classList.remove('is-hot'));
+  });
+  $$('[data-axi]').forEach((axi) => {
+    const bar = $('.axi__bar i', axi), body = $('.axi__body', axi), links = $$('.axi__toc a', axi);
+    if (!bar || !body) return;
+    const upd = () => {
+      if (!axi.offsetParent) return;   // another version is showing
+      const r = body.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, (innerHeight * 0.3 - r.top) / Math.max(1, r.height - innerHeight * 0.4)));
+      bar.style.setProperty('--p', p.toFixed(4));
+    };
+    on(W, 'scroll', upd, { passive: true }); on(W, 'resize', upd); upd();
+    if ('IntersectionObserver' in W) {
+      const io = new IntersectionObserver((en) => en.forEach((x) => {
+        if (x.isIntersecting) links.forEach((a) => a.classList.toggle('is-on', a.getAttribute('href') === '#' + x.target.id));
+      }), { rootMargin: '-20% 0px -70% 0px' });
+      $$('h2[id]', body).forEach((h) => io.observe(h));
+    }
+  });
+
   // ---------------------------------------------------------------- shop by brand: the concave carousel
   // Each card stands on the inside of a cylinder (out to the ring's centre, turn, back by the radius), so the ones at
   // the sides turn in and come forward. Drag, swipe sideways, the arrow keys or the buttons turn the ring; a side card
