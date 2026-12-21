@@ -741,6 +741,26 @@
     });
   }
 
+  // ---------------------------------------------------------------- the reel's indicator (/options/indicator/, 21 Dec 2026)
+  // The switch sets data-ind on the reel (styles/reel-options.css): none = the bars as on the home page, then capsule
+  // and chapters, kept in the address (#capsule, #chapters) so a link opens on one. The bars' own markup and timing
+  // (site.js below) stay the same under every style.
+  const indSwitch = $('[data-indswitch]');
+  if (indSwitch) {
+    const names = ['current', 'capsule', 'chapters'], reelEl = $('[data-reel]');
+    let notes = []; try { notes = JSON.parse(indSwitch.dataset.notes || '[]'); } catch (e) { notes = []; }
+    const note = $('[data-indnote]', indSwitch);
+    const set = (n, keep) => {
+      n = Math.max(0, Math.min(names.length - 1, n | 0));
+      if (reelEl) { if (n) reelEl.dataset.ind = names[n]; else delete reelEl.dataset.ind; }
+      $$('button[data-n]', indSwitch).forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === n)));
+      if (note && notes[n]) note.textContent = notes[n];
+      if (keep) history.replaceState(null, '', n ? '#' + names[n] : location.pathname + location.search);
+    };
+    $$('button[data-n]', indSwitch).forEach((b) => on(b, 'click', () => set(Number(b.dataset.n), true)));
+    set(Math.max(0, names.indexOf(location.hash.slice(1))), false);
+  }
+
   // ---------------------------------------------------------------- the promo reel (home, 18 Dec 2026)
   // A sideways track of slides that snaps. The bars show where you are; while the reel is in view the current bar
   // fills and the next slide comes in when it is full. Pointing at the slides or focusing inside them holds the bar;
