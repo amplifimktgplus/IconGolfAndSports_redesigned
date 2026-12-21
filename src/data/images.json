@@ -816,5 +816,113 @@
   "h": 507,
   "bytes": 34446,
   "ai": false
+ },
+ "about-hero": {
+  "file": "about-hero.webp",
+  "w": 1671,
+  "h": 941,
+  "bytes": 360810
+ },
+ "about-hero-1000": {
+  "file": "about-hero-1000.webp",
+  "w": 1000,
+  "h": 563,
+  "bytes": 163466
+ },
+ "about-in-sanjuan": {
+  "file": "about-in-sanjuan.webp",
+  "w": 1000,
+  "h": 1250,
+  "bytes": 130792
+ },
+ "about-in-sanjuan-640": {
+  "file": "about-in-sanjuan-640.webp",
+  "w": 640,
+  "h": 800,
+  "bytes": 61370
+ },
+ "about-in-makati": {
+  "file": "about-in-makati.webp",
+  "w": 900,
+  "h": 1125,
+  "bytes": 171966
+ },
+ "about-in-makati-640": {
+  "file": "about-in-makati-640.webp",
+  "w": 640,
+  "h": 800,
+  "bytes": 110754
+ },
+ "about-in-qc": {
+  "file": "about-in-qc.webp",
+  "w": 1600,
+  "h": 720,
+  "bytes": 161340
+ },
+ "about-in-qc-900": {
+  "file": "about-in-qc-900.webp",
+  "w": 900,
+  "h": 405,
+  "bytes": 62788
+ },
+ "about-golf": {
+  "file": "about-golf.webp",
+  "w": 1448,
+  "h": 967,
+  "bytes": 232832
+ },
+ "about-golf-900": {
+  "file": "about-golf-900.webp",
+  "w": 900,
+  "h": 601,
+  "bytes": 120720
+ },
+ "about-racket": {
+  "file": "about-racket.webp",
+  "w": 1620,
+  "h": 971,
+  "bytes": 180646
+ },
+ "about-racket-900": {
+  "file": "about-racket-900.webp",
+  "w": 900,
+  "h": 539,
+  "bytes": 63762
+ },
+ "about-bags": {
+  "file": "about-bags.webp",
+  "w": 1080,
+  "h": 566,
+  "bytes": 121158
+ },
+ "about-bags-640": {
+  "file": "about-bags-640.webp",
+  "w": 640,
+  "h": 335,
+  "bytes": 48132
+ },
+ "about-shoes": {
+  "file": "about-shoes.webp",
+  "w": 1122,
+  "h": 1402,
+  "bytes": 130704
+ },
+ "about-shoes-640": {
+  "file": "about-shoes-640.webp",
+  "w": 640,
+  "h": 800,
+  "bytes": 52736
+ },
+ "about-court": {
+  "file": "about-court.webp",
+  "w": 877,
+  "h": 813,
+  "bytes": 42950
+ },
+ "about-court-640": {
+  "file": "about-court-640.webp",
+  "w": 640,
+  "h": 593,
+  "bytes": 27942
  }
 }

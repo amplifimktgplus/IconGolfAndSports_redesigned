@@ -51,7 +51,22 @@ JOURNAL = {
     'journal-shoes': (os.path.join('journal', 'pexels-32031151.jpg'), (0, 0.055, 1, 0.945), [1600, 900], False),
     'journal-padel': (os.path.join('journal', 'pexels-35646550.jpg'), (0, 0.055, 1, 0.945), [1600, 900], False),
 }
-SETS = {'locations': LOCATIONS, 'journal': JOURNAL}
+# the About us page, told as a story (21 Dec 2026). The owner asked for more pictures there that "match the color grading
+# of other images", so every one of them goes through this same grade, from its original: the owner's storefront, three
+# shops from inside (Icon's own branch photos, new crops), the owner's golf and racket photos, and Icon's own G/FORE bags
+# and court shot (the court shot cropped clear of its lettering, "Faster to the ball.", which ends at 42% of its width).
+ABOUT = {
+    'about-hero': (os.path.join('supplied', 'hero-store.png'), (0, 0, 1, 1), [1671, 1000], False),
+    'about-in-sanjuan': ('location-Qj2eZr-9cibr3T-2000x2000.jpg', (0, 0.03, 1, 0.967), [1000, 640], False),
+    'about-in-makati': ('location-QkkQ8G-eA4cceH-2000x2000.jpg', (0, 0.12, 1, 0.823), [900, 640], True),
+    'about-in-qc': ('location-fiHY5y-3aJhIy8-2000x2000.jpg', (0, 0, 1, 1), [1600, 900], False),
+    'about-golf': (os.path.join('supplied', 'fore-polos.png'), (0, 0.06, 1, 0.95), [1448, 900], False),
+    'about-racket': (os.path.join('supplied', 'offer-babolat.png'), (0, 0, 1, 1), [1620, 900], False),
+    'about-bags': ('cover-bhvisw.jpg', (0, 0, 1, 1), [1080, 640], False),
+    'about-shoes': (os.path.join('supplied', 'fore-shoes.png'), (0, 0, 1, 1), [1122, 640], False),
+    'about-court': ('cta-shoes.png', (0.46, 0, 1, 1), [877, 640], False),
+}
+SETS = {'locations': LOCATIONS, 'journal': JOURNAL, 'about': ABOUT}
 
 
 def lum(a):

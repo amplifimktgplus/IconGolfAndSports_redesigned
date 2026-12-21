@@ -1,0 +1,129 @@
+/* ================================================================ About us, told as a story (21 Dec 2026)
+   The owner: make Icon "look more interesting, and tell the story visually beautiful" on the About us page, with
+   "more imageries" that "match the color grading of other images" (every picture here is graded by tools/cine_grade.py,
+   the locations and journal grade). Chapters: a full-bleed hero, 01 who we are (three shops from inside), a band of two
+   pictures, 02 the brands (navy, the SunStar line and every logo), 03 every game, 04 the five stores, and Game on.
+   Photos carry no captions or lines over them; words sit beside or below, except the two titles set over darkened
+   pictures (the hero and the close), as on the home page. */
+
+/* the hero: the storefront at golden hour, slowly drifting */
+.ab-hero { position: relative; display: grid; align-items: end; min-height: min(90vh, 880px); overflow: hidden; isolation: isolate; background: var(--night); color: #FFFFFF; }
+.ab-hero__pic { position: absolute; inset: 0; z-index: -2; }
+.ab-hero__pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; animation: ab-drift 26s ease-in-out infinite alternate; }
+.ab-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 14, 22, .42) 0%, rgba(10, 14, 22, .08) 32%, rgba(10, 14, 22, .55) 62%, rgba(10, 14, 22, .9) 100%); }
+@keyframes ab-drift { from { scale: 1.03; translate: 0 0; } to { scale: 1.11; translate: -1.6% -1%; } }
+.ab-hero__in { padding-block: clamp(120px, 18vh, 220px) clamp(52px, 7vw, 104px); }
+.ab-hero .crumbs, .ab-hero .crumbs a { color: rgba(255, 255, 255, .82); }
+.ab-hero__k { margin: 18px 0 0; font: 600 12.5px/1 var(--f-sans); letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 255, 255, .86); }
+.ab-hero__h { margin: 16px 0 0; font: 800 clamp(4.4rem, 13vw, 12.5rem)/.8 var(--f-display); font-stretch: 125%; letter-spacing: -.015em; text-transform: uppercase; text-shadow: 0 6px 40px rgba(0, 0, 0, .35); }
+.ab-hero__h .it { color: var(--sky); }
+.ab-hero__lede { max-width: 44ch; margin: 26px 0 0; font-size: clamp(1.05rem, 1.45vw, 1.35rem); line-height: 1.5; color: rgba(255, 255, 255, .9); }
+.ab-hero__down { position: absolute; right: clamp(20px, 4vw, 64px); bottom: clamp(26px, 4vw, 60px); display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); transition: background-color .3s, color .3s; }
+.ab-hero__down .ico { width: 20px; height: 20px; rotate: 90deg; animation: ab-nudge 2.4s ease-in-out infinite; }
+.ab-hero__down:hover { background: #FFFFFF; color: var(--night); }
+@keyframes ab-nudge { 50% { translate: 0 0; transform: translateX(4px); } }
+
+/* a chapter's mark: its number drawn in outline, then its name */
+.ab__k { display: flex; align-items: baseline; gap: 14px; margin: 0 0 20px; font: 600 12px/1 var(--f-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--blue-ink); }
+.ab__k b { font: 800 clamp(2.8rem, 4.4vw, 4.2rem)/.8 var(--f-display); font-stretch: 125%; letter-spacing: 0; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px currentColor; }
+.on-dark .ab__k { color: var(--sky); }
+.ab__big { max-width: 34ch; margin: 20px 0 0; font-size: clamp(1.15rem, 1.65vw, 1.5rem); line-height: 1.45; }
+.ab__p { max-width: 46ch; margin: 14px 0 0; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.6; color: var(--ink-2); }
+
+/* 01 who we are: three shops from inside */
+.ab-who__grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 96px); align-items: center; }
+.ab-who__pics { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 1.4vw, 18px); }
+.ab-who__pics > div { overflow: hidden; border-radius: var(--r); background: var(--paper-2); }
+.ab-who__pics img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ab-who__a, .ab-who__b { aspect-ratio: 4 / 5; }
+.ab-who__b { translate: 0 clamp(28px, 4vw, 64px); }
+.ab-who__c { grid-column: 1 / -1; aspect-ratio: 16 / 7; margin-top: clamp(0px, 1vw, 12px); }
+
+/* a band of two pictures between chapters: golf and the racket game */
+.ab-band { display: grid; grid-template-columns: 1fr 1fr; height: clamp(300px, 38vw, 600px); overflow: hidden; }
+.ab-band > div { overflow: hidden; }
+.ab-band img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* 02 the brands, on navy */
+.ab-brands { padding-bottom: 0; }
+.ab-brands__grid { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: clamp(28px, 4vw, 72px); align-items: center; margin-top: clamp(30px, 4vw, 60px); }
+.ab-brands__n { margin: 0; }
+.ab-brands__n b { display: block; font: 800 clamp(6.5rem, 15vw, 14rem)/.78 var(--f-display); font-stretch: 125%; letter-spacing: -.02em; color: #FFFFFF; }
+.ab-brands__n span { display: block; margin-top: 16px; font: 600 13px/1 var(--f-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--sky); }
+.ab-quote { padding: clamp(24px, 3vw, 44px); border-radius: var(--r); background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.ab-quote blockquote { margin: 0; }
+.ab-quote blockquote p { margin: 0; font-size: clamp(1.1rem, 1.5vw, 1.4rem); line-height: 1.5; }
+.ab-quote__src { margin: 14px 0 0; font-size: 13.5px; color: rgba(242, 241, 238, .72); }
+.ab-quote__src a { color: #FFFFFF; }
+.ab-quote__logos { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 30px; margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .12); }
+.ab-quote__logos a { display: inline-flex; opacity: .9; transition: opacity .3s; }
+.ab-quote__logos a:hover { opacity: 1; }
+.ab-quote__logos .logo { height: calc(26px * var(--s, 1)); width: auto; max-width: 124px; }
+.ab-use { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 18px); margin-top: clamp(30px, 4vw, 56px); }
+.ab-use__pic { aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r); background: var(--night-2); }
+.ab-use__pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .9s var(--ease); }
+.ab-use__pic:hover img { scale: 1.04; }
+.ab-brands .lband { margin-top: clamp(44px, 5vw, 80px); }
+
+/* 03 every game */
+.ab-games h2 b { font-weight: inherit; }
+.ab-games__row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 16px); margin-top: clamp(26px, 3vw, 46px); }
+.ab-game { display: grid; align-content: start; gap: 6px; color: inherit; text-decoration: none; }
+.ab-game__pic { display: block; aspect-ratio: 4 / 5; margin-bottom: 8px; overflow: hidden; border-radius: var(--r); background: var(--paper-2); }
+.ab-game__pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .9s var(--ease); }
+.ab-game:hover .ab-game__pic img { scale: 1.05; }
+.ab-game__name { font: 700 13px/1.2 var(--f-sans); letter-spacing: .12em; text-transform: uppercase; }
+.ab-game__n { font-size: 13.5px; color: var(--ink-3); }
+.ab-game__n b { font-weight: 700; color: var(--ink); }
+.ab-games__more { margin: 24px 0 0; color: var(--ink-2); }
+.ab-games__more a { color: inherit; }
+
+/* 04 the five stores */
+.ab-stores { background: var(--paper-2); }
+.ab-stores__row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 16px); margin-top: clamp(26px, 3vw, 46px); }
+.ab-store { display: grid; align-content: start; gap: 6px; color: inherit; text-decoration: none; }
+.ab-store__pic { display: block; aspect-ratio: 4 / 5; margin-bottom: 8px; overflow: hidden; border-radius: var(--r); background: var(--line); }
+.ab-store__pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .9s var(--ease); }
+.ab-store:hover .ab-store__pic img { scale: 1.05; }
+.ab-store__name { font: 700 13px/1.2 var(--f-sans); letter-spacing: .12em; text-transform: uppercase; }
+.ab-store__place { font-size: 14px; color: var(--ink-2); }
+.ab-store__note { margin-top: 8px; padding: 10px 12px; border-radius: var(--r); background: var(--night); color: #FFFFFF; font-size: 12.5px; line-height: 1.45; }
+
+/* Game on: the close, over the storefront darkened right down */
+.ab-close { position: relative; overflow: hidden; isolation: isolate; padding-block: clamp(80px, 11vw, 170px); background: var(--night); color: var(--on-night); text-align: center; }
+.ab-close__pic { position: absolute; inset: 0; z-index: -2; }
+.ab-close__pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; filter: blur(2px) saturate(.8); scale: 1.06; }
+.ab-close::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 45%, rgba(21, 33, 48, .78), rgba(21, 33, 48, .94) 70%); }
+.ab-close .ab__k { justify-content: center; }
+/* Icon's own words on its tagline, set large (the footer below carries the giant GAME ON wordmark, so the close does not
+   repeat it); the tagline itself stands out in sky blue */
+.ab-close__said { max-width: 30ch; margin: clamp(18px, 2vw, 28px) auto 0; font: 700 clamp(1.7rem, 3.4vw, 3.1rem)/1.15 var(--f-display); font-stretch: 112%; letter-spacing: -.005em; text-wrap: balance; }
+.ab-close__said em { font-style: normal; color: var(--sky); }
+.ab-close .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(28px, 3vw, 46px); }
+
+/* depth where the browser can: the pictures drift a little as they pass, the closing words draw together */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ab-who__pics img, .ab-band img, .ab-use__pic img, .ab-game__pic img, .ab-store__pic img { animation: ab-par linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+    @keyframes ab-par { from { translate: 0 -5%; scale: 1.12; } to { translate: 0 5%; scale: 1.12; } }
+    .ab-close__said { animation: ab-word linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    @keyframes ab-word { from { opacity: .2; translate: 0 24px; } to { opacity: 1; translate: none; } }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .ab-hero__pic img, .ab-hero__down .ico { animation: none; } }
+
+/* tablets, then phones: the rows scroll sideways */
+@media (max-width: 63.99em) {
+  .ab-brands__grid { grid-template-columns: 1fr; }
+  .ab-games__row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ab-stores__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 47.5em) {
+  .ab-who__grid { grid-template-columns: 1fr; }
+  .ab-who__b { translate: 0 28px; }
+  .ab-band { grid-template-columns: 1fr; height: auto; }
+  .ab-band > div { aspect-ratio: 4 / 3; }
+  .ab-use, .ab-games__row, .ab-stores__row { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 64%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: none; }
+  .ab-use > *, .ab-game, .ab-store { scroll-snap-align: start; }
+  .ab-hero__down { display: none; }
+}

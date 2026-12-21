@@ -2,9 +2,9 @@
 // orders (draft), the journal and the 404. Captured words stay as captured; new pages are labelled drafts.
 import fs from 'node:fs';
 import { SITE, CONTACT, MARKETS, STORES, CAREERS, CHARTS, PRESS, OFFER } from '../content.mjs';
-import { STATS, IMAGES } from '../data.mjs';
-import { page, u, esc, ico, img, btn, court, kicker, crumbs, crumbsLd, peso, live, CAPTURED_HUMAN, marketLinks } from '../lib.mjs';
-import { storeCard } from './home.mjs';
+import { STATS, IMAGES, SPORT_LIST, BRANDS } from '../data.mjs';
+import { page, u, esc, ico, img, btn, court, kicker, crumbs, crumbsLd, peso, live, CAPTURED_HUMAN, marketLinks, SPORT_PATH, logo, dirOf } from '../lib.mjs';
+import { storeCard, logoBand } from './home.mjs';
 import { GUIDES } from './journal-data.mjs';
 
 const RETURNS = fs.existsSync(new URL('../data/returns.json', import.meta.url)) ? JSON.parse(fs.readFileSync(new URL('../data/returns.json', import.meta.url), 'utf8')) : null;
@@ -80,7 +80,73 @@ export function contactPage() {
   return page({ title: 'Contact us', desc: `Icon Golf & Sports online orders: ${CONTACT.phone.label}, ${CONTACT.mobile.label}, ${CONTACT.email}.`, body, canonical: '/contact' });
 }
 
+// ---------------------------------------------------------------- About us, told as a story (21 Dec 2026)
+// The owner: "I want this entire Icon to look more interesting, and tells the story visually beautiful", for the About
+// us page, from what Icon's site says now. Icon's own About paragraph, word for word, is split into its four sentences
+// and each opens a chapter: who Icon is; the brands (SunStar's line on Asiatraders' distributorships, every logo); every
+// game (the sports, with live counts); the five stores (Clark, per SunStar, the first outside Manila); and Game On.
+// No date or claim appears that Icon's site or that article does not give.
+const ABOUT_TILES = [['golf', 'tile-golf'], ['tennis', 'tile-tennis'], ['badminton', 'tile-badminton'], ['pickleball', 'tile-pickleball'], ['padel', 'tile-padel'], ['table-tennis', 'tile-tabletennis'], ['swim', 'tile-swim']];
+const EXCLUSIVE = ['Dunlop', 'Slazenger', 'Honma', 'Babolat', 'G/FORE', 'Peter Millar', 'Rocket'];   // PRESS.distrib, in its order
 export function aboutPage() {
+  const [who, offers, carries, gameOn] = SITE.aboutBody.split(/(?<=\.)\s+(?=[A-Z])/);
+  const tiles = ABOUT_TILES.map(([k, t]) => ({ s: SPORT_LIST.find((x) => x.key === k), t })).filter((x) => x.s && x.s.items.length && has(x.t));
+  const more = SPORT_LIST.filter((s) => s.items.length && !tiles.some((x) => x.s.key === s.key));
+  const ex = EXCLUSIVE.map((n) => BRANDS.find((b) => b.name.toLowerCase() === n.toLowerCase())).filter((b) => b && b.cat);
+  const brands = BRANDS.filter((b) => b.items.length);
+  const and = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '');
+  const pic = (k, alt, sizes, o = {}) => (k && has(k) ? img(k, alt, { sizes, ...o }) : '');
+  const chap = (n, label) => `<p class="ab__k"><b aria-hidden="true">${n}</b><span>${label}</span></p>`;
+  const body = `
+<section class="ab-hero" aria-labelledby="ab-h">
+  <div class="ab-hero__pic">${pic('about-hero', 'The Icon Golf &amp; Sports storefront at golden hour', '100vw', { eager: true })}</div>
+  <div class="wrap ab-hero__in">${crumbs([['Home', '/'], ['About us', null]])}<p class="ab-hero__k">About Icon Golf &amp; Sports</p><h1 class="ab-hero__h" id="ab-h">Game <span class="it">on.</span></h1><p class="ab-hero__lede">${esc(SITE.aboutLead)}.</p></div>
+  <a class="ab-hero__down" href="#ab-who" aria-label="Read the story">${ico('arrow')}</a>
+</section>
+
+<section class="band ab-who" id="ab-who"><div class="wrap ab-who__grid">
+  <div class="ab-who__text" data-reveal>${chap('01', 'Who we are')}<h2 class="h2">A one-stop <span class="it">shop.</span></h2><p class="ab__big">${esc(who)}</p><p class="ab__p">${esc(offers)}</p></div>
+  <div class="ab-who__pics">
+    <div class="ab-who__a" data-reveal>${pic('about-in-sanjuan', 'Inside the San Juan Branch, the Icon wall over the counter', '(max-width: 760px) 50vw, 25vw')}</div>
+    <div class="ab-who__b" data-reveal style="--i:1">${pic('about-in-makati', 'A wall of tennis, padel and badminton rackets at the Makati Sports Club Pro Shop', '(max-width: 760px) 50vw, 25vw')}</div>
+    <div class="ab-who__c" data-reveal style="--i:2">${pic('about-in-qc', 'Caps, the Icon sign and Babolat rackets at the Quezon City Branch', '(max-width: 760px) 100vw, 50vw')}</div>
+  </div>
+</div></section>
+
+<div class="ab-band" aria-hidden="true"><div class="ab-band__a">${pic('about-golf', '', '(max-width: 760px) 100vw, 50vw')}</div><div class="ab-band__b">${pic('about-racket', '', '(max-width: 760px) 100vw, 50vw')}</div></div>
+
+<section class="band on-dark ab-brands" aria-labelledby="ab-brands-h"><div class="wrap">
+  <div data-reveal>${chap('02', 'The brands')}<h2 class="h2" id="ab-brands-h">Premium international <span class="it">brands.</span></h2><p class="ab__big">${esc(carries)}</p></div>
+  <div class="ab-brands__grid">
+    <p class="ab-brands__n" data-reveal><b data-count="${brands.length}">${brands.length}</b><span>brands on the shelves</span></p>
+    <div class="ab-quote" data-reveal style="--i:1"><blockquote><p>\u201C${esc(PRESS.distrib)}\u201D</p></blockquote><p class="ab-quote__src">${esc(PRESS.source)}. <a href="${PRESS.url}" target="_blank" rel="noopener">Read the article \u2197</a></p>
+      <div class="ab-quote__logos">${ex.map((b) => `<a href="${u(dirOf(b.cat.path))}" aria-label="${esc(b.name)}">${logo(b, 'logo--white', false)}</a>`).join('')}</div></div>
+  </div>
+  <div class="ab-use">${[['about-bags', 'G/FORE golf bags standing in a row on the grass'], ['about-shoes', 'A golfer holding a pair of white golf shoes'], ['about-court', 'A tennis player\'s shoe and shadow on a blue court']].map(([k, alt], i) => `<div class="ab-use__pic" data-reveal style="--i:${i}">${pic(k, alt, '(max-width: 760px) 70vw, 30vw')}</div>`).join('')}</div>
+</div>
+${logoBand(brands)}</section>
+
+<section class="band ab-games" aria-labelledby="ab-games-h"><div class="wrap">
+  <div data-reveal>${chap('03', 'Every game')}<h2 class="h2" id="ab-games-h"><b data-count="${STATS.products}">${STATS.products.toLocaleString('en-PH')}</b> products, <span class="it">every game.</span></h2></div>
+  <div class="ab-games__row">${tiles.map(({ s, t }, i) => `<a class="ab-game" href="${u(SPORT_PATH(s.key))}" data-reveal style="--i:${i % 4}"><span class="ab-game__pic">${img(t, '', { sizes: '(max-width: 760px) 60vw, 14vw' })}</span><span class="ab-game__name">${esc(s.name)}</span><span class="ab-game__n"><b data-count="${s.items.length}">${s.items.length}</b> products</span></a>`).join('')}</div>
+  ${more.length ? `<p class="ab-games__more">And ${and(more.map((s) => `<a href="${u(SPORT_PATH(s.key))}">${esc(s.name.toLowerCase())}</a>`))}.</p>` : ''}
+</div></section>
+
+<section class="band ab-stores" aria-labelledby="ab-stores-h"><div class="wrap">
+  <div data-reveal>${chap('04', 'Where to find us')}<h2 class="h2" id="ab-stores-h">${STORES.length === 5 ? 'Five' : STORES.length} <span class="it">stores.</span></h2><p class="ab__big">In Metro Manila and Clark.</p></div>
+  <div class="ab-stores__row">${STORES.map((s, i) => `<a class="ab-store${s.key === 'clark' ? ' ab-store--first' : ''}" href="${u('/icon-branches/')}#${s.key}" data-reveal style="--i:${i}"><span class="ab-store__pic">${pic(s.front || s.inside, `${s.label}, ${s.place}`, '(max-width: 760px) 62vw, 20vw')}</span><span class="ab-store__name">${esc(s.label)}</span><span class="ab-store__place">${esc(s.place)}</span>${s.key === 'clark' ? `<span class="ab-store__note">${esc(PRESS.clark)}</span>` : ''}</a>`).join('')}</div>
+</div></section>
+
+<section class="ab-close on-dark grain" aria-labelledby="ab-close-h"><div class="ab-close__pic" aria-hidden="true">${pic('about-hero', '', '100vw')}</div><div class="wrap">
+  ${chap('05', 'Game on')}<h2 class="sr-only" id="ab-close-h">Game on</h2>
+  <p class="ab-close__said">${esc(gameOn).replace(/&quot;Game On&quot;|"Game On"/, '<em>\u201CGame On\u201D</em>')}</p>
+  <div class="ctas">${btn('Visit a store', '/icon-branches/', 'btn--white btn--lg', 'pin')}${btn('Shop every sport', '/sports/', 'btn--clear btn--lg')}${btn('Careers', '/careers/', 'btn--clear btn--lg')}</div>
+</div></section>`;
+  return page({ title: 'About us', desc: SITE.aboutBody, body, canonical: '/about' });
+}
+
+// the About page before the story (kept for reference until the owner signs the story off)
+export function aboutPageClassic() {
   const body = `${phero({ h1: 'About <span class="it">Icon</span>', kicker: 'Game on', crumbs: [['Home', '/'], ['About us', null]], lede: esc(SITE.aboutLead) + '.', art: 'golf', media: has('front-sanjuan') ? img('front-sanjuan', 'The Icon Golf storefront at Eton Square, Greenhills', { sizes: '(max-width: 860px) 100vw, 45vw', eager: true }) : '' })}
 <section class="band on-light"><div class="wrap">
   <div class="facts" style="margin-bottom:56px"><div class="fact"><b data-count="${STATS.brands}">${STATS.brands}</b><span>brands on the shelves</span></div><div class="fact"><b data-count="${STATS.products}">${STATS.products}</b><span>products online</span></div><div class="fact"><b>5</b><span>stores in Metro Manila and Clark</span></div><div class="fact"><b>2023</b><span>Clark opens, the first store outside Manila</span></div></div>

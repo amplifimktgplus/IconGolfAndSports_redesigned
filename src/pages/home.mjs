@@ -33,7 +33,7 @@ const BIRDS = [
 // the brand band under the hero: golf on one row, racket and the rest on the other, moving in opposite directions,
 // logos only. Four copies per row so the loop never shows a gap, even on a very wide screen;
 // only the first copy is announced and focusable
-function logoBand(brands) {
+export function logoBand(brands) {
   const main = (b) => { const c = {}; b.items.forEach((p) => { c[p.sport] = (c[p.sport] || 0) + 1; }); return Object.entries(c).sort((x, y) => y[1] - x[1])[0][0]; };
   const most = (x, y) => y.items.length - x.items.length;
   const golf = brands.filter((b) => main(b) === 'golf').sort(most), rest = brands.filter((b) => main(b) !== 'golf').sort(most);
