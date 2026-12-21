@@ -216,6 +216,89 @@ export function articlePage(g) {
   return page({ title: g.title, desc: g.dek, body, ogType: 'article', canonical: '/journal/' + g.slug, ld: [crumbsLd(cr), { '@type': 'Article', headline: g.title, description: g.dek, publisher: { '@type': 'Organization', name: SITE.name } }] });
 }
 
+// ---------------------------------------------------------------- the journal, modern ways (21 Dec 2026)
+// The owner: "Come up with modern-looking versions of design layout for" the journal and its tennis racket guide. Two
+// options pages; on each a switch (site.js [data-optswitch]) shows one version at a time, Current being the page as it is
+// (styles/journal-options.css; the small behaviours in site.js under "journal options"). Every word is the guides' own
+// (journal-data.mjs); the reading time is worked out from them at about 200 words a minute.
+const readMins = (g) => Math.max(1, Math.round(g.body.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 200));
+const jpic = (g, sizes, o = {}) => img(has(g.img) ? g.img : g.fallback, '', { sizes, ...o });
+const optSeg = (names) => names.map((n, i) => `<button type="button" data-n="${i}" aria-pressed="${i ? 'false' : 'true'}">${i ? `<b>${i}</b>` : ''}${n}</button>`).join('');
+const optBar = (target, names, keys, notes, label) => `<div class="hvbar" data-optswitch data-target="${target}" data-names="${esc(JSON.stringify(keys))}" data-notes="${esc(JSON.stringify(notes))}"><div class="hvbar__seg" role="group" aria-label="${label}">${optSeg(names)}</div><p class="hvbar__note" data-optnote aria-live="polite">${notes[0]}</p></div>`;
+const JX_NOTES = [
+  'The journal as it is now: three cards to a row, each a photo, its sport, its title and its line.',
+  'Cover story: the newest guide large, the rest in a grid under it, and the sports at the top to filter by.',
+  'Index: the guides as a numbered list in large type. Point at one and its photo follows the pointer; on a phone the photo sits in the row.',
+  'Bento: the guides in one grid of mixed sizes, the first one tall, each photo with its words beside or under it.',
+];
+export function journalOptionsPage() {
+  const G = GUIDES, href = (g) => u('/journal/' + g.slug + '/'), k = (g) => `<span class="jx-k">${esc(g.kicker)}<i>${readMins(g)} min read</i></span>`;
+  const sports = [...new Set(G.map((g) => g.kicker))];
+  const [lead, ...rest] = G;
+  const current = `<div class="posts">${G.map((g) => `<a class="post" href="${href(g)}"><div class="post__pic">${jpic(g, '(max-width: 900px) 100vw, 33vw')}</div><div class="post__body"><span class="post__k">${esc(g.kicker)}</span><h2 class="post__t">${esc(g.title)}</h2><p class="post__d">${esc(g.dek)}</p></div></a>`).join('')}</div>`;
+  const cover = `<div class="jx-chips" role="group" aria-label="Show guides for">${['All', ...sports].map((s, i) => `<button type="button" data-jx-f="${i ? esc(s) : ''}" aria-pressed="${i ? 'false' : 'true'}">${esc(s)}</button>`).join('')}</div>
+    <a class="jx-lead" href="${href(lead)}" data-sport="${esc(lead.kicker)}"><span class="jx-lead__pic">${jpic(lead, '(max-width: 900px) 100vw, 58vw')}</span><span class="jx-lead__body">${k(lead)}<span class="jx-lead__t">${esc(lead.title)}</span><span class="jx-d">${esc(lead.dek)}</span><span class="jx-go">Read the guide ${ico('arrow')}</span></span></a>
+    <div class="jx-grid">${rest.map((g) => `<a class="jx-card" href="${href(g)}" data-sport="${esc(g.kicker)}"><span class="jx-card__pic">${jpic(g, '(max-width: 760px) 100vw, 25vw')}</span>${k(g)}<span class="jx-card__t">${esc(g.title)}</span></a>`).join('')}</div>`;
+  const list = `<ol class="jx-list" data-jx-list>${G.map((g, i) => `<li><a class="jx-row" href="${href(g)}"><span class="jx-row__n">${String(i + 1).padStart(2, '0')}</span><span class="jx-row__t">${esc(g.title)}</span><span class="jx-row__m"><b>${esc(g.kicker)}</b><span>${esc(g.dek)}</span></span><span class="jx-row__go">${ico('arrow')}</span><span class="jx-row__pic" aria-hidden="true">${jpic(g, '(max-width: 760px) 100vw, 24vw')}</span></a></li>`).join('')}</ol>`;
+  const bento = `<div class="jx-bento">${G.map((g, i) => `<a class="jx-b jx-b--${i}" href="${href(g)}"><span class="jx-b__pic">${jpic(g, i ? '(max-width: 900px) 100vw, 30vw' : '(max-width: 900px) 100vw, 46vw')}</span><span class="jx-b__body">${k(g)}<span class="jx-b__t">${esc(g.title)}</span>${i ? '' : `<span class="jx-d">${esc(g.dek)}</span>`}</span></a>`).join('')}</div>`;
+  const body = `
+<section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">The journal, <span class="it">four ways.</span></h1><p class="lede">The journal page with a switch: Current is the page as it is now, then three modern layouts of the same five guides. Each one is live: point, click and resize.</p></div></section>
+${optBar('.jx', ['Current', 'Cover story', 'Index', 'Bento'], ['current', 'cover', 'index', 'bento'], JX_NOTES, 'Journal layout')}
+${phero({ h1: 'The Clubhouse <span class="it">journal</span>', kicker: 'Guides', crumbs: [['Home', '/'], ['Journal', null]], lede: 'Short guides to choosing gear, written for the court and the course.', art: 'golf' })}
+<section class="band band--tight"><div class="wrap jx">
+  <div class="jx-v jx-v--current">${current}</div>
+  <div class="jx-v jx-v--cover">${cover}</div>
+  <div class="jx-v jx-v--index">${list}</div>
+  <div class="jx-v jx-v--bento">${bento}</div>
+</div></section>`;
+  return page({ title: 'Journal layout options', desc: 'Four live layouts for the Icon Golf & Sports journal: the current one and three modern versions.', body });
+}
+
+const AX_NOTES = [
+  'The guide as it is now: its title, a wide photo, then the text with the shop buttons beside it.',
+  'Immersive: the photo across the screen, the title large under it, a contents list that follows you down the page and a bar that fills as you read.',
+  'Split: the photo holds still on one half while the guide scrolls on the other, each section numbered.',
+  'Editorial: one centred column, a large first letter, the sections set off by rules, and the other guides at the end.',
+];
+export function articleOptionsPage() {
+  const g = GUIDES.find((x) => x.slug === 'choosing-a-tennis-racket') || GUIDES[0];
+  const pic = has(g.img) ? g.img : g.fallback, mins = readMins(g);
+  const secs = [...g.body.matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]);
+  const ids = (p) => { let n = 0; return g.body.replace(/<h2>/g, () => `<h2 id="${p}-s${++n}">`); };   // each version its own ids
+  const cr = crumbs([['Home', '/'], ['Journal', '/journal/'], [g.title, null]]);
+  const shop = (cls) => `${g.shop.map(([t, h]) => btn(t, h, cls)).join('')}${btn('Ask a store', '/icon-branches/', 'btn--ghost' + (cls.includes('block') ? ' btn--block' : ''), 'pin')}`;
+  const others = GUIDES.filter((x) => x.slug !== g.slug);
+  const current = `<div class="wrap">${cr}
+  <header class="article__head">${kicker(esc(g.kicker))}<h1>${esc(g.title)}</h1><p class="article__meta">${esc(g.dek)}</p></header>
+  <div class="phero__media" style="margin-top:34px;aspect-ratio:21/9">${img(pic, '', { sizes: '100vw' })}</div>
+  <div class="article__body"><div class="prose">${DRAFT}${g.body}</div>
+  <aside class="article__aside">${kicker('Shop the guide')}${shop('btn--ink btn--block')}</aside></div></div>`;
+  const immersive = `<div class="axi__bar" aria-hidden="true"><i></i></div>
+  <div class="axi__hero">${img(pic, '', { sizes: '100vw' })}</div>
+  <div class="wrap"><header class="axi__head">${cr}<p class="axi__k">${esc(g.kicker)}</p><h1 class="axi__h">${esc(g.title)}</h1><p class="axi__dek">${esc(g.dek)}</p><p class="axi__meta"><span>${mins} min read</span><span>${secs.length} sections</span></p></header>
+  <div class="axi__grid"><nav class="axi__toc" aria-label="In this guide"><p>In this guide</p><ol>${secs.map((s, i) => `<li><a href="#axi-s${i + 1}">${s}</a></li>`).join('')}</ol></nav>
+  <div class="axi__body prose">${DRAFT}${ids('axi')}</div>
+  <aside class="axi__shop">${kicker('Shop the guide')}${shop('btn--ink btn--block')}</aside></div></div>`;
+  const split = `<div class="axs"><div class="axs__pic">${img(pic, '', { sizes: '(max-width: 900px) 100vw, 50vw' })}</div>
+  <div class="axs__text">${cr}<p class="axs__k">${esc(g.kicker)}<i>${mins} min read</i></p><h1 class="axs__h">${esc(g.title)}</h1><p class="axs__dek">${esc(g.dek)}</p>
+  <div class="axs__body prose">${DRAFT}${ids('axs')}</div><div class="axs__shop">${kicker('Shop the guide')}<div class="ctas">${shop('btn--ink')}</div></div></div></div>`;
+  const editorial = `<div class="wrap axe"><header class="axe__head">${cr}<p class="axe__k">${esc(g.kicker)}</p><h1 class="axe__h">${esc(g.title)}</h1><p class="axe__dek">${esc(g.dek)}</p><p class="axe__meta">${mins} min read<span></span>${secs.length} sections</p></header>
+  <div class="axe__pic">${img(pic, '', { sizes: '(max-width: 900px) 100vw, 72vw' })}</div>
+  <div class="axe__body prose">${DRAFT}${ids('axe')}</div>
+  <div class="axe__shop">${kicker('Shop the guide')}<div class="ctas">${shop('btn--ink')}</div></div>
+  <section class="axe__more" aria-labelledby="axe-more"><h2 id="axe-more">More guides</h2><div class="axe__cards">${others.map((x) => `<a class="axe__card" href="${u('/journal/' + x.slug + '/')}"><span class="axe__card-pic">${jpic(x, '(max-width: 760px) 50vw, 18vw')}</span><span class="jx-k">${esc(x.kicker)}<i>${readMins(x)} min read</i></span><span class="axe__card-t">${esc(x.title)}</span></a>`).join('')}</div></section></div>`;
+  const body = `
+<section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">A journal guide, <span class="it">four ways.</span></h1><p class="lede">The tennis racket guide with a switch: Current is the page as it is now, then three modern layouts of the same words. Scroll each one through.</p></div></section>
+${optBar('.ax', ['Current', 'Immersive', 'Split', 'Editorial'], ['current', 'immersive', 'split', 'editorial'], AX_NOTES, 'Guide layout')}
+<section class="on-light article ax">
+  <div class="ax-v ax-v--current">${current}</div>
+  <div class="ax-v ax-v--immersive" data-axi>${immersive}</div>
+  <div class="ax-v ax-v--split">${split}</div>
+  <div class="ax-v ax-v--editorial">${editorial}</div>
+</section>`;
+  return page({ title: 'Journal guide layout options', desc: 'Four live layouts for an Icon Golf & Sports journal guide: the current one and three modern versions.', body });
+}
+
 export function notFound() {
   const body = `<section class="band lost grain"><div class="wrap"><b>404</b><h1 class="h2" style="margin:16px 0">Out of bounds.</h1><p class="lede" style="margin-inline:auto">That page is not here. Take a drop and play on.</p><div class="ctas" style="justify-content:center;margin-top:26px">${btn('Back to home', '/', 'btn--lg')}${btn('Search products', '/products/search/', 'btn--lg btn--ghost', 'search')}</div></div></section>`;
   return page({ title: 'Page not found', body, canonical: '/404' });
