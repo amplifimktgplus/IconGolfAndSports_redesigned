@@ -1,8 +1,8 @@
 // home.mjs: the home page, v3 (the two versions combined). Order: the storefront, alive (value) > brand ticker >
-// pick your game > new arrivals > the two rooms > fore him / fore her > the 1 + 1 offer > brands > stores (trust) >
+// pick your game > new arrivals > the two rooms > fore him / fore her > brands > stores (trust) >
 // customer words (proof) > journal > the ICON ball and Icon's own line (close).
 import { SITE, OFFER, STORES, VOICES, PRESS } from '../content.mjs';
-import { SPORT_LIST, BRANDS, NEW, GIFT, STATS, IMAGES, C, PRODUCTS, typesIn } from '../data.mjs';
+import { SPORT_LIST, BRANDS, NEW, STATS, IMAGES, C, PRODUCTS, typesIn } from '../data.mjs';
 import { page, u, esc, ico, img, btn, card, kicker, divider, logo, peso, SPORT_PATH, TYPE_PATH, dirOf, pimg, court } from '../lib.mjs';
 import { GUIDES } from './journal-data.mjs';
 
@@ -54,11 +54,17 @@ function brandPhoto(b) {
   const skip = CC_SKIP[b.name], pool = b.items.filter((p) => p.inStock && p.local1 && !(skip && skip.test(p.name)));
   return pool.sort((a, c) => c.price - a.price)[0] || b.items.find((p) => p.local1);
 }
+// the sports a brand covers at Icon, most in-stock products first (the photo-free options on /options/brands/ show them)
+const brandSports = (b) => {
+  const c = {};
+  b.items.filter((p) => p.inStock).forEach((p) => { c[p.sport] = (c[p.sport] || 0) + 1; });
+  return Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k]) => (SPORT_LIST.find((s) => s.key === k) || {}).name || k).join(' · ');
+};
 function concave(brands) {
   const start = brands.reduce((m, b, i) => (b.items.length > brands[m].items.length ? i : m), 0), b0 = brands[start];
   const cards = brands.map((b, i) => {
-    const p = brandPhoto(b), n = plural(b.items.length, 'product');
-    return `<li class="cc__item"><a class="cc__card" href="${u(dirOf(b.cat.path))}" draggable="false" data-name="${esc(b.name)}" data-sub="${n}"><span class="cc__pic">${p ? `<img src="${u(pimg(p))}" alt="" width="400" height="400" loading="lazy" decoding="async" draggable="false">` : ''}</span><span class="cc__logo">${logo(b, 'logo--ink')}</span><span class="sr-only">, ${n}</span></a></li>`;
+    const p = brandPhoto(b), n = plural(b.items.length, 'product'), sp = brandSports(b);
+    return `<li class="cc__item"><a class="cc__card" href="${u(dirOf(b.cat.path))}" draggable="false" data-name="${esc(b.name)}" data-sub="${n}"><span class="cc__pic">${p ? `<img src="${u(pimg(p))}" alt="" width="400" height="400" loading="lazy" decoding="async" draggable="false">` : ''}</span><span class="cc__logo">${logo(b, 'logo--ink')}</span><span class="cc__meta" aria-hidden="true"><b>${n}</b>${sp ? `<i>${esc(sp)}</i>` : ''}</span><span class="sr-only">, ${n}</span></a></li>`;
   }).join('');
   return `<div class="cc" data-concave data-start="${start}">
     <div class="cc__stage" tabindex="-1" role="group" aria-roledescription="carousel" aria-label="Brands: drag, or use the left and right arrow keys">
@@ -132,18 +138,8 @@ function roomsRolling(D) {
   return `<section class="rr" aria-label="The golf room and the racket room">${room('golf', 'The golf room', GOLF_H, D.golf)}${room('racket', 'The racket room', RACKET_H, D.racket)}</section>`;
 }
 
-// ---------------------------------------------------------------- the racket offer: the photo on one side, the offer on the other
-// (the owner kept this split over three live options, 17 Dec 2026)
-function offerCurrent(id = 'offer-h') {
-  return `<section class="offer" aria-labelledby="${id}">
-  <div class="offer__pic">${has('offer-babolat') ? img('offer-babolat', 'A Babolat tennis racket standing between Babolat court shoes and a racket bag on a dark indoor court', { sizes: '(max-width: 900px) 100vw, 105vw' }) : img(pick('launch-spin', 'gen-strings'), 'A tennis racket swung low over a hard court', { sizes: '(max-width: 900px) 100vw, 55vw' })}</div>
-  <div class="offer__copy"><span class="courtlines" aria-hidden="true"></span>${kicker('Racket offer')}<h2 class="h1" id="${id}">${esc(OFFER.title)}</h2>
-    <p class="offer__score" aria-hidden="true">1<i>+</i>1</p>
-    <div class="offer__lines">${OFFER.lines.map((l) => `<div><b>${esc(l.brand)}</b><span>Free: ${esc(l.get)}</span><small>${esc(l.buy)}</small></div>`).join('')}</div>
-    <p class="offer__valid">${esc(OFFER.valid)}</p>
-    <div class="ctas">${btn('Shop tennis rackets', TYPE_PATH('tennis', 'rackets'), 'btn--optic')}${GIFT.length ? btn('Rackets with freebies', '/shop/with-freebies/', 'btn--clear') : ''}</div></div>
-</section>`;
-}
+// The racket offer's own section (a photo beside the offer) was removed on 21 Dec 2026 at the owner's request ("this
+// section looks a dupe of our deals carousel"): the reel's first slide carries the same offer.
 
 // option 1, ticket: one compact coupon; the main part carries the 1 + 1 and the terms, a perforation, and one stub per
 // brand with its logo, the free item and the way in
@@ -253,6 +249,28 @@ ${voicesStory()}`;
 // (buttons, links, chips, sport tiles, product cards, journal cards, and the header's menus) and a switch that dresses
 // the whole page in one hover style (styles/hover-options.css, scoped under html[data-hv]; site.js). "Current" is the
 // site as it is. The owner picks one, and that one then becomes the site's.
+// ---------------------------------------------------------------- Shop by brand without photos (/options/brands/, 21 Dec 2026)
+// The owner: "show me versions of this without the product images". The brand ring as on the home page, and a switch
+// (site.js [data-optswitch]) that sets data-v on it (styles/brand-options.css). Current is the ring as it is now.
+const BRAND_NOTES = [
+  'On the home page now: each card shows the brand\'s flagship product photo over its logo.',
+  'White cards and no photo: the brand\'s logo large, with its product count and its main sports beneath.',
+  'Icon-navy cards: the logo in white over a blue rule, the count and the sports in sky blue.',
+  'No cards at all: the logos stand on the ring by themselves over their reflections, the one in front in ink and the rest greyed back.',
+];
+export function brandsOptionsPage() {
+  const brands = BRANDS.filter((b) => b.items.length);
+  const seg = ['Current', 'Logo', 'Night', 'Float'].map((n, i) => `<button type="button" data-n="${i}" aria-pressed="${i ? 'false' : 'true'}">${i ? `<b>${i}</b>` : ''}${n}</button>`).join('');
+  const body = `
+<section class="band opt__intro"><div class="wrap">${kicker('Design options')}<h1 class="h1">Shop by brand, <span class="it">without the photos.</span></h1><p class="lede">The brand ring from the home page, with a switch: Current is the ring as it is now, with a product photo on each card, then three versions without photos. Each one is live: drag the ring, use the arrows, or click a card at the side.</p></div></section>
+<div class="hvbar" data-optswitch data-target=".cc" data-names="${esc(JSON.stringify(['current', 'logo', 'night', 'float']))}" data-notes="${esc(JSON.stringify(BRAND_NOTES))}"><div class="hvbar__seg" role="group" aria-label="Brand card style">${seg}</div><p class="hvbar__note" data-optnote aria-live="polite">${BRAND_NOTES[0]}</p></div>
+<section class="band" aria-labelledby="brands-h"><div class="wrap">
+  <div class="head head--split"><div>${kicker('Shop by brand')}<h2 class="h2" id="brands-h">${brands.length} brands, <span class="it">one shop.</span></h2></div><a class="link" href="${u('/brands/')}">Brands A to Z ${ico('arrow')}</a></div>
+  ${concave(brands)}
+</div></section>`;
+  return page({ title: 'Shop by brand options', desc: 'Four live versions of the Shop by brand ring on the Icon Golf & Sports home page: the current one and three without product photos.', body });
+}
+
 const HV_NOTES = [
   'The site as it is now: colours change, photos zoom gently, underlines come and go.',
   'Colour sweeps through buttons and chips, lines draw in and out, cards lift on a blue rule, arrows go out and come back.',
@@ -450,8 +468,6 @@ ${roomsShowcase(roomData())}
     <div class="fore__panel" data-reveal style="--i:1"><div class="fore__pic">${has('fore-polos') ? img('fore-polos', 'A man and a woman in golf wear beside a golf cart by a lake', { sizes: '(max-width: 760px) 100vw, 50vw' }) : img('fore-him', 'Two navy Peter Millar polos and a navy cap', { sizes: '(max-width: 760px) 100vw, 50vw' })}</div><div class="fore__bar"><p class="fore__h">Golf polos</p><div class="fore__links">${poloM ? `<a class="chip" href="${u(dirOf(poloM.path))}">Fore Him</a>` : ''}${poloW ? `<a class="chip" href="${u(dirOf(poloW.path))}">Fore Her</a>` : ''}<a class="chip" href="${u(TYPE_PATH('golf', 'apparel'))}">All golf apparel</a></div></div></div>
   </div>
 </div></section>
-
-${offerCurrent()}
 
 <section class="band" aria-labelledby="brands-h" style="padding-top:clamp(28px,3vw,48px)"><div class="wrap">
   <div class="head head--split"><div>${kicker('Shop by brand')}<h2 class="h2" id="brands-h" data-words>${brands.length} brands, <span class="it">one shop.</span></h2></div><a class="link" href="${u('/brands/')}">Brands A to Z ${ico('arrow')}</a></div>

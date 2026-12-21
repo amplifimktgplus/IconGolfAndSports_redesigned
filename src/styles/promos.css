@@ -77,6 +77,11 @@
 .pslide__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); transition: scale 1.4s var(--ease); }
 .pslide__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 1.4s var(--ease); }
 .pslide:hover :is(.pslide__bg, .pslide__photo) { scale: 1.03; }
+/* only the slide in the middle is in colour (the owner, 21 Dec 2026: "make peeking banners ... look B&W"): the ones
+   peeking at the sides are black and white, and the colour comes back as a slide takes the middle (site.js marks it
+   .is-on). The ring sets the same filter itself, slide by slide, as it turns. */
+.reel.is-live .pslide { transition: filter .6s var(--ease); }
+.reel.is-live .pslide:not(.is-on) { filter: grayscale(1); }
 .pslide--arrivals { --ground: #0B0C0E; --pos: 50% 40%; --pos-m: 58% 50%; --sh-b: 46%; }
 .pslide--bluetees { --ground: #090A0D; }
 .pslide--bluetees .pslide__set { width: 78%; }

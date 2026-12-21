@@ -99,3 +99,22 @@
 /* 404 */
 .lost { min-height: 64vh; display: grid; place-items: center; text-align: center; }
 .lost b { font: 600 clamp(5rem, 16vw, 12rem)/.9 var(--f-sans); letter-spacing: -.02em; }
+
+/* corporate and team orders (21 Dec 2026, the owner: "Redesign layout here"; the product counts went): the four things
+   to tell us as numbered cards, then one navy panel to reach the team, its email and first number as buttons */
+.corp .draft { margin-bottom: clamp(22px, 2.6vw, 34px); }
+.corp__head { margin-bottom: clamp(20px, 2.6vw, 34px); }
+.corp__asks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 18px); margin: 0; padding: 0; list-style: none; }
+.corp__asks li { display: grid; align-content: start; gap: 10px; min-height: 100%; padding: clamp(22px, 2.2vw, 30px); border-radius: var(--r); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); transition: background-color .35s var(--ease), box-shadow .35s var(--ease); }
+.corp__asks li:hover { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line), 0 22px 40px -30px rgba(21, 33, 48, .45); }
+.corp__n { font: 800 clamp(2.6rem, 3.8vw, 3.6rem)/.9 var(--f-display); font-stretch: 125%; letter-spacing: -.01em; color: var(--blue); }
+.corp__asks h3 { margin: 8px 0 0; font: 700 13px/1.25 var(--f-sans); letter-spacing: .14em; text-transform: uppercase; }
+.corp__asks p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.corp__talk { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(22px, 3vw, 48px); align-items: end; margin-top: clamp(16px, 2vw, 24px); padding: clamp(28px, 4vw, 56px); border-radius: var(--r); background: var(--night); }
+.corp__talk .h2 { margin-top: 10px; }
+.corp__mail { display: inline-block; margin-top: 16px; font-size: 15px; color: var(--sky); overflow-wrap: anywhere; }
+.corp__talk .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.corp__also { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: rgba(242, 241, 238, .78); }
+.corp__also a { color: #FFFFFF; }
+@media (max-width: 63.99em) { .corp__asks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .corp__talk { grid-template-columns: 1fr; align-items: start; } }
+@media (max-width: 30em) { .corp__asks { grid-template-columns: 1fr; } .corp__talk .btn { width: 100%; } }

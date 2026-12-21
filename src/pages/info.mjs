@@ -2,8 +2,8 @@
 // orders (draft), the journal and the 404. Captured words stay as captured; new pages are labelled drafts.
 import fs from 'node:fs';
 import { SITE, CONTACT, MARKETS, STORES, CAREERS, CHARTS, PRESS, OFFER } from '../content.mjs';
-import { STATS, IMAGES, SPORT_LIST } from '../data.mjs';
-import { page, u, esc, ico, img, btn, court, kicker, crumbs, crumbsLd, peso, live, CAPTURED_HUMAN, SPORT_PATH, marketLinks } from '../lib.mjs';
+import { STATS, IMAGES } from '../data.mjs';
+import { page, u, esc, ico, img, btn, court, kicker, crumbs, crumbsLd, peso, live, CAPTURED_HUMAN, marketLinks } from '../lib.mjs';
 import { storeCard } from './home.mjs';
 import { GUIDES } from './journal-data.mjs';
 
@@ -109,12 +109,27 @@ export function faqPage() {
     ld: [{ '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() } })) }] });
 }
 
+// the owner (21 Dec 2026): "Redesign layout here", and the product counts beside the copy are "not necessary here". The
+// four things to tell us become four numbered cards (each with a short label over the draft's own line), and the ways to
+// reach the team one navy panel, with the email and the first phone number as buttons.
+const CORP_ASKS = [
+  ['Event and date', 'The event or team, and the date you need everything by.'],
+  ['Sport and gear', 'The sport and the products or brands you have in mind.'],
+  ['Quantities and sizes', 'Quantities and sizes, if apparel or shoes are involved.'],
+  ['Delivery or pick-up', 'Where the order should go: delivery or a branch.'],
+];
 export function corporatePage() {
+  const [tel1, tel2] = CONTACT.phone.tel, n2 = CONTACT.phone.label.replace(/\s*\/\s*(\d+)$/, '').replace(/\d{2}$/, '') + (CONTACT.phone.label.match(/\/\s*(\d+)$/) || [, ''])[1];
   const body = `${phero({ h1: 'Corporate &amp; <span class="it">team orders</span>', kicker: 'For companies, clubs and organisers', crumbs: [['Home', '/'], ['Corporate &amp; team orders', null]], lede: 'Tournament giveaways, team gear and gifts for golfers and racket players, from the brands on our shelves.', art: 'golf' })}
-<section class="band on-light"><div class="wrap phero__grid" style="align-items:start"><div class="prose">${DRAFT}
-  <h2>What to tell us</h2><ul><li>The event or team, and the date you need everything by</li><li>The sport and the products or brands you have in mind</li><li>Quantities and sizes, if apparel or shoes are involved</li><li>Where the order should go: delivery or a branch</li></ul>
-  <h2>Talk to us</h2><p>Email <a href="mailto:${CONTACT.email}">${CONTACT.email}</a> or call ${esc(CONTACT.phone.label)}.</p></div>
-  <div class="facts" style="grid-template-columns:1fr 1fr">${SPORT_LIST.slice(0, 4).map((s) => `<a class="fact" href="${u(SPORT_PATH(s.key))}" style="text-decoration:none"><b>${s.items.length}</b><span>${esc(s.name)} products</span></a>`).join('')}</div></div></section>`;
+<section class="band on-light corp"><div class="wrap">${DRAFT}
+  <div class="corp__head">${kicker('Before you get in touch')}<h2 class="h2">What to tell <span class="it">us.</span></h2></div>
+  <ol class="corp__asks">${CORP_ASKS.map(([t, d], i) => `<li data-reveal style="--i:${i}"><span class="corp__n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
+  <div class="corp__talk on-dark">
+    <div>${kicker('Talk to us')}<h2 class="h2">Send it to <span class="it">the team.</span></h2><a class="corp__mail" href="mailto:${CONTACT.email}">${CONTACT.email}</a></div>
+    <div><div class="ctas">${btn('Email the team', 'mailto:' + CONTACT.email, 'btn--white', 'arrow')}<a class="btn btn--clear" href="tel:${tel1}"><span>Call ${esc(CONTACT.phone.label.replace(/\s*\/.*$/, ''))}</span></a></div>
+      ${tel2 ? `<p class="corp__also">Or call <a href="tel:${tel2}">${esc(n2)}</a>, or <a href="${u('/icon-branches/')}">visit one of our ${STORES.length} stores</a>.</p>` : ''}</div>
+  </div>
+</div></section>`;
   return page({ title: 'Corporate and team orders', desc: 'Corporate and team orders at Icon Golf & Sports.', body, canonical: '/corporate-orders' });
 }
 
